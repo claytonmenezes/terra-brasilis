@@ -51,6 +51,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_BURROW = RawAnimation.begin().thenPlayAndHold("burrow");
     public static final RawAnimation ANIM_SPIT = RawAnimation.begin().thenPlay("raise_spit");
     public static final RawAnimation ANIM_LUNGE = RawAnimation.begin().thenPlay("lunge");
+    /** Labaredas do corpo tremulando, num controlador próprio para não parar durante cuspe/bote. */
+    public static final RawAnimation ANIM_FLICKER = RawAnimation.begin().thenLoop("flicker");
 
     private static final EntityDataAccessor<Boolean> LEAVING = SynchedEntityData.defineId(BoitataEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -205,6 +207,7 @@ public class BoitataEntity extends Monster implements GeoEntity {
         controllers.add(new AnimationController<BoitataEntity>("main", 5,
                 test -> test.setAndContinue(test.animatable().isLeaving() ? ANIM_BURROW : ANIM_SLITHER))
                 .triggerableAnim("raise_spit", ANIM_SPIT).triggerableAnim("lunge", ANIM_LUNGE));
+        controllers.add(new AnimationController<BoitataEntity>("flames", 0, test -> test.setAndContinue(ANIM_FLICKER)));
     }
 
     @Override

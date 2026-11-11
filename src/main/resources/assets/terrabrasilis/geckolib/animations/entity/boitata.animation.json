@@ -88,6 +88,84 @@
         }
       }
     },
+    "flicker": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "flame_1": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 0)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_2": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 67)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_3": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 134)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_4": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 201)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_5": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 268)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_6": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 335)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_7": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 402)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_8": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 469)*0.18",
+              1
+            ]
+          }
+        }
+      }
+    },
     "raise_spit": {
       "animation_length": 0.5,
       "bones": {
