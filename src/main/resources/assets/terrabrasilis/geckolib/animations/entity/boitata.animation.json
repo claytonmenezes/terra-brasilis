@@ -9,7 +9,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 40)*9",
+              "math.sin((query.anim_time*360) - 30)*6",
               0
             ]
           }
@@ -18,7 +18,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 80)*9",
+              "math.sin((query.anim_time*360) - 60)*6",
               0
             ]
           }
@@ -27,7 +27,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 120)*9",
+              "math.sin((query.anim_time*360) - 90)*6",
               0
             ]
           }
@@ -36,7 +36,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 160)*9",
+              "math.sin((query.anim_time*360) - 120)*6",
               0
             ]
           }
@@ -45,7 +45,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 200)*9",
+              "math.sin((query.anim_time*360) - 150)*6",
               0
             ]
           }
@@ -54,7 +54,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 240)*9",
+              "math.sin((query.anim_time*360) - 180)*6",
               0
             ]
           }
@@ -63,7 +63,7 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 280)*9",
+              "math.sin((query.anim_time*360) - 210)*6",
               0
             ]
           }
@@ -72,7 +72,61 @@
           "rotation": {
             "0.0": [
               0,
-              "math.sin((query.anim_time*360) - 320)*9",
+              "math.sin((query.anim_time*360) - 240)*6",
+              0
+            ]
+          }
+        },
+        "segment_9": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 270)*6",
+              0
+            ]
+          }
+        },
+        "segment_10": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 300)*6",
+              0
+            ]
+          }
+        },
+        "segment_11": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 330)*6",
+              0
+            ]
+          }
+        },
+        "segment_12": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 360)*6",
+              0
+            ]
+          }
+        },
+        "segment_13": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 390)*6",
+              0
+            ]
+          }
+        },
+        "segment_14": {
+          "rotation": {
+            "0.0": [
+              0,
+              "math.sin((query.anim_time*360) - 420)*6",
               0
             ]
           }
@@ -160,6 +214,60 @@
             "0.0": [
               1,
               "1 + math.sin(query.anim_time*720 + 469)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_9": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 536)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_10": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 603)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_11": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 670)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_12": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 737)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_13": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 804)*0.18",
+              1
+            ]
+          }
+        },
+        "flame_14": {
+          "scale": {
+            "0.0": [
+              1,
+              "1 + math.sin(query.anim_time*720 + 871)*0.18",
               1
             ]
           }

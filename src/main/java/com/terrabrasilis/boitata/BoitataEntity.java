@@ -159,8 +159,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
         }
     }
 
-    /** Comprimento visual do corpo atrás da cabeça, em blocos (modelo de ~5,5 blocos × escala 1,5). */
-    private static final double BODY_LENGTH = 7.5;
+    /** Comprimento visual do corpo atrás da cabeça, em blocos (modelo de ~7,6 blocos × escala 2). */
+    private static final double BODY_LENGTH = 15.0;
 
     /** Fagulhas e chamas saindo do couro, ao longo do corpo (mais na fúria). */
     private void spawnBodyFlames() {

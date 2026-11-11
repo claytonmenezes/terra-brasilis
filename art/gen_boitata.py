@@ -5,8 +5,10 @@ Visual "fogo vivo" (conceito 2 do Higgsfield, escolhido pelo usuário): uma cobr
 chama (miolo amarelo, bordas laranja/vermelhas) com um núcleo de brasa escura, labaredas tremulando em cima
 de cada gomo, olhos de farol, língua bifurcada de fogo e o rabo terminando numa voluta de chama.
 Tudo brilha no escuro (glowmask = textura inteira).
+Serpente gigante, como na lenda (Simões Lopes Neto): 14 gomos, ~18 blocos com a escala 2 do renderer, e olhos
+nos flancos — o Boitatá come os olhos dos bichos mortos e fica cheio de olhos brilhando pelo corpo.
 O modelo olha para o norte (-Z); 1 unidade = 1/16 de bloco; chão em y=0.
-Ossos: root → head, segment_1 → ... → segment_8 (cada gomo segue o anterior); flame_N (filho de
+Ossos: root → head, segment_1 → ... → segment_14 (cada gomo segue o anterior); flame_N (filho de
 segment_N) só carrega as labaredas, que tremulam no controlador "flames" (animação "flicker").
 """
 import json
@@ -17,7 +19,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/terrabrasilis"
-TEX_W, TEX_H = 128, 128
+TEX_W, TEX_H = 256, 128
 
 rng = random.Random(20261111)
 
@@ -92,19 +94,20 @@ head = [
 head += flame_cross(0, 11, -14, 14, 13, 11)
 bones.append({"name": "head", "parent": "root", "pivot": [0, 6, -1], "cubes": head})
 
-WIDTH = [15, 15, 15, 14, 13, 11, 9, 7]
-HEIGHT = [12, 12, 12, 11, 10, 9, 7, 6]
-LENGTH = [10, 10, 10, 9, 9, 8, 8, 7]
-FLAME_H = [11, 11, 11, 10, 10, 9, 8, 7]
+WIDTH = [15, 15, 15, 15, 14, 14, 13, 12, 11, 10, 9, 8, 7, 6]
+HEIGHT = [12, 12, 12, 12, 11, 11, 10, 10, 9, 8, 7, 7, 6, 5]
+LENGTH = [10, 10, 10, 10, 9, 9, 9, 9, 8, 8, 8, 7, 7, 7]
+FLAME_H = [11, 11, 11, 11, 10, 10, 10, 9, 9, 8, 8, 7, 7, 6]
+SEGMENTS = len(WIDTH)
 GAP = 0.6  # fresta entre os gomos, como no conceito
 z = -1
-for i in range(8):
+for i in range(SEGMENTS):
     w, h, ln = WIDTH[i], HEIGHT[i], LENGTH[i]
     seg = f"segment_{i + 1}"
     bones.append({"name": seg, "parent": "root" if i == 0 else f"segment_{i}",
                   "pivot": [0, h / 2, z], "cubes": [cube((-w / 2, 0, z + GAP / 2), (w, h, ln - GAP), "fire_core")]})
     flames = flame_cross(0, h, z, w, ln, FLAME_H[i])
-    if i == 7:  # voluta de fogo na ponta do rabo
+    if i == SEGMENTS - 1:  # voluta de fogo na ponta do rabo
         flames.append(cube((0, 1, z + ln - 1), (0, 11, 8), "wisp", faces=("east", "west")))
     bones.append({"name": f"flame_{i + 1}", "parent": seg, "pivot": [0, h, z + ln / 2], "cubes": flames})
     z += ln
@@ -113,7 +116,7 @@ geo = {
     "format_version": "1.12.0",
     "minecraft:geometry": [{
         "description": {"identifier": "geometry.boitata", "texture_width": TEX_W, "texture_height": TEX_H,
-                        "visible_bounds_width": 7, "visible_bounds_height": 3,
+                        "visible_bounds_width": 10, "visible_bounds_height": 3,
                         "visible_bounds_offset": [0, 1, 0]},
         "bones": bones,
     }],
@@ -138,8 +141,11 @@ def paint_fire(u, v, w, h, face, core=False):
                 d = min(1.0, d + 0.35)
             k = int(d * (len(FIRE) - 1) + rng.uniform(-0.9, 0.9))
             put(u + x, v + y, FIRE[max(0, min(len(FIRE) - 1, k))])
-    if core and face in ("east", "west") and w >= 5 and h >= 5:
-        # núcleo de brasa escura com fagulhas
+    if core and face in ("east", "west") and h >= 8:
+        # nos gomos grossos, um olho roubado no flanco, direto no fogo
+        paint_flank_eye(u + int(round(cx)) - 1, v + int(round(cy)) - 2)
+    elif core and face in ("east", "west") and w >= 5 and h >= 5:
+        # nos gomos finos do rabo, só um núcleo de brasa escura com fagulhas
         r = min(w, h) * 0.3
         for y in range(h):
             for x in range(w):
@@ -148,6 +154,23 @@ def paint_fire(u, v, w, h, face, core=False):
                     put(u + x, v + y, rng.choice(EMBER) if rng.random() < 0.18 else CORE[0 if dd < r * 0.6 else 1])
                 elif dd <= r + 1:
                     put(u + x, v + y, FIRE[6])
+
+
+FLANK_EYE = [  # olho de cobra do flanco: amêndoa em pé, branco-azulada, com a fenda da pupila
+    ".oo.",
+    "oWWo",
+    "oWko",
+    "oBko",
+    ".oo.",
+]
+
+
+def paint_flank_eye(x0, y0):
+    colors = {"o": CORE[0], "W": SNAKE_EYE[0], "B": SNAKE_EYE[1], "k": SNAKE_EYE[2]}
+    for y, row in enumerate(FLANK_EYE):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                put(x0 + x, y0 + y, colors[ch])
 
 
 def paint_head(u, v, w, h, face):
@@ -242,10 +265,10 @@ def wave(phase, amp):
     return f"math.sin((query.anim_time*360) - {phase})*{amp}"
 
 
-slither = {f"segment_{i + 1}": {"rotation": {"0.0": [0, wave(40 * (i + 1), 9), 0]}} for i in range(8)}
+slither = {f"segment_{i + 1}": {"rotation": {"0.0": [0, wave(30 * (i + 1), 6), 0]}} for i in range(SEGMENTS)}
 slither["head"] = {"rotation": {"0.0": [0, wave(0, -6), 0]}}
 flicker = {f"flame_{i + 1}": {"scale": {"0.0": [1, f"1 + math.sin(query.anim_time*720 + {i * 67})*0.18", 1]}}
-           for i in range(8)}
+           for i in range(SEGMENTS)}
 anims = {
     "format_version": "1.8.0",
     "animations": {
