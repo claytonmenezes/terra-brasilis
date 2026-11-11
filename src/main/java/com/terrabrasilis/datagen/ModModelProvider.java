@@ -1,6 +1,9 @@
 package com.terrabrasilis.datagen;
 
 import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.elemento.Element;
+import com.terrabrasilis.registry.ModDataComponents;
+import net.minecraft.client.renderer.item.properties.select.ComponentContents;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -28,11 +31,29 @@ public class ModModelProvider extends ModelProvider {
      * e ícone 2D no inventário/chão/moldura (mesmo esquema da luneta vanilla).
      */
     private static void generate3dInHand(ItemModelGenerators items, Item item) {
-        ItemModel.Unbaked flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
-        ItemModel.Unbaked inHand = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_in_hand"));
-        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), inHand,
+        items.itemModelOutput.accept(item, inHandModel(items, item, ""));
+    }
+
+    /** 3D na mão + ícone 2D, na variante {@code suffix} ("" = nióbio, "_fire" = fogo). */
+    private static ItemModel.Unbaked inHandModel(ItemModelGenerators items, Item item, String suffix) {
+        ItemModel.Unbaked flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, suffix, ModelTemplates.FLAT_ITEM));
+        ItemModel.Unbaked inHand = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_in_hand" + suffix));
+        return ItemModelUtils.select(new DisplayContext(), inHand,
                 ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
-                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat)));
+                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat));
+    }
+
+    /** Ferramenta com elemento: o visual troca conforme o componente {@code terrabrasilis:element}. */
+    private static void generateElementalTool(ItemModelGenerators items, Item item) {
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
+                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire"))));
+    }
+
+    /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
+    private static void generateElementalArmorIcon(ItemModelGenerators items, Item item) {
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
+                ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
+                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM)))));
     }
 
     @Override
@@ -50,11 +71,11 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_EYE.get(), ModelTemplates.FLAT_ITEM);
-        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generate3dInHand(items, i.get()));
+        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
         items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
-        ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
+        ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> generateElementalArmorIcon(items, i.get()));
     }
 }

@@ -1,23 +1,45 @@
 package com.terrabrasilis.client;
 
+import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.model.DefaultedGeoModel;
 import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.elemento.Element;
+import com.terrabrasilis.elemento.Elements;
 import com.terrabrasilis.niobio.NiobiumArmorItem;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.resources.Identifier;
 
 /**
  * Renderer da armadura 3D de Aço de Nióbio. Um único modelo para as 4 peças
- * ({@code geo/armor/niobium_steel_armor.geo.json}, textura {@code textures/armor/niobium_steel_armor.png});
- * o GeckoLib mostra só os ossos do slot que está sendo desenhado.
+ * ({@code geckolib/models/armor/niobium_steel_armor.geo.json}); a textura depende do elemento da peça
+ * ({@code textures/armor/niobium_steel_armor.png} ou {@code ..._fire.png}).
  */
 public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, HumanoidRenderState> {
+    /** Elemento da peça sendo desenhada (ausente = sem elemento). */
+    private static final DataTicket<Element> ELEMENT = DataTicket.create("terrabrasilis_element", Element.class);
+    private static final Identifier FIRE_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_fire.png");
+
     public NiobiumArmorRenderer() {
         super(new DefaultedGeoModel<NiobiumArmorItem>(TerraBrasilis.id("niobium_steel_armor")) {
             @Override
             protected String subtype() {
                 return "armor";
             }
+
+            @Override
+            public Identifier getTextureResource(GeoRenderState state) {
+                Element element = state.getOrDefaultGeckolibData(ELEMENT, (Element) null);
+                return element == Element.FIRE ? FIRE_TEXTURE : super.getTextureResource(state);
+            }
         });
+    }
+
+    @Override
+    public void captureDefaultRenderState(NiobiumArmorItem item, RenderData data, HumanoidRenderState state, float partialTick) {
+        super.captureDefaultRenderState(item, data, state, partialTick);
+        Element element = Elements.get(data.itemStack());
+        if (element != null) ((GeoRenderState) state).addGeckolibData(ELEMENT, element);
     }
 }

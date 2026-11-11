@@ -1,6 +1,20 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "terrabrasilis:item/niobium_steel_boots"
+    "type": "minecraft:select",
+    "cases": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/niobium_steel_boots_fire"
+        },
+        "when": "fire"
+      }
+    ],
+    "component": "terrabrasilis:element",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "terrabrasilis:item/niobium_steel_boots"
+    },
+    "property": "minecraft:component"
   }
 }

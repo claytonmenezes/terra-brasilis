@@ -4,21 +4,53 @@
     "cases": [
       {
         "model": {
-          "type": "minecraft:model",
-          "model": "terrabrasilis:item/niobium_steel_pickaxe"
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "terrabrasilis:item/niobium_steel_pickaxe_fire"
+              },
+              "when": [
+                "gui",
+                "ground",
+                "fixed",
+                "on_shelf"
+              ]
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "terrabrasilis:item/niobium_steel_pickaxe_in_hand_fire"
+          },
+          "property": "minecraft:display_context"
         },
-        "when": [
-          "gui",
-          "ground",
-          "fixed",
-          "on_shelf"
-        ]
+        "when": "fire"
       }
     ],
+    "component": "terrabrasilis:element",
     "fallback": {
-      "type": "minecraft:model",
-      "model": "terrabrasilis:item/niobium_steel_pickaxe_in_hand"
+      "type": "minecraft:select",
+      "cases": [
+        {
+          "model": {
+            "type": "minecraft:model",
+            "model": "terrabrasilis:item/niobium_steel_pickaxe"
+          },
+          "when": [
+            "gui",
+            "ground",
+            "fixed",
+            "on_shelf"
+          ]
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "terrabrasilis:item/niobium_steel_pickaxe_in_hand"
+      },
+      "property": "minecraft:display_context"
     },
-    "property": "minecraft:display_context"
+    "property": "minecraft:component"
   }
 }
