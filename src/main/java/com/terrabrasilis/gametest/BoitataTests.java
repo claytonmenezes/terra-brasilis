@@ -24,6 +24,20 @@ final class BoitataTests {
             h.assertTrue(b.fireImmune(), "Boitatá é imune a fogo");
             h.succeed();
         });
+        ModGameTests.test("boitata_body_hitbox", 40, h -> {
+            // a cobra tem ~18 blocos: o rabo também tem hitbox, e bater nele machuca o Boitatá
+            BoitataEntity b = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(3, 1, 3));
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(5, 1, 5));
+            h.succeedWhen(() -> {
+                var parts = b.getParts();
+                var tail = (com.terrabrasilis.boitata.BoitataPart) parts[parts.length - 1];
+                h.assertTrue(tail.distanceTo(b) > 13, "o rabo deveria ficar a ~14 blocos da cabeça, está a " + tail.distanceTo(b));
+                h.assertTrue(h.getLevel().getEntityOrPart(tail.getId()) == tail, "o servidor acha a parte pelo id");
+                float before = b.getHealth();
+                tail.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 10f);
+                h.assertTrue(b.getHealth() < before, "bater no rabo deveria tirar vida do Boitatá");
+            });
+        });
         ModGameTests.test("boitata_drops_eyes", h -> {
             BoitataEntity b = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(3, 1, 3));
             ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(5, 1, 5));

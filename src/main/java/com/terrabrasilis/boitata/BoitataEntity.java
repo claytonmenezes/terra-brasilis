@@ -35,6 +35,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * Boitatá: cobra de fogo guardiã da mata (mini-chefe). Surge à noite quando a ira da mata transborda,
@@ -60,9 +62,58 @@ public class BoitataEntity extends Monster implements GeoEntity {
     private final ServerBossEvent bossEvent = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
     private int burrowTicks;
 
+    /**
+     * Hitbox do corpo todo, em blocos (já na escala 2 do renderer): {distância para trás do centro, largura, altura}.
+     * Negativo = à frente (a cabeça). Os gomos vão de pares em pares, afinando até o rabo, como no modelo.
+     */
+    static final float[][] PART_LAYOUT = {
+            {-1.3f, 1.75f, 1.4f},  // cabeça e focinho
+            {1.12f, 1.88f, 1.5f},  // gomos 1–2
+            {3.62f, 1.88f, 1.5f},  // gomos 3–4
+            {6.0f, 1.75f, 1.38f},  // gomos 5–6
+            {8.25f, 1.62f, 1.25f}, // gomos 7–8
+            {10.38f, 1.38f, 1.12f}, // gomos 9–10
+            {12.31f, 1.12f, 0.88f}, // gomos 11–12
+            {14.12f, 0.88f, 0.75f}, // gomos 13–14
+    };
+    private final BoitataPart[] parts;
+
     public BoitataEntity(EntityType<? extends BoitataEntity> type, Level level) {
         super(type, level);
         xpReward = 50;
+        // criadas logo depois do corpo, as partes pegam os ids seguintes (o cliente acerta em recreateFromPacket)
+        parts = new BoitataPart[PART_LAYOUT.length];
+        for (int i = 0; i < parts.length; i++) parts[i] = new BoitataPart(this, PART_LAYOUT[i][1], PART_LAYOUT[i][2]);
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return parts;
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        for (int i = 0; i < parts.length; i++) parts[i].setId(packet.getId() + i + 1);
+    }
+
+    /** Estica as partes atrás da cabeça, na direção do corpo (o modelo é rígido, então segue o yBodyRot). */
+    private void updateParts() {
+        double yaw = Math.toRadians(yBodyRot);
+        double backX = Math.sin(yaw), backZ = -Math.cos(yaw);
+        for (int i = 0; i < parts.length; i++) {
+            BoitataPart part = parts[i];
+            double d = PART_LAYOUT[i][0];
+            part.xo = part.xOld = part.getX();
+            part.yo = part.yOld = part.getY();
+            part.zo = part.zOld = part.getZ();
+            part.setPos(getX() + backX * d, getY(), getZ() + backZ * d);
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -148,6 +199,7 @@ public class BoitataEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        updateParts();
         if (level() instanceof ServerLevel server) {
             bossEvent.setProgress(getHealth() / getMaxHealth());
             checkDawn(server.isBrightOutside());
