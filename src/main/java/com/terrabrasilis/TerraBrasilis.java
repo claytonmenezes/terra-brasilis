@@ -10,6 +10,7 @@ import com.terrabrasilis.registry.ModDataComponents;
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.registry.ModLootModifiers;
 import com.terrabrasilis.registry.ModRecipes;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,7 @@ public class TerraBrasilis {
         ModDataComponents.register(modBus);
         ModItems.register(modBus);
         ModRecipes.register(modBus);
+        ModLootModifiers.register(modBus);
         ModEntities.register(modBus);
         ModSounds.register(modBus);
         ModAttachments.register(modBus);

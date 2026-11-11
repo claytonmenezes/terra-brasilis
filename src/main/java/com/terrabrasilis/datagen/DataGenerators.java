@@ -34,5 +34,6 @@ public final class DataGenerators {
         event.createProvider(ModItemTagsProvider::new);
         event.createProvider(ModLangProviders.PtBr::new);
         event.createProvider(ModLangProviders.EnUs::new);
+        event.createProvider(ModLootModifierProvider::new);
     }
 }
