@@ -17,6 +17,8 @@ public final class ModLangProviders {
         @Override
         protected void addTranslations() {
             add("itemGroup.terrabrasilis.main", "Terra Brasilis");
+            add("key.category.terrabrasilis.main", "Terra Brasilis");
+            add("key.terrabrasilis.dash", "Dash do redemoinho (Gorro do Saci)");
             addItem(ModItems.NIOBIUM_ORE, "Minério de Nióbio");
             addItem(ModItems.DEEPSLATE_NIOBIUM_ORE, "Minério de Nióbio de Ardósia");
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Bloco de Nióbio Bruto");
@@ -54,6 +56,8 @@ public final class ModLangProviders {
         @Override
         protected void addTranslations() {
             add("itemGroup.terrabrasilis.main", "Terra Brasilis");
+            add("key.category.terrabrasilis.main", "Terra Brasilis");
+            add("key.terrabrasilis.dash", "Whirlwind Dash (Saci's Cap)");
             addItem(ModItems.NIOBIUM_ORE, "Niobium Ore");
             addItem(ModItems.DEEPSLATE_NIOBIUM_ORE, "Deepslate Niobium Ore");
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Block of Raw Niobium");

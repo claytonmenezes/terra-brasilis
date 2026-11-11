@@ -23,6 +23,8 @@
   "item.terrabrasilis.saci_spawn_egg": "Saci Spawn Egg",
   "item.terrabrasilis.sieve": "Sieve",
   "itemGroup.terrabrasilis.main": "Terra Brasilis",
+  "key.category.terrabrasilis.main": "Terra Brasilis",
+  "key.terrabrasilis.dash": "Whirlwind Dash (Saci's Cap)",
   "subtitles.terrabrasilis.saci.laugh": "Saci laughs",
   "subtitles.terrabrasilis.saci.vanish": "Saci vanishes in a whirlwind",
   "subtitles.terrabrasilis.saci.whistle": "Saci whistles"

@@ -2,6 +2,8 @@ package com.terrabrasilis;
 
 import com.mojang.logging.LogUtils;
 import com.terrabrasilis.gametest.ModGameTests;
+import com.terrabrasilis.network.ModNetwork;
+import com.terrabrasilis.registry.ModAttachments;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModCreativeTabs;
 import com.terrabrasilis.registry.ModEntities;
@@ -23,6 +25,8 @@ public class TerraBrasilis {
         ModItems.register(modBus);
         ModEntities.register(modBus);
         ModSounds.register(modBus);
+        ModAttachments.register(modBus);
+        ModNetwork.register(modBus);
         ModCreativeTabs.register(modBus);
         ModGameTests.register(modBus);
     }

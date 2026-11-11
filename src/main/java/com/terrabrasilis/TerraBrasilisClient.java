@@ -1,6 +1,7 @@
 package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.terrabrasilis.client.ModKeyMappings;
 import com.terrabrasilis.registry.ModEntities;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
@@ -13,6 +14,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class TerraBrasilisClient {
     public TerraBrasilisClient(IEventBus modBus, ModContainer container) {
         modBus.addListener(TerraBrasilisClient::onRegisterRenderers);
+        ModKeyMappings.register(modBus);
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
