@@ -24,6 +24,8 @@ final class DashTests {
             Vec3 v = p.getDeltaMovement();
             h.assertTrue(Math.abs(v.x - DashLogic.DASH_SPEED) < 1e-3, "impulso em X deveria ser " + DashLogic.DASH_SPEED + ", é " + v.x);
             h.assertTrue(Math.abs(v.z) < 1e-3, "sem impulso em Z, é " + v.z);
+            // o cliente controla o movimento do jogador: a velocidade nova tem de ser enviada a ele
+            h.assertTrue(p.syncVelocity, "dash deveria marcar syncVelocity (pacote de velocidade para o próprio jogador)");
             h.succeed();
         });
         ModGameTests.test("dash_respects_cooldown", DashLogic.COOLDOWN_TICKS + 40, h -> {

@@ -28,7 +28,9 @@ public final class DashLogic {
         if (horizontal.lengthSqr() < 1e-6) return false;
         horizontal = horizontal.normalize().scale(DASH_SPEED);
         player.setDeltaMovement(horizontal.x, player.getDeltaMovement().y, horizontal.z);
-        player.needsSync = true;
+        // o cliente é quem move o jogador: syncVelocity faz o servidor enviar a velocidade nova ao próprio jogador
+        // (no 26.3 needsSync só atualiza quem está vendo; quem empurra o jogador é syncVelocity)
+        player.syncVelocity = true;
         player.resetFallDistance();
         player.setData(ModAttachments.DASH_READY_AT, now + COOLDOWN_TICKS);
         if (player.level() instanceof ServerLevel level) {
