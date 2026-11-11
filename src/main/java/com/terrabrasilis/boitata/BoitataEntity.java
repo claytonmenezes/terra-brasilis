@@ -157,8 +157,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
         }
     }
 
-    /** Comprimento visual do corpo atrás da cabeça, em blocos (modelo de ~5,5 blocos). */
-    private static final double BODY_LENGTH = 5.0;
+    /** Comprimento visual do corpo atrás da cabeça, em blocos (modelo de ~5,5 blocos × escala 1,5). */
+    private static final double BODY_LENGTH = 7.5;
 
     /** Fagulhas e chamas saindo do couro, ao longo do corpo (mais na fúria). */
     private void spawnBodyFlames() {
@@ -171,7 +171,7 @@ public class BoitataEntity extends Monster implements GeoEntity {
             double t = random.nextDouble() * BODY_LENGTH;
             double x = getX() + backX * t + (random.nextDouble() - 0.5) * 0.5;
             double z = getZ() + backZ * t + (random.nextDouble() - 0.5) * 0.5;
-            double y = getY() + 0.3 + random.nextDouble() * 0.4;
+            double y = getY() + 0.4 + random.nextDouble() * 0.6;
             level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME,
                     x, y, z, 0, 0.02 + random.nextDouble() * 0.03, 0);
         }

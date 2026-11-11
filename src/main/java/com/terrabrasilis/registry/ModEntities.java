@@ -28,7 +28,7 @@ public final class ModEntities {
             "sieve", SieveProjectile::new, MobCategory.MISC, b -> b.sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BoitataEntity>> BOITATA = ENTITIES.registerEntityType(
-            "boitata", BoitataEntity::new, MobCategory.MONSTER, b -> b.sized(1.4f, 1.0f).fireImmune().clientTrackingRange(10));
+            "boitata", BoitataEntity::new, MobCategory.MONSTER, b -> b.sized(2.1f, 1.5f).fireImmune().clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BoitataFireball>> BOITATA_FIREBALL = ENTITIES.registerEntityType(
             "boitata_fireball", BoitataFireball::new, MobCategory.MISC,
