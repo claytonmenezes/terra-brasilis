@@ -1,9 +1,13 @@
 """Gera o modelo GeckoLib do Boitatá (Fatia 2): geometria, textura, glowmask e animações.
 
 Uso: python3 art/gen_boitata.py
-Referência: arte conceitual gerada no Higgsfield (cobra de gomos de brasa, olhos enormes, crista de fogo).
+Visual "fogo vivo" (conceito 2 do Higgsfield, escolhido pelo usuário): uma cobra feita de fogo — gomos de
+chama (miolo amarelo, bordas laranja/vermelhas) com um núcleo de brasa escura, labaredas tremulando em cima
+de cada gomo, olhos de farol, língua bifurcada de fogo e o rabo terminando numa voluta de chama.
+Tudo brilha no escuro (glowmask = textura inteira).
 O modelo olha para o norte (-Z); 1 unidade = 1/16 de bloco; chão em y=0.
-Ossos: root → head, segment_1 → segment_2 → ... → segment_8 (cada gomo segue o anterior).
+Ossos: root → head, segment_1 → ... → segment_8 (cada gomo segue o anterior); flame_N (filho de
+segment_N) só carrega as labaredas, que tremulam no controlador "flames" (animação "flicker").
 """
 import json
 import random
@@ -18,9 +22,10 @@ TEX_W, TEX_H = 128, 128
 rng = random.Random(20261111)
 
 # ---------------- paleta ----------------
-SKIN = ["#1c0d0a", "#26110c", "#2f150e", "#3a1a10", "#4a2013"]  # couro carbonizado
-CRACK = ["#ffe066", "#ffb02e", "#ff7a1a", "#d9411a"]            # rachaduras de fogo (centro → borda)
-EYE = ["#fffbe0", "#fff1a8", "#ffd23a", "#ff9a2a", "#e0561a"]   # olho: miolo → aro
+FIRE = ["#fff6c8", "#ffe066", "#ffc23a", "#ff9a2a", "#ff6a1a", "#e0401a", "#b8261a"]  # centro → borda
+CORE = ["#2a0a06", "#3e1008", "#5a1a0c"]                                              # brasa escura
+EMBER = ["#ff6a1a", "#ffb02e"]
+EYE = ["#ffffff", "#fff8d8", "#ffe680"]
 FLAME = ["#fff3b0", "#ffd23a", "#ff9a2a", "#ff6a1a", "#d9311a"]
 
 
@@ -47,7 +52,7 @@ class Packer:
 
 
 packer = Packer()
-paint_jobs = []  # (kind, u, v, w, h, face, extra)
+paint_jobs = []  # (kind, u, v, w, h, face)
 
 
 def face_dims(size, face):
@@ -56,136 +61,169 @@ def face_dims(size, face):
             "up": (sx, sz), "down": (sx, sz)}[face]
 
 
-def cube(origin, size, kind, faces=("north", "south", "east", "west", "up", "down"), extra=None):
+def cube(origin, size, kind, faces=("north", "south", "east", "west", "up", "down")):
     uv = {}
     for f in faces:
         w, h = face_dims(size, f)
         u, v, pw, ph = packer.take(w, h)
         uv[f] = {"uv": [u, v], "uv_size": [w, h]}
-        paint_jobs.append((kind, u, v, pw, ph, f, extra))
+        paint_jobs.append((kind, u, v, pw, ph, f))
     return {"origin": list(origin), "size": list(size), "uv": uv}
+
+
+def flame_cross(cx, y, z0, w, length, height):
+    """Duas labaredas cruzadas (planos de espessura 0) em cima de um gomo."""
+    return [
+        cube((cx, y, z0 + 1), (0, height, length - 2), "flame", faces=("east", "west")),
+        cube((cx - (w - 2) / 2, y, z0 + length / 2), (w - 2, height * 0.8, 0), "flame", faces=("north", "south")),
+    ]
 
 
 bones = [{"name": "root", "pivot": [0, 0, 0]}]
 
-# cabeça: crânio largo, focinho rente ao chão, dois olhões nas quinas da frente, crista de fogo
+# cabeça: bloco de fogo com focinho, olhos de farol, labareda no cocuruto e língua bifurcada
 head = [
-    cube((-5, 2, -12), (10, 8, 11), "skin"),
-    cube((-4, 0, -15), (8, 5, 4), "snout"),
-    cube((2.5, 4, -13), (5, 6, 5), "eye"),
-    cube((-7.5, 4, -13), (5, 6, 5), "eye"),
-    cube((1.5, 10, -10), (0, 7, 9), "flame", faces=("east", "west")),
-    cube((-1.5, 10, -9), (0, 6, 8), "flame", faces=("east", "west")),
+    cube((-5, 1, -11), (10, 8, 10), "fire"),
+    cube((-4, 0.5, -14), (8, 4.5, 3.5), "snout"),
+    cube((1, 4.5, -11.8), (4.2, 3.6, 2), "eye"),
+    cube((-5.2, 4.5, -11.8), (4.2, 3.6, 2), "eye"),
+    cube((0, 1.6, -18.5), (0, 3, 5), "tongue", faces=("east", "west")),
+    cube((-1.5, 2.6, -18.5), (3, 0, 5), "tongue", faces=("up", "down")),
 ]
+head += flame_cross(0, 9, -11, 10, 10, 10)
 bones.append({"name": "head", "parent": "root", "pivot": [0, 5, -1], "cubes": head})
 
-WIDTH = [10, 9, 9, 8, 7, 6, 5, 4]
-HEIGHT = [9, 8, 8, 7, 6, 5, 4, 4]
-LENGTH = [11, 10, 10, 10, 9, 9, 8, 8]
+WIDTH = [10, 10, 9, 9, 8, 8, 7, 6]
+HEIGHT = [9, 9, 8, 8, 7, 7, 6, 5]
+LENGTH = [10, 10, 10, 9, 9, 8, 8, 7]
+FLAME_H = [10, 10, 9, 9, 8, 8, 7, 6]
+GAP = 0.6  # fresta entre os gomos, como no conceito
 z = -1
 for i in range(8):
     w, h, ln = WIDTH[i], HEIGHT[i], LENGTH[i]
-    cubes = [cube((-w / 2, 0, z), (w, h, ln), "skin")]
-    if i == 7:  # chama na ponta do rabo (cruz de dois planos)
-        cubes.append(cube((0, 1, z + ln - 2), (0, 9, 8), "flame", faces=("east", "west")))
-        cubes.append(cube((-3, 1, z + ln + 2), (6, 9, 0), "flame", faces=("north", "south")))
-    bones.append({"name": f"segment_{i + 1}", "parent": "root" if i == 0 else f"segment_{i}",
-                  "pivot": [0, h / 2, z], "cubes": cubes})
+    seg = f"segment_{i + 1}"
+    bones.append({"name": seg, "parent": "root" if i == 0 else f"segment_{i}",
+                  "pivot": [0, h / 2, z], "cubes": [cube((-w / 2, 0, z + GAP / 2), (w, h, ln - GAP), "fire_core")]})
+    flames = flame_cross(0, h, z, w, ln, FLAME_H[i])
+    if i == 7:  # voluta de fogo na ponta do rabo
+        flames.append(cube((0, 1, z + ln - 1), (0, 11, 8), "wisp", faces=("east", "west")))
+    bones.append({"name": f"flame_{i + 1}", "parent": seg, "pivot": [0, h, z + ln / 2], "cubes": flames})
     z += ln
 
 geo = {
     "format_version": "1.12.0",
     "minecraft:geometry": [{
         "description": {"identifier": "geometry.boitata", "texture_width": TEX_W, "texture_height": TEX_H,
-                        "visible_bounds_width": 7, "visible_bounds_height": 2.5,
-                        "visible_bounds_offset": [0, 0.75, 0]},
+                        "visible_bounds_width": 7, "visible_bounds_height": 3,
+                        "visible_bounds_offset": [0, 1, 0]},
         "bones": bones,
     }],
 }
 
 # ---------------- textura ----------------
 tex = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-glow = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-tp, gp = tex.load(), glow.load()
+tp = tex.load()
 
 
-def put(x, y, color, glowing=False):
-    tp[x, y] = color
-    if glowing:
-        gp[x, y] = color
+def put(x, y, color):
+    tp[x, y] = rgba(color) if isinstance(color, str) else color
 
 
-def paint_skin(u, v, w, h, face, darker=False):
+def paint_fire(u, v, w, h, face, core=False):
+    """Bloco de fogo: miolo claro, bordas laranja/vermelhas, com pixels tremidos; núcleo de brasa nos lados."""
+    cx, cy = (w - 1) / 2, (h - 1) / 2
     for y in range(h):
         for x in range(w):
-            k = rng.choice((0, 1, 1, 2, 2, 3) if not darker else (0, 0, 1, 1, 2))
-            if face != "up" and y == h - 1:
-                k = min(k + 1, 4)  # barriga um pouco mais quente
-            put(u + x, v + y, rgba(SKIN[k]))
-    # rachaduras: passeios aleatórios em brasa
-    if face == "down":
-        return
-    # rachaduras: linhas que andam numa direção e às vezes viram (como no conceito)
-    n = max(1, (w * h) // 45)
-    for _ in range(n):
-        x, y = rng.randrange(w), rng.randrange(h)
-        dx, dy = rng.choice(((1, 0), (-1, 0), (0, 1), (0, -1)))
-        for step in range(rng.randint(7, 14)):
-            put(u + x, v + y, rgba(CRACK[0 if rng.random() < 0.3 else 1]), True)
-            if rng.random() < 0.3:
-                dx, dy = (dy, dx) if rng.random() < 0.5 else (-dy, -dx)
-            nx, ny = x + dx, y + dy
-            if not (0 <= nx < w and 0 <= ny < h):
-                break
-            x, y = nx, ny
+            d = max(abs(x - cx) / max(1, w / 2), abs(y - cy) / max(1, h / 2))  # 0 centro → 1 borda
+            if face == "down":
+                d = min(1.0, d + 0.35)
+            k = int(d * (len(FIRE) - 1) + rng.uniform(-0.9, 0.9))
+            put(u + x, v + y, FIRE[max(0, min(len(FIRE) - 1, k))])
+    if core and face in ("east", "west") and w >= 5 and h >= 5:
+        # núcleo de brasa escura com fagulhas
+        r = min(w, h) * 0.3
+        for y in range(h):
+            for x in range(w):
+                dd = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if dd <= r:
+                    put(u + x, v + y, rng.choice(EMBER) if rng.random() < 0.18 else CORE[0 if dd < r * 0.6 else 1])
+                elif dd <= r + 1:
+                    put(u + x, v + y, FIRE[6])
 
 
 def paint_eye(u, v, w, h, face):
-    # olho redondo e brilhante nas faces da frente e de fora; resto é couro
-    paint_skin(u, v, w, h, face, darker=True)
-    if face not in ("north", "east", "west"):
-        return
-    cx, cy = (w - 1) / 2, (h - 1) / 2
-    r = min(w, h) / 2
-    for y in range(h):
-        for x in range(w):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / r
-            if d <= 1.05:
-                idx = min(4, int(d * 4.6))
-                put(u + x, v + y, rgba(EYE[idx]), True)
+    paint_fire(u, v, w, h, face)
+    if face in ("north", "east", "west"):
+        for y in range(h):
+            for x in range(w):
+                edge = x in (0, w - 1) or y in (0, h - 1)
+                put(u + x, v + y, FLAME[1] if edge else EYE[0])
 
 
-def paint_flame(u, v, w, h, face):
-    # labareda com transparência: colunas de alturas aleatórias, mais quente embaixo
-    # envelope em pontas: 2–3 línguas de fogo, mais altas no meio de cada uma
-    tips = sorted(rng.sample(range(w), min(w, rng.randint(2, 3))))
-    heights = []
+def paint_snout(u, v, w, h, face):
+    paint_fire(u, v, w, h, face)
+    if face == "north":
+        for x in range(w):  # boca: risco de brasa escura
+            put(u + x, v + h - 2, CORE[1])
+        put(u + 1, v + 1, CORE[0])
+        put(u + w - 2, v + 1, CORE[0])
+
+
+def paint_flame(u, v, w, h, face, tips=None):
+    """Labareda com transparência: 2–4 línguas de fogo, mais quente embaixo."""
+    n = max(2, min(w // 2, rng.randint(2, 4)))
+    tips = tips or sorted(rng.sample(range(w), n))
     for x in range(w):
         d = min(abs(x - t) for t in tips)
-        heights.append(max(1, min(h, int(h * (1.0 - 0.28 * d) * (0.8 + 0.2 * rng.random())))))
-    for x in range(w):
-        top = h - heights[x]
+        col_h = int(h * (1.0 - 0.38 * d) * (0.8 + 0.2 * rng.random()))
+        col_h = max(min(2, h), min(h, col_h))
+        top = h - col_h
         for y in range(top, h):
-            t = (y - top) / max(1, heights[x] - 1)  # 0 = ponta, 1 = base
-            idx = 4 - min(4, int(t * 4.99))
-            if y == top and rng.random() < 0.5:
-                idx = 4
-            put(u + x, v + y, rgba(FLAME[idx if t < 0.85 else 0]), True)
+            t = (y - top) / max(1, col_h - 1)  # 0 = ponta, 1 = base
+            idx = 4 - min(3, int(t * 3.99))       # ponta vermelha → base amarela
+            put(u + x, v + y, FLAME[idx])
 
 
-for kind, u, v, w, h, face, extra in paint_jobs:
-    if kind == "skin":
-        paint_skin(u, v, w, h, face)
+def paint_tongue(u, v, w, h, face):
+    # língua bifurcada: duas pontas na frente (lado do focinho fica na borda direita da face)
+    for x in range(w):
+        for y in range(h):
+            fork = x < w * 0.35
+            if fork and y == h // 2:
+                continue  # o vão da forquilha
+            if not fork and y not in (h // 2 - 1, h // 2, h // 2 + 1) and h > 2:
+                continue
+            put(u + x, v + y, FLAME[1] if x > w * 0.6 else FLAME[2 if fork else 1])
+
+
+def paint_wisp(u, v, w, h, face):
+    # voluta: chama alta que se curva no topo
+    for y in range(h):
+        bend = int(round((1 - y / h) ** 2 * (w * 0.5)))
+        width = max(1, int(3 * (y / h) + 1))
+        for dx in range(width):
+            x = min(w - 1, bend + dx)
+            put(u + x, v + y, FLAME[0 if y > h * 0.7 else 1 if y > h * 0.4 else 3])
+
+
+for kind, u, v, w, h, face in paint_jobs:
+    if kind == "fire":
+        paint_fire(u, v, w, h, face)
+    elif kind == "fire_core":
+        paint_fire(u, v, w, h, face, core=True)
     elif kind == "snout":
-        paint_skin(u, v, w, h, face, darker=True)
-        if face == "north":  # narinas em brasa
-            put(u + 2, v + 1, rgba(CRACK[1]), True)
-            put(u + w - 3, v + 1, rgba(CRACK[1]), True)
+        paint_snout(u, v, w, h, face)
     elif kind == "eye":
-        # o Bedrock espelha o X: pinta o olho nos dois lados (a face de dentro fica escondida no crânio)
         paint_eye(u, v, w, h, face)
     elif kind == "flame":
         paint_flame(u, v, w, h, face)
+    elif kind == "tongue":
+        paint_tongue(u, v, w, h, face)
+    elif kind == "wisp":
+        paint_wisp(u, v, w, h, face)
+
+glow = tex.copy()  # fogo vivo: o corpo inteiro brilha no escuro
+
 
 # ---------------- animações ----------------
 def wave(phase, amp):
@@ -194,10 +232,13 @@ def wave(phase, amp):
 
 slither = {f"segment_{i + 1}": {"rotation": {"0.0": [0, wave(40 * (i + 1), 9), 0]}} for i in range(8)}
 slither["head"] = {"rotation": {"0.0": [0, wave(0, -6), 0]}}
+flicker = {f"flame_{i + 1}": {"scale": {"0.0": [1, f"1 + math.sin(query.anim_time*720 + {i * 67})*0.18", 1]}}
+           for i in range(8)}
 anims = {
     "format_version": "1.8.0",
     "animations": {
         "slither": {"loop": True, "animation_length": 1.0, "bones": slither},
+        "flicker": {"loop": True, "animation_length": 0.5, "bones": flicker},
         "raise_spit": {"animation_length": 0.5, "bones": {
             # X negativo ergue o focinho (conferido no Blockbench)
             "head": {"rotation": {"0.0": [0, 0, 0], "0.2": [-35, 0, 0], "0.3": [-30, 0, 0], "0.5": [0, 0, 0]},
@@ -246,9 +287,9 @@ EYE_ICON = [
 EYE_P = {"o": "#3a0d08", "y": "#ff9a2a", "Y": "#ffd23a", "W": "#fffbe0", "a": "#c2261a",
          "k": "#1a0604", "K": "#000000", "r": "#c2261a", "f": "#ff7a1a"}
 
-# mesmo formato do ovo do Saci, recolorido: casca de brasa com manchas de fogo
-EGG_RECOLOR = {(240, 122, 106): "#ffd23a", (90, 58, 34): "#4a2013", (63, 39, 23): "#26110c",
-               (214, 58, 58): "#ff9a2a", (42, 26, 16): "#140806", (168, 28, 36): "#ff6a1a"}
+# mesmo formato do ovo do Saci, recolorido: casca de fogo vivo com manchas de brasa escura
+EGG_RECOLOR = {(240, 122, 106): "#fff6c8", (90, 58, 34): "#ffc23a", (63, 39, 23): "#ff9a2a",
+               (214, 58, 58): "#3e1008", (42, 26, 16): "#e0401a", (168, 28, 36): "#5a1a0c"}
 
 
 def eye_icon():
