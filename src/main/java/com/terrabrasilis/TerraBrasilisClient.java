@@ -32,5 +32,6 @@ public class TerraBrasilisClient {
         event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()).withScale(0.75f));
         event.registerEntityRenderer(ModEntities.SIEVE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.BOITATA.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.BOITATA.get()));
+        event.registerEntityRenderer(ModEntities.BOITATA_FIREBALL.get(), ThrownItemRenderer::new);
     }
 }

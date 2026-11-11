@@ -6,7 +6,20 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.boitata.goal.BoitataLungeGoal;
+import com.terrabrasilis.boitata.goal.BoitataSpitGoal;
 import com.terrabrasilis.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsTargetGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,6 +43,7 @@ public class BoitataEntity extends Monster implements GeoEntity {
     public static final float MAX_HEALTH = 150.0f;
     /** Ticks da animação de afundar antes de sumir. */
     public static final int BURROW_TICKS = 20;
+    public static final double TARGET_RANGE = 40.0;
     public static final RawAnimation ANIM_SLITHER = RawAnimation.begin().thenLoop("slither");
     public static final RawAnimation ANIM_BURROW = RawAnimation.begin().thenPlayAndHold("burrow");
     public static final RawAnimation ANIM_SPIT = RawAnimation.begin().thenPlay("raise_spit");
@@ -53,6 +67,50 @@ public class BoitataEntity extends Monster implements GeoEntity {
                 .add(Attributes.ATTACK_DAMAGE, 8.0)
                 .add(Attributes.FOLLOW_RANGE, 40.0)
                 .add(Attributes.ARMOR, 6.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new BoitataLungeGoal(this));
+        goalSelector.addGoal(2, new BoitataSpitGoal(this));
+        goalSelector.addGoal(3, new MoveTowardsTargetGoal(this, 1.0, 40f));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 16f));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+    }
+
+    /** Escolhe como alvo o jogador (sobrevivência/aventura) com mais ira da mata; empate → o mais perto. */
+    private void pickAngriestTarget(ServerLevel level) {
+        if (getTarget() != null && !(getTarget() instanceof Player)) return;
+        Player best = null;
+        for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(TARGET_RANGE))) {
+            if (p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            if (best == null || ForestWrath.get(p) > ForestWrath.get(best)
+                    || (ForestWrath.get(p) == ForestWrath.get(best) && distanceToSqr(p) < distanceToSqr(best))) {
+                best = p;
+            }
+        }
+        if (best != null) setTarget(best);
+    }
+
+    /** Fogo no chão por onde passa — nunca encostado em tronco ou folha; enfurecido, também dos lados. */
+    public void leaveFireTrail() {
+        BlockPos center = blockPosition();
+        placeTrailFire(center);
+        if (isEnraged()) {
+            for (Direction d : Direction.Plane.HORIZONTAL) placeTrailFire(center.relative(d));
+        }
+    }
+
+    private void placeTrailFire(BlockPos pos) {
+        Level level = level();
+        if (!level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return;
+        for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            BlockState s = level.getBlockState(n);
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)) return;
+        }
+        level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
     }
 
     @Override
@@ -87,6 +145,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
         if (level() instanceof ServerLevel server) {
             bossEvent.setProgress(getHealth() / getMaxHealth());
             checkDawn(server.isBrightOutside());
+            if (tickCount % 20 == 0) pickAngriestTarget(server);
+            if (tickCount % 5 == 0 && onGround() && !isLeaving() && (getX() != xo || getZ() != zo)) leaveFireTrail();
             if (isLeaving() && --burrowTicks <= 0) discard();
         }
     }

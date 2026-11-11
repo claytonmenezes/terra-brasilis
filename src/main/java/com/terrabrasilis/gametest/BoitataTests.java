@@ -1,6 +1,10 @@
 package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.boitata.BoitataEntity;
+import com.terrabrasilis.boitata.BoitataFireball;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.level.block.Blocks;
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.core.BlockPos;
@@ -38,6 +42,34 @@ final class BoitataTests {
                 h.assertValueEqual(eyes(h), 0, "sumindo não dropa olho");
             });
         });
+        ModGameTests.test("boitata_spits_when_far", 100, h -> {
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
+            BoitataEntity b = h.spawn(ModEntities.BOITATA.get(), new BlockPos(1, 1, 1));
+            b.setTarget(target(h, new BlockPos(6, 1, 6)));
+            h.succeedWhen(() -> h.assertTrue(!h.getLevel().getEntitiesOfClass(BoitataFireball.class,
+                    new AABB(h.absolutePos(BlockPos.ZERO)).inflate(16), f -> f.getOwner() == b).isEmpty(), "deveria cuspir fogo"));
+        });
+        ModGameTests.test("boitata_trail_spares_forest", h -> {
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
+            h.setBlock(new BlockPos(2, 1, 3), Blocks.OAK_LOG);
+            BoitataEntity nearLog = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(2, 1, 2));
+            nearLog.leaveFireTrail();
+            h.assertFalse(h.getBlockState(new BlockPos(2, 1, 2)).is(Blocks.FIRE), "não põe fogo encostado no tronco");
+            BoitataEntity clear = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(6, 1, 6));
+            clear.leaveFireTrail();
+            h.assertTrue(h.getBlockState(new BlockPos(6, 1, 6)).is(Blocks.FIRE), "em chão limpo deixa fogo");
+            h.succeed();
+        });
+        ModGameTests.test("boitata_lunge_ignites", 100, h -> {
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
+            BoitataEntity b = h.spawn(ModEntities.BOITATA.get(), new BlockPos(2, 1, 2));
+            Pig pig = target(h, new BlockPos(4, 1, 2));
+            b.setTarget(pig);
+            h.succeedWhen(() -> {
+                h.assertTrue(pig.getHealth() < pig.getMaxHealth(), "o bote deveria machucar");
+                h.assertTrue(pig.isOnFire(), "o bote deveria incendiar");
+            });
+        });
         ModGameTests.test("boitata_enraged_below_half", h -> {
             BoitataEntity b = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(3, 1, 3));
             h.assertFalse(b.isEnraged(), "com vida cheia não está furioso");
@@ -45,6 +77,11 @@ final class BoitataTests {
             h.assertTrue(b.isEnraged(), "abaixo de 50% fica furioso");
             h.succeed();
         });
+    }
+
+    private static Pig target(GameTestHelper h, BlockPos pos) {
+        Pig pig = h.spawnWithNoFreeWill(EntityTypes.PIG, pos);
+        return pig;
     }
 
     private static int eyes(GameTestHelper h) {

@@ -1,6 +1,7 @@
 package com.terrabrasilis.registry;
 
 import com.terrabrasilis.boitata.BoitataEntity;
+import com.terrabrasilis.boitata.BoitataFireball;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.saci.SaciEntity;
@@ -28,6 +29,10 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<BoitataEntity>> BOITATA = ENTITIES.registerEntityType(
             "boitata", BoitataEntity::new, MobCategory.MONSTER, b -> b.sized(1.4f, 1.0f).fireImmune().clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<BoitataFireball>> BOITATA_FIREBALL = ENTITIES.registerEntityType(
+            "boitata_fireball", BoitataFireball::new, MobCategory.MISC,
+            b -> b.sized(0.3125f, 0.3125f).clientTrackingRange(4).updateInterval(10));
 
     private ModEntities() {}
 
