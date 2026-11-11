@@ -1,0 +1,14 @@
+{
+  "entity.saci.whistle": {
+    "subtitle": "subtitles.terrabrasilis.saci.whistle",
+    "sounds": [{ "name": "minecraft:entity.parrot.ambient", "type": "event", "pitch": 1.6 }]
+  },
+  "entity.saci.laugh": {
+    "subtitle": "subtitles.terrabrasilis.saci.laugh",
+    "sounds": [{ "name": "minecraft:entity.witch.celebrate", "type": "event", "pitch": 1.5 }]
+  },
+  "entity.saci.vanish": {
+    "subtitle": "subtitles.terrabrasilis.saci.vanish",
+    "sounds": [{ "name": "minecraft:entity.breeze.whirl", "type": "event" }]
+  }
+}

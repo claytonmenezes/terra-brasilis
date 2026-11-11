@@ -1,0 +1,315 @@
+package com.terrabrasilis.saci;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.registry.ModSounds;
+import com.terrabrasilis.saci.goal.SaciApproachGoal;
+import com.terrabrasilis.saci.goal.SaciFleeGoal;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** O Saci: trapaceiro que rouba um item e foge num redemoinho. Nunca causa dano. */
+public class SaciEntity extends PathfinderMob implements GeoEntity {
+    public static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    public static final RawAnimation ANIM_HOP = RawAnimation.begin().thenLoop("hop");
+    public static final RawAnimation ANIM_STEAL = RawAnimation.begin().thenPlay("steal");
+    public static final RawAnimation ANIM_LAUGH = RawAnimation.begin().thenPlay("laugh");
+    public static final RawAnimation ANIM_VANISH = RawAnimation.begin().thenPlayAndHold("vanish");
+
+    /** Ticks de partículas de redemoinho ao chegar no mundo por spawn natural. */
+    static final int ARRIVAL_TICKS = 20;
+    /** Quanto tempo foge antes de sumir com o item (~10 s). */
+    public static final int FLEE_TICKS = 200;
+    /** Duração da animação de sumiço (1 s). */
+    public static final int VANISH_TICKS = 20;
+    /** Distância para roubar ao encostar. */
+    public static final double STEAL_REACH = 1.5;
+    /** Saci tem uma perna só: anda pulando. Impulso horizontal por pulo (× velocidade da navegação). */
+    public static final double HOP_IMPULSE = 0.3;
+    /** Impulso vertical de um pulinho no plano / quando precisa subir um bloco. */
+    public static final double HOP_UP = 0.32, HOP_UP_CLIMB = 0.45;
+    /** Ticks parado no chão entre um pulo e outro. */
+    public static final int HOP_PAUSE = 3;
+
+    private static final EntityDataAccessor<Integer> DATA_STATE =
+            SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.INT);
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private int arrivalTicks;
+    private int hopCooldown;
+    private int stateTicks;
+    private ItemStack stolen = ItemStack.EMPTY;
+    /** Já entregou o item/gorro (morte ou captura): não dropa de novo. */
+    private boolean lootReleased;
+
+    public SaciEntity(EntityType<? extends SaciEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 16.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.4)
+                .add(Attributes.FOLLOW_RANGE, 24.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_STATE, SaciState.APPROACH.ordinal());
+    }
+
+    public SaciState getState() {
+        return SaciState.byId(entityData.get(DATA_STATE));
+    }
+
+    public void setState(SaciState state) {
+        entityData.set(DATA_STATE, state.ordinal());
+        stateTicks = 0;
+        if (state != SaciState.APPROACH) setTarget(null);
+    }
+
+    public ItemStack getStolenItem() {
+        return stolen;
+    }
+
+    public void setStolenItem(ItemStack stack) {
+        stolen = stack.copy();
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new SaciFleeGoal(this));
+        goalSelector.addGoal(2, new SaciApproachGoal(this));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8f));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, false,
+                (entity, level) -> getState() == SaciState.APPROACH && entity instanceof Player p && SaciTargeting.isValidTarget(p)));
+    }
+
+    /** STEAL: rouba um stack de {@code player}; sem nada para roubar, ri e some. */
+    public void stealFrom(Player player) {
+        if (!(level() instanceof ServerLevel server) || getState() != SaciState.APPROACH) return;
+        setState(SaciState.STEAL);
+        ItemStack taken = StealLogic.steal(player, getRandom());
+        if (taken.isEmpty()) {
+            triggerAnim("main", "laugh");
+            playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
+            startVanish();
+            return;
+        }
+        stolen = taken;
+        triggerAnim("main", "steal");
+        playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
+        setState(SaciState.FLEE);
+        getNavigation().stop();
+        whirlwindParticles(server);
+    }
+
+    /** VANISH: rodopia por {@link #VANISH_TICKS} e some, levando o que tiver roubado. */
+    public void startVanish() {
+        setState(SaciState.VANISH);
+        getNavigation().stop();
+    }
+
+    /** Capturado pela peneira: devolve o item, entrega o gorro e some (sem morrer). */
+    public void capture(ServerLevel level) {
+        releaseLoot(level);
+        startVanish();
+    }
+
+    /** Devolve o item roubado e entrega o gorro (morte ou captura). Idempotente. */
+    public void releaseLoot(ServerLevel level) {
+        if (lootReleased) return;
+        lootReleased = true;
+        if (!stolen.isEmpty()) spawnAtLocation(level, stolen);
+        stolen = ItemStack.EMPTY;
+        spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()));
+    }
+
+    /** Cronômetro dos estados; roda no tick do servidor (funciona mesmo sem IA, ex.: capturado). */
+    private void tickState(ServerLevel level) {
+        stateTicks++;
+        switch (getState()) {
+            case FLEE -> {
+                if (stateTicks >= FLEE_TICKS) startVanish();
+            }
+            case VANISH -> {
+                whirlwindParticles(level);
+                if (stateTicks >= VANISH_TICKS) {
+                    playSound(ModSounds.SACI_VANISH.get(), 1.0f, 1.0f);
+                    stolen = ItemStack.EMPTY;
+                    discard();
+                }
+            }
+            default -> { }
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive() && getState() == SaciState.APPROACH) setState(SaciState.FLEE);
+        return hurt;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        releaseLoot(level);
+    }
+
+    /**
+     * Persistente, como os animais: Sacis gerados com o mundo nascem longe do jogador (borda da distância de
+     * visão) e sumiriam antes de serem encontrados. O spawn é raro (~0,4% dos chunks válidos), então não acumula.
+     */
+    @Override
+    public boolean removeWhenFarAway(double distanceSqr) {
+        return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putInt("State", getState().ordinal());
+        out.putInt("StateTicks", stateTicks);
+        out.store("StolenItem", ItemStack.OPTIONAL_CODEC, stolen);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        setState(SaciState.byId(in.getIntOr("State", 0)));
+        stateTicks = in.getIntOr("StateTicks", 0);
+        stolen = in.read("StolenItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
+                                        @Nullable SpawnGroupData data) {
+        if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
+            arrivalTicks = ARRIVAL_TICKS;
+            playSound(ModSounds.SACI_WHISTLE.get(), 1.0f, 1.0f);
+        }
+        return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level() instanceof ServerLevel server) {
+            if (arrivalTicks > 0) {
+                arrivalTicks--;
+                whirlwindParticles(server);
+            }
+            if (isAlive()) {
+                tickState(server);
+                tickHop();
+            }
+        } else if (isAlive() && getState() != SaciState.VANISH && tickCount % 10 == 0) {
+            pipeSmoke();
+        }
+    }
+
+    /**
+     * Locomoção aos pulinhos: no chão o Saci não anda ({@link #travel}); quando a navegação tem um caminho,
+     * ele pula em direção ao próximo ponto — mais alto se precisar subir um bloco.
+     */
+    private void tickHop() {
+        if (!onGround()) return;
+        if (hopCooldown > 0) {
+            hopCooldown--;
+            return;
+        }
+        Path path = getNavigation().getPath();
+        if (path == null || path.isDone() || getState() == SaciState.VANISH) return;
+        Vec3 next = path.getNextEntityPos(this);
+        double dx = next.x - getX(), dz = next.z - getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 0.1) return;
+        double impulse = HOP_IMPULSE * getMoveControl().getSpeedModifier();
+        if (path.getNextNodeIndex() >= path.getNodeCount() - 1) {
+            impulse = Math.min(impulse, dist * 0.2); // último ponto: não passar do destino
+        }
+        double up = next.y > getY() + 0.5 ? HOP_UP_CLIMB : HOP_UP;
+        setDeltaMovement(dx / dist * impulse, up, dz / dist * impulse);
+        setYRot((float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0));
+        yBodyRot = getYRot();
+        hopCooldown = HOP_PAUSE;
+    }
+
+    /** No chão, sem andar: o deslocamento vem só dos pulos ({@link #tickHop}). No ar e na água, normal. */
+    @Override
+    public void travel(Vec3 input) {
+        super.travel(onGround() && !isInWater() ? Vec3.ZERO : input);
+    }
+
+    /** Fumaça do cachimbo (só no cliente): sai do fornilho, na ponta do cachimbo, reto à frente da boca. */
+    private void pipeSmoke() {
+        double yaw = Math.toRadians(yBodyRot);
+        double frenteX = -Math.sin(yaw), frenteZ = Math.cos(yaw);
+        double esquerdaX = frenteZ, esquerdaZ = -frenteX;
+        // fornilho no modelo: 8,25 px à frente, 0,8 px para a esquerda, topo a 25,5 px — tudo × 0,75 (escala do renderer)
+        double x = getX() + frenteX * 0.39 + esquerdaX * 0.04;
+        double z = getZ() + frenteZ * 0.39 + esquerdaZ * 0.04;
+        level().addParticle(ParticleTypes.SMOKE, x, getY() + 1.2, z, 0, 0.02, 0);
+    }
+
+    /** Partículas de redemoinho de folhas em volta do Saci (servidor → clientes). */
+    public void whirlwindParticles(ServerLevel server) {
+        double angle = tickCount * 0.6;
+        for (int i = 0; i < 3; i++) {
+            double a = angle + i * (Math.PI * 2 / 3);
+            server.sendParticles(ParticleTypes.POOF, getX() + Math.cos(a) * 0.6, getY() + 0.2 + i * 0.4,
+                    getZ() + Math.sin(a) * 0.6, 1, 0, 0.05, 0, 0.01);
+        }
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<SaciEntity>("main", 3, test -> {
+            SaciEntity saci = test.animatable();
+            if (saci.getState() == SaciState.VANISH) return test.setAndContinue(ANIM_VANISH);
+            return test.setAndContinue(!saci.onGround() || test.isMoving() ? ANIM_HOP : ANIM_IDLE);
+        }).triggerableAnim("steal", ANIM_STEAL).triggerableAnim("laugh", ANIM_LAUGH));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

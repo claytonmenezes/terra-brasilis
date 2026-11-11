@@ -1,0 +1,50 @@
+package com.terrabrasilis.registry;
+
+import com.terrabrasilis.TerraBrasilis;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+public final class ModTags {
+    private ModTags() {}
+
+    public static final class Blocks {
+        public static final TagKey<Block> MACHETE_CUTTABLE = TagKey.create(Registries.BLOCK, TerraBrasilis.id("machete_cuttable"));
+        public static final TagKey<Block> ORES_NIOBIUM = common("ores/niobium");
+        public static final TagKey<Block> C_STORAGE_BLOCKS = common("storage_blocks");
+        public static final TagKey<Block> ORES_IN_GROUND_STONE = common("ores_in_ground/stone");
+        public static final TagKey<Block> ORES_IN_GROUND_DEEPSLATE = common("ores_in_ground/deepslate");
+        public static final TagKey<Block> STORAGE_BLOCKS_RAW_NIOBIUM = common("storage_blocks/raw_niobium");
+        public static final TagKey<Block> STORAGE_BLOCKS_NIOBIUM = common("storage_blocks/niobium");
+        public static final TagKey<Block> STORAGE_BLOCKS_NIOBIUM_STEEL = common("storage_blocks/niobium_steel");
+
+        private Blocks() {}
+
+        private static TagKey<Block> common(String path) {
+            return TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", path));
+        }
+    }
+
+    public static final class Items {
+        public static final TagKey<Item> UPGRADEABLE_NIOBIUM_STEEL = TagKey.create(Registries.ITEM, TerraBrasilis.id("upgradeable/niobium_steel"));
+        public static final TagKey<Item> NIOBIUM_STEEL_REPAIR = TagKey.create(Registries.ITEM, TerraBrasilis.id("niobium_steel_repair"));
+        public static final TagKey<Item> CURIOS_HEAD = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("curios", "head"));
+        public static final TagKey<Item> C_ORES = common("ores");
+        public static final TagKey<Item> C_STORAGE_BLOCKS = common("storage_blocks");
+        public static final TagKey<Item> ORES_NIOBIUM = common("ores/niobium");
+        public static final TagKey<Item> RAW_MATERIALS_NIOBIUM = common("raw_materials/niobium");
+        public static final TagKey<Item> INGOTS_NIOBIUM = common("ingots/niobium");
+        public static final TagKey<Item> INGOTS_NIOBIUM_STEEL = common("ingots/niobium_steel");
+        public static final TagKey<Item> STORAGE_BLOCKS_RAW_NIOBIUM = common("storage_blocks/raw_niobium");
+        public static final TagKey<Item> STORAGE_BLOCKS_NIOBIUM = common("storage_blocks/niobium");
+        public static final TagKey<Item> STORAGE_BLOCKS_NIOBIUM_STEEL = common("storage_blocks/niobium_steel");
+
+        private Items() {}
+
+        private static TagKey<Item> common(String path) {
+            return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
+        }
+    }
+}

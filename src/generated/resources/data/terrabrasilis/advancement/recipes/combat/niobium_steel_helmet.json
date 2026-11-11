@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_niobium_steel_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terrabrasilis:niobium_steel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terrabrasilis:niobium_steel_helmet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_niobium_steel_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terrabrasilis:niobium_steel_helmet"
+    ]
+  }
+}

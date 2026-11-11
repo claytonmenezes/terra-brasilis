@@ -1,0 +1,22 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "#minecraft:replaceable_by_trees",
+    "minecraft:vine",
+    "minecraft:cobweb",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:bush",
+    "minecraft:short_dry_grass",
+    "minecraft:tall_dry_grass",
+    "minecraft:cave_vines",
+    "minecraft:cave_vines_plant",
+    "minecraft:weeping_vines",
+    "minecraft:weeping_vines_plant",
+    "minecraft:twisting_vines",
+    "minecraft:twisting_vines_plant",
+    "minecraft:glow_lichen"
+  ]
+}
