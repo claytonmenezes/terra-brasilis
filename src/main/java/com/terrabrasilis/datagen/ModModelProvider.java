@@ -6,12 +6,32 @@ import com.terrabrasilis.registry.ModItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
+
+import java.util.List;
 
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(PackOutput output) {
         super(output, TerraBrasilis.MOD_ID);
+    }
+
+    /**
+     * Modelo 3D nas mãos (feito no Blockbench: art/<id>_in_hand.bbmodel -> models/item/<id>_in_hand.json)
+     * e ícone 2D no inventário/chão/moldura (mesmo esquema da luneta vanilla).
+     */
+    private static void generate3dInHand(ItemModelGenerators items, Item item) {
+        ItemModel.Unbaked flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
+        ItemModel.Unbaked inHand = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_in_hand"));
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), inHand,
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
+                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat)));
     }
 
     @Override
@@ -20,7 +40,7 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.RAW_NIOBIUM.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
-        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_HANDHELD_ITEM));
+        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generate3dInHand(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SACI_HAT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
