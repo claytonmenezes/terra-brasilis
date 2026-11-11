@@ -1,6 +1,7 @@
 package com.terrabrasilis.registry;
 
 import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.niobio.NiobiumArmorItem;
 import com.terrabrasilis.niobio.NiobiumMaterials;
 import com.terrabrasilis.saci.SaciHatItem;
 import com.terrabrasilis.saci.SieveItem;
@@ -43,14 +44,14 @@ public final class ModItems {
             Item::new, p -> p.axe(NiobiumMaterials.TOOL, 6.0f, -3.1f));
     public static final DeferredItem<Item> NIOBIUM_STEEL_HOE = ITEMS.registerItem("niobium_steel_hoe",
             Item::new, p -> p.hoe(NiobiumMaterials.TOOL, -2.0f, -1.0f));
-    public static final DeferredItem<Item> NIOBIUM_STEEL_HELMET = ITEMS.registerItem("niobium_steel_helmet",
-            Item::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.HELMET));
-    public static final DeferredItem<Item> NIOBIUM_STEEL_CHESTPLATE = ITEMS.registerItem("niobium_steel_chestplate",
-            Item::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.CHESTPLATE));
-    public static final DeferredItem<Item> NIOBIUM_STEEL_LEGGINGS = ITEMS.registerItem("niobium_steel_leggings",
-            Item::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.LEGGINGS));
-    public static final DeferredItem<Item> NIOBIUM_STEEL_BOOTS = ITEMS.registerItem("niobium_steel_boots",
-            Item::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.BOOTS));
+    public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_HELMET = ITEMS.registerItem("niobium_steel_helmet",
+            NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.HELMET));
+    public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_CHESTPLATE = ITEMS.registerItem("niobium_steel_chestplate",
+            NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.CHESTPLATE));
+    public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_LEGGINGS = ITEMS.registerItem("niobium_steel_leggings",
+            NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.LEGGINGS));
+    public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_BOOTS = ITEMS.registerItem("niobium_steel_boots",
+            NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.BOOTS));
 
     /** Facão: dano 5.5 (2.5 do tier + 2.0), velocidade 2.0; corta vegetação instantaneamente (inclusive teia). */
     public static final DeferredItem<Item> NIOBIUM_STEEL_MACHETE = ITEMS.registerItem("niobium_steel_machete",
@@ -63,7 +64,7 @@ public final class ModItems {
     public static final List<DeferredItem<Item>> NIOBIUM_STEEL_TOOLS = List.of(
             NIOBIUM_STEEL_SWORD, NIOBIUM_STEEL_SHOVEL, NIOBIUM_STEEL_PICKAXE, NIOBIUM_STEEL_AXE, NIOBIUM_STEEL_HOE,
             NIOBIUM_STEEL_MACHETE);
-    public static final List<DeferredItem<Item>> NIOBIUM_STEEL_ARMOR = List.of(
+    public static final List<DeferredItem<NiobiumArmorItem>> NIOBIUM_STEEL_ARMOR = List.of(
             NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS);
     /** Todos os itens da árvore de upgrade do Aço de Nióbio (ferramentas + armadura + facão). */
     public static final List<DeferredItem<? extends Item>> NIOBIUM_STEEL_EQUIPMENT = List.of(

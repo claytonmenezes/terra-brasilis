@@ -280,6 +280,90 @@ def egg_img():
     return img
 
 
+# ---------------- ícones da armadura (desenhados à mão; mesmos detalhes do modelo 3D) ----------------
+ARMOR_PAL = {"o":"#1c1d24","W":"#dfe8f6","l":"#a6b4cc","s":"#8696b2","d":"#62708c","D":"#465068","k":"#14151b","a":"#3f6fd8","b":"#5f5ae0","A":"#8a4fd0","q":"#c27ae6"}
+ARMOR_ICONS = {
+"niobium_steel_helmet":[
+"................",
+"................",
+".......oo.......",
+"......oabo......",
+"...oooobAoooo...",
+"..oWWWWWWWWWWo..",
+"..oWllllllllso..",
+"..olllllllllso..",
+"..okkkkWkkkkdo..",
+"..ollllslllldo..",
+"..olldoooodlso..",
+"..olso....osdo..",
+"..oDDo....oDDo..",
+"...oo......oo...",
+"................",
+"................"],
+"niobium_steel_chestplate":[
+"................",
+".oooo......oooo.",
+"oWWWWo....oWWWso",
+"olllsdooooolllso",
+"oabAqdWWWWdabAqo",
+"oDslsdllllsdlsDo",
+".oolllllllllsoo.",
+"...olWWWWWWsso..",
+"...olabbAAqsdo..",
+"...ollllllllso..",
+"...ollllllllso..",
+"...osssssssssdo.",
+"...oDDDabDDDDo..",
+"....oooooooooo..",
+"................",
+"................"],
+"niobium_steel_leggings":[
+"................",
+"...oooooooooo...",
+"...oDDDabDDDo...",
+"...oWWWWWWWWo...",
+"...ollllllllso..",
+"...olllsollldo..",
+"...ollso.olldo..",
+"...olso..olsdo..",
+"...oWWo..oWWo...",
+"...oabo..oabo...",
+"...olso..olso...",
+"...olso..olso...",
+"...osdo..osdo...",
+"...oooo..oooo...",
+"................",
+"................"],
+"niobium_steel_boots":[
+"................",
+"................",
+"................",
+"................",
+"................",
+"...oooo..oooo...",
+"...oWWo..oWWo...",
+"...olso..olso...",
+"...oabo..oabo...",
+"...olso..olso...",
+"..oWlso.oWlso...",
+".oWllso.oWllso..",
+".odddDo.odddDo..",
+".oooooo.oooooo..",
+"................",
+"................"],
+}
+
+
+def armor_img(rows):
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row[:16]):
+            if ch != ".":
+                px[x, y] = hexc(ARMOR_PAL[ch])
+    return img
+
+
 ITEMS = {
     "niobium_steel_sword": (sword, sword_hl),
     "niobium_steel_pickaxe": (pickaxe, pickaxe_hl),
@@ -297,6 +381,8 @@ def build():
     imgs["sieve"] = sieve_img()
     imgs["saci_hat"] = hat_img()
     imgs["saci_spawn_egg"] = egg_img()
+    for n, rows in ARMOR_ICONS.items():
+        imgs[n] = armor_img(rows)
     return imgs
 
 
