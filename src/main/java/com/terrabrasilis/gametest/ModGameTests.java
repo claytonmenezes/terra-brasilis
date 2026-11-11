@@ -1,0 +1,54 @@
+package com.terrabrasilis.gametest;
+
+import com.terrabrasilis.TerraBrasilis;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Registro central de GameTests. Cada teste é uma test function {@code terrabrasilis:<nome>}
+ * com uma instância que usa a estrutura {@code terrabrasilis:empty_8x8}.
+ */
+public final class ModGameTests {
+    public static final int DEFAULT_MAX_TICKS = 100;
+    private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, TerraBrasilis.MOD_ID);
+    private record Entry(String name, int maxTicks) {}
+    private static final List<Entry> ENTRIES = new ArrayList<>();
+
+    private ModGameTests() {}
+
+    public static void test(String name, Consumer<GameTestHelper> fn) {
+        test(name, DEFAULT_MAX_TICKS, fn);
+    }
+
+    public static void test(String name, int maxTicks, Consumer<GameTestHelper> fn) {
+        FUNCTIONS.register(name, () -> fn);
+        ENTRIES.add(new Entry(name, maxTicks));
+    }
+
+    public static void register(IEventBus modBus) {
+        SmokeTests.register();
+        FUNCTIONS.register(modBus);
+        modBus.addListener(ModGameTests::onRegisterTests);
+    }
+
+    private static void onRegisterTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(TerraBrasilis.id("default"));
+        for (Entry e : ENTRIES) {
+            var key = ResourceKey.create(Registries.TEST_FUNCTION, TerraBrasilis.id(e.name()));
+            var data = new TestData<>(env, TerraBrasilis.id("empty_8x8"), e.maxTicks(), 0, true);
+            event.registerTest(TerraBrasilis.id(e.name()), new FunctionGameTestInstance(key, data));
+        }
+    }
+}
