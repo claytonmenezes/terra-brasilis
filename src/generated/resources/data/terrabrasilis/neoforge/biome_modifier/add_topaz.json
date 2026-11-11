@@ -1,0 +1,29 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      {
+        "type": "neoforge:or",
+        "values": [
+          "#minecraft:is_mountain"
+        ]
+      },
+      {
+        "type": "neoforge:or",
+        "values": [
+          [
+            "minecraft:windswept_hills",
+            "minecraft:windswept_gravelly_hills",
+            "minecraft:windswept_forest"
+          ]
+        ]
+      }
+    ]
+  },
+  "features": [
+    "terrabrasilis:topaz_crystals",
+    "terrabrasilis:topaz_geode"
+  ],
+  "step": "underground_decoration"
+}

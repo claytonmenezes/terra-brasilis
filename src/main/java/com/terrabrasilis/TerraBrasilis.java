@@ -9,6 +9,7 @@ import com.terrabrasilis.registry.ModCreativeTabs;
 import com.terrabrasilis.registry.ModDataComponents;
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.registry.ModSounds;
+import com.terrabrasilis.registry.ModFeatures;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModLootModifiers;
 import com.terrabrasilis.registry.ModRecipes;
@@ -28,6 +29,7 @@ public class TerraBrasilis {
         ModDataComponents.register(modBus);
         ModItems.register(modBus);
         ModRecipes.register(modBus);
+        ModFeatures.register(modBus);
         ModLootModifiers.register(modBus);
         ModEntities.register(modBus);
         ModSounds.register(modBus);

@@ -2,6 +2,9 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.topazio.TopazCrystalFeature;
+import com.terrabrasilis.topazio.TopazGeodeFeature;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -48,6 +51,43 @@ final class TopazTests {
             h.assertValueEqual(cluster().getLightEmission(), 4, "luz do cristal de topázio");
             h.succeed();
         });
+        ModGameTests.test("topaz_crystal_feature_on_wall", h -> {
+            fillStone(h, new BlockPos(1, 2, 4), new BlockPos(5, 6, 4)); // parede com ar na frente (z = 3)
+            boolean placed = new TopazCrystalFeature().place(h.getLevel(), h.getLevel().getChunkSource().getGenerator(),
+                    RandomSource.create(42), h.absolutePos(new BlockPos(3, 4, 4)));
+            h.assertTrue(placed, "deveria colocar topázio na parede");
+            h.assertTrue(count(h, new BlockPos(0, 1, 2), new BlockPos(6, 7, 6), ModBlocks.TOPAZ_ORE.get()) >= 1, "veio de rocha com topázio");
+            boolean attached = false;
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 2), new BlockPos(6, 7, 6))) {
+                BlockState st = h.getBlockState(p);
+                if (st.is(ModBlocks.TOPAZ_CLUSTER.get())) {
+                    Direction facing = st.getValue(AmethystClusterBlock.FACING);
+                    h.assertTrue(h.getBlockState(p.relative(facing.getOpposite())).is(ModBlocks.TOPAZ_ORE.get()), "cristal preso na rocha com topázio");
+                    attached = true;
+                }
+            }
+            h.assertTrue(attached, "deveria nascer ao menos um cristal virado para o ar");
+            h.succeed();
+        });
+        ModGameTests.test("topaz_crystal_feature_needs_air", h -> {
+            fillStone(h, new BlockPos(0, 1, 0), new BlockPos(6, 7, 6));
+            boolean placed = new TopazCrystalFeature().place(h.getLevel(), h.getLevel().getChunkSource().getGenerator(),
+                    RandomSource.create(42), h.absolutePos(new BlockPos(3, 4, 3)));
+            h.assertFalse(placed, "pedra maciça sem ar por perto: não coloca nada");
+            h.assertValueEqual(count(h, new BlockPos(0, 1, 0), new BlockPos(6, 7, 6), ModBlocks.TOPAZ_ORE.get()), 0, "nada mudou");
+            h.succeed();
+        });
+        ModGameTests.test("topaz_geode_feature", h -> {
+            fillStone(h, new BlockPos(0, 1, 0), new BlockPos(6, 7, 6));
+            boolean placed = new TopazGeodeFeature().place(h.getLevel(), h.getLevel().getChunkSource().getGenerator(),
+                    RandomSource.create(7), h.absolutePos(new BlockPos(3, 4, 3)));
+            h.assertTrue(placed, "drusa colocada no cubo de pedra");
+            h.assertTrue(h.getBlockState(new BlockPos(3, 4, 3)).isAir() || h.getBlockState(new BlockPos(3, 4, 3)).is(ModBlocks.TOPAZ_CLUSTER.get()),
+                    "interior oco");
+            h.assertTrue(h.getBlockState(new BlockPos(0, 4, 3)).is(Blocks.STONE), "por fora continua pedra (fechada)");
+            h.assertTrue(count(h, new BlockPos(0, 1, 0), new BlockPos(6, 7, 6), ModBlocks.TOPAZ_CLUSTER.get()) >= 3, "ao menos 3 cristais dentro");
+            h.succeed();
+        });
         ModGameTests.test("topaz_block_roundtrip", h -> {
             Item t = ModItems.TOPAZ.get();
             ItemStack block = RecipeTests.craft(h, 3, 3, t, t, t, t, t, t, t, t, t).orElse(ItemStack.EMPTY);
@@ -56,6 +96,17 @@ final class TopazTests {
             h.assertTrue(back.is(t) && back.getCount() == 9, "bloco → 9 topázios");
             h.succeed();
         });
+    }
+
+    /** Preenche com pedra o paralelepípedo relativo [from, to]. */
+    private static void fillStone(GameTestHelper h, BlockPos from, BlockPos to) {
+        BlockPos.betweenClosed(from, to).forEach(p -> h.setBlock(p, Blocks.STONE));
+    }
+
+    private static int count(GameTestHelper h, BlockPos from, BlockPos to, net.minecraft.world.level.block.Block block) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(from, to)) if (h.getBlockState(p).is(block)) n++;
+        return n;
     }
 
     private static BlockState cluster() {

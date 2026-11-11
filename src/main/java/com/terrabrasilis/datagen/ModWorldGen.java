@@ -2,6 +2,9 @@ package com.terrabrasilis.datagen;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModBlocks;
+import com.terrabrasilis.topazio.TopazCrystalFeature;
+import com.terrabrasilis.topazio.TopazGeodeFeature;
+import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -42,6 +45,15 @@ public final class ModWorldGen {
     public static final ResourceKey<Feature> NIOBIUM_ORE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("niobium_ore"));
     public static final ResourceKey<PlacedFeature> NIOBIUM_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("niobium_ore"));
     public static final ResourceKey<PlacedFeature> NIOBIUM_ORE_SAVANNA_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("niobium_ore_savanna"));
+    public static final ResourceKey<Feature> TOPAZ_CRYSTALS_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("topaz_crystals"));
+    public static final ResourceKey<Feature> TOPAZ_GEODE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("topaz_geode"));
+    public static final ResourceKey<PlacedFeature> TOPAZ_CRYSTALS_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("topaz_crystals"));
+    public static final ResourceKey<PlacedFeature> TOPAZ_GEODE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("topaz_geode"));
+    public static final ResourceKey<BiomeModifier> ADD_TOPAZ = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_topaz"));
+    /** Tentativas de cristais por chunk de montanha (medido e ajustado na Task 15). */
+    static final int TOPAZ_CRYSTAL_TRIES_PER_CHUNK = 3;
+    /** Uma drusa a cada N chunks de montanha, em média. */
+    static final int TOPAZ_GEODE_RARITY = 8;
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
@@ -55,6 +67,8 @@ public final class ModWorldGen {
                 BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.NIOBIUM_ORE.get().defaultBlockState()),
                 BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_NIOBIUM_ORE.get().defaultBlockState())),
                 VEIN_SIZE));
+        ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
+        ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
     }
 
     static void placedFeatures(BootstrapContext<PlacedFeature> ctx) {
@@ -63,6 +77,14 @@ public final class ModWorldGen {
                 HeightRangePlacement.triangle(VerticalAnchor.absolute(-48), VerticalAnchor.absolute(32)))));
         ctx.register(NIOBIUM_ORE_SAVANNA_PLACED, new PlacedFeature(ore, orePlacement(SAVANNA_VEINS_PER_CHUNK,
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(64)))));
+        var crystals = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_CRYSTALS_FEATURE);
+        ctx.register(TOPAZ_CRYSTALS_PLACED, new PlacedFeature(crystals, List.of(CountPlacement.of(TOPAZ_CRYSTAL_TRIES_PER_CHUNK),
+                InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(200)),
+                BiomeFilter.biome())));
+        var geode = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_GEODE_FEATURE);
+        ctx.register(TOPAZ_GEODE_PLACED, new PlacedFeature(geode, List.of(RarityFilter.onAverageOnceEvery(TOPAZ_GEODE_RARITY),
+                InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(100)),
+                BiomeFilter.biome())));
     }
 
     static void biomeModifiers(BootstrapContext<BiomeModifier> ctx) {
@@ -70,6 +92,13 @@ public final class ModWorldGen {
         var placed = ctx.lookup(Registries.PLACED_FEATURE);
         ctx.register(ADD_NIOBIUM_ORE, addOre(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_PLACED))));
         ctx.register(ADD_NIOBIUM_ORE_SAVANNA, addOre(biomes.getOrThrow(BiomeTags.IS_SAVANNA), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_SAVANNA_PLACED))));
+        // Topázio: só nas montanhas (serras de Minas)
+        HolderSet<Biome> mountains = new OrHolderSet<>(List.of(biomes.getOrThrow(BiomeTags.IS_MOUNTAIN),
+                HolderSet.direct(biomes.getOrThrow(Biomes.WINDSWEPT_HILLS), biomes.getOrThrow(Biomes.WINDSWEPT_GRAVELLY_HILLS),
+                        biomes.getOrThrow(Biomes.WINDSWEPT_FOREST))));
+        ctx.register(ADD_TOPAZ, new BiomeModifiers.AddFeaturesBiomeModifier(mountains,
+                HolderSet.direct(placed.getOrThrow(TOPAZ_CRYSTALS_PLACED), placed.getOrThrow(TOPAZ_GEODE_PLACED)),
+                GenerationStep.Decoration.UNDERGROUND_DECORATION));
         // Saci: savanas, planícies e florestas, sozinho, raro.
         HolderSet<Biome> saciBiomes = new OrHolderSet<>(List.of(
                 biomes.getOrThrow(BiomeTags.IS_SAVANNA), biomes.getOrThrow(BiomeTags.IS_FOREST),
