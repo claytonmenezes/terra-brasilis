@@ -91,6 +91,9 @@ public final class ModItems {
     public static final DeferredItem<SpawnEggItem> SACI_SPAWN_EGG = ITEMS.registerItem("saci_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.SACI.get()));
 
+    public static final DeferredItem<SpawnEggItem> BOITATA_SPAWN_EGG = ITEMS.registerItem("boitata_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BOITATA.get()));
+
     private ModItems() {}
 
     private static HolderGetter<Block> blocks() {

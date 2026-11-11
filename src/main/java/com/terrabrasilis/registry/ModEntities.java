@@ -1,5 +1,7 @@
 package com.terrabrasilis.registry;
 
+import com.terrabrasilis.boitata.BoitataEntity;
+
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.saci.SaciEntity;
 import com.terrabrasilis.saci.SieveProjectile;
@@ -24,6 +26,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<SieveProjectile>> SIEVE = ENTITIES.registerEntityType(
             "sieve", SieveProjectile::new, MobCategory.MISC, b -> b.sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<BoitataEntity>> BOITATA = ENTITIES.registerEntityType(
+            "boitata", BoitataEntity::new, MobCategory.MONSTER, b -> b.sized(1.4f, 1.0f).fireImmune().clientTrackingRange(10));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
@@ -34,6 +39,7 @@ public final class ModEntities {
 
     private static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(SACI.get(), SaciEntity.createAttributes().build());
+        event.put(BOITATA.get(), BoitataEntity.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

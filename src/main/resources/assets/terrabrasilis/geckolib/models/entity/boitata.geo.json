@@ -1,0 +1,272 @@
+{
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.boitata",
+    "texture_width": 64,
+    "texture_height": 32,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "head",
+     "parent": "root",
+     "pivot": [
+      0,
+      4,
+      -8
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -3,
+        2,
+        -14
+       ],
+       "size": [
+        6,
+        5,
+        7
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_1",
+     "parent": "root",
+     "pivot": [
+      0,
+      3,
+      -7
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        -7
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_2",
+     "parent": "segment_1",
+     "pivot": [
+      0,
+      3,
+      -1
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        -1
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_3",
+     "parent": "segment_2",
+     "pivot": [
+      0,
+      3,
+      5
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        5
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_4",
+     "parent": "segment_3",
+     "pivot": [
+      0,
+      3,
+      11
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        11
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_5",
+     "parent": "segment_4",
+     "pivot": [
+      0,
+      3,
+      17
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        17
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_6",
+     "parent": "segment_5",
+     "pivot": [
+      0,
+      3,
+      23
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        23
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_7",
+     "parent": "segment_6",
+     "pivot": [
+      0,
+      3,
+      29
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        29
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "name": "segment_8",
+     "parent": "segment_7",
+     "pivot": [
+      0,
+      3,
+      35
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -2.5,
+        0.5,
+        35
+       ],
+       "size": [
+        5,
+        5,
+        6
+       ],
+       "uv": [
+        0,
+        12
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -31,6 +31,8 @@ public final class ModLangProviders {
             addItem(ModItems.BOITATA_EYE, "Olho do Boitatá");
             add("element.terrabrasilis.fire", "Ígneo");
             add("message.terrabrasilis.forest_wrath", "A mata está furiosa…");
+            add("entity.terrabrasilis.boitata", "Boitatá");
+            addItem(ModItems.BOITATA_SPAWN_EGG, "Ovo Gerador de Boitatá");
             add("item.terrabrasilis.niobium_steel_sword.fire", "Espada de Aço de Nióbio Ígnea");
             add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Picareta de Aço de Nióbio Ígnea");
             add("item.terrabrasilis.niobium_steel_axe.fire", "Machado de Aço de Nióbio Ígneo");
@@ -87,6 +89,8 @@ public final class ModLangProviders {
             addItem(ModItems.BOITATA_EYE, "Boitatá Eye");
             add("element.terrabrasilis.fire", "Fiery");
             add("message.terrabrasilis.forest_wrath", "The forest is furious…");
+            add("entity.terrabrasilis.boitata", "Boitatá");
+            addItem(ModItems.BOITATA_SPAWN_EGG, "Boitatá Spawn Egg");
             add("item.terrabrasilis.niobium_steel_sword.fire", "Fiery Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Fiery Niobium Steel Pickaxe");
             add("item.terrabrasilis.niobium_steel_axe.fire", "Fiery Niobium Steel Axe");
