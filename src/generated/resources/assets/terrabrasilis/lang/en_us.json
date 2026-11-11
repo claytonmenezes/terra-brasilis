@@ -1,0 +1,11 @@
+{
+  "block.terrabrasilis.deepslate_niobium_ore": "Deepslate Niobium Ore",
+  "block.terrabrasilis.niobium_block": "Block of Niobium",
+  "block.terrabrasilis.niobium_ore": "Niobium Ore",
+  "block.terrabrasilis.niobium_steel_block": "Block of Niobium Steel",
+  "block.terrabrasilis.raw_niobium_block": "Block of Raw Niobium",
+  "item.terrabrasilis.niobium_ingot": "Niobium Ingot",
+  "item.terrabrasilis.niobium_steel_ingot": "Niobium Steel Ingot",
+  "item.terrabrasilis.raw_niobium": "Raw Niobium",
+  "itemGroup.terrabrasilis.main": "Terra Brasilis"
+}

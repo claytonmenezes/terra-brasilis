@@ -1,0 +1,11 @@
+{
+  "block.terrabrasilis.deepslate_niobium_ore": "Minério de Nióbio de Ardósia",
+  "block.terrabrasilis.niobium_block": "Bloco de Nióbio",
+  "block.terrabrasilis.niobium_ore": "Minério de Nióbio",
+  "block.terrabrasilis.niobium_steel_block": "Bloco de Aço de Nióbio",
+  "block.terrabrasilis.raw_niobium_block": "Bloco de Nióbio Bruto",
+  "item.terrabrasilis.niobium_ingot": "Lingote de Nióbio",
+  "item.terrabrasilis.niobium_steel_ingot": "Lingote de Aço de Nióbio",
+  "item.terrabrasilis.raw_niobium": "Nióbio Bruto",
+  "itemGroup.terrabrasilis.main": "Terra Brasilis"
+}
