@@ -29,6 +29,6 @@
   "spawners": {
     "type": "terrabrasilis:saci",
     "count": 1,
-    "weight": 2
+    "weight": 8
   }
 }

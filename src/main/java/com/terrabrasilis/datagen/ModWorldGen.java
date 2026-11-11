@@ -46,7 +46,7 @@ public final class ModWorldGen {
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
     public static final ResourceKey<BiomeModifier> SPAWN_SACI = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("spawn_saci"));
-    static final int SACI_SPAWN_WEIGHT = 2;
+    static final int SACI_SPAWN_WEIGHT = 8; // com 2 o jogador não encontrava nenhum explorando
 
     private ModWorldGen() {}
 
