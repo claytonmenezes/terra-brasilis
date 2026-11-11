@@ -3,7 +3,7 @@
 // -45° em Z em torno de (8,8,8), ficando na mesma diagonal dos ícones vanilla (handheld).
 // Textura: paleta compartilhada textures/item/niobium_steel_3d.png (amostras 4x4, ver art/gen_tools_3d_texture.py).
 
-const TEX_PATH = '/mnt/dados/Repos/Minecraft/src/main/resources/assets/terrabrasilis/textures/item/niobium_steel_3d.png';
+const TEX_PATH = '/mnt/dados/Repos/Minecraft/terra-brasilis/src/main/resources/assets/terrabrasilis/textures/item/niobium_steel_3d.png';
 const R = {blade: [0, 0], mid: [1, 0], dark: [2, 0], edge: [3, 0], wood: [0, 1], cord: [1, 1], anod: [2, 1], wooddark: [3, 1]};
 
 function makeTools(tex) {
