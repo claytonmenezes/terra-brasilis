@@ -17,6 +17,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -37,6 +38,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TOPAZ_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_ORE);
     public static final DeferredItem<BlockItem> TOPAZ_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_CLUSTER);
     public static final DeferredItem<BlockItem> TOPAZ_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_BLOCK);
+    /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
+    public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
     // Equipamento de Aço de Nióbio. Modificadores por tipo = os do ferro vanilla.
     public static final DeferredItem<Item> NIOBIUM_STEEL_SWORD = ITEMS.registerItem("niobium_steel_sword",
