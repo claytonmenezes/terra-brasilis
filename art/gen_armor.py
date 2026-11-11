@@ -10,7 +10,7 @@ Como o layout é de skin, a textura também pode ser editada à mão no Blockben
 Letras dos desenhos:
   .  aço (granulado)        h  brilho        s  sombra        #  junta escura
   L  friso anodizado (azul -> roxo conforme a posição)          D  sombra do friso
-  k  vazio da viseira       g  gema          G  gema escura
+  k  vazio da viseira (transparente: o rosto do jogador aparece)       g  gema          G  gema escura
 """
 import json
 import random
@@ -39,6 +39,58 @@ BONES = [
     ("armorLeftBoot", [1.9, 12, 0], [("bota_e", [-0.1, 0, -2], [4, 5, 4], 1.0, [16, 48])]),
 ]
 
+TEX_W, TEX_H = 128, 64
+
+# Peças em relevo (osso, nome, origem, tamanho, inflate, estilo). Tamanhos inteiros (UV em caixa).
+# Peças do lado direito (x negativo) ganham o espelho no lado esquerdo automaticamente.
+_DETALHES_D = [
+    ("armorRightArm", "ombreira2", [-10, 19.5, -3.5], [6, 2, 7], -0.1, "placa"),
+    ("armorRightArm", "gema_ombro", [-10.6, 22, -1], [1, 2, 2], -0.1, "gema"),
+    ("armorRightArm", "crista_ombro", [-8, 25.2, -1], [3, 1, 2], 0, "anod"),
+    ("armorRightArm", "bracadeira", [-9, 12, -3], [6, 2, 6], 0.25, "faixa"),
+    ("armorRightLeg", "joelheira", [-3.4, 6, -3.2], [3, 3, 1], -0.1, "rebite"),
+    ("armorRightBoot", "biqueira", [-4.4, -1, -3.8], [5, 2, 1], 0, "placa"),
+    ("armorRightBoot", "punho_bota", [-4.9, 5.3, -3.2], [6, 1, 6], 0.15, "anod"),
+]
+_ESPELHO = {"armorRightArm": "armorLeftArm", "armorRightLeg": "armorLeftLeg", "armorRightBoot": "armorLeftBoot"}
+DETALHES = [
+    ("armorHead", "crista", [-1, 32.8, -5], [2, 1, 10], 0, "anod"),
+    ("armorHead", "sobrancelha", [-4.5, 28, -5.6], [9, 1, 1], -0.1, "placa"),
+    ("armorBody", "gola", [-4, 23.4, -3.5], [8, 1, 7], 0, "placa"),
+    ("armorBody", "peitoral", [-3, 16, -3.6], [6, 6, 1], -0.1, "rebite"),
+    ("armorBody", "cinto", [-5, 11, -3.5], [10, 2, 7], 0.05, "couro"),
+    ("armorBody", "fivela", [-1, 11, -4], [2, 2, 1], -0.1, "gema"),
+]
+for bone, name, o, size, inf, style in _DETALHES_D:
+    DETALHES.append((bone, name + "_d", o, size, inf, style))
+    DETALHES.append((_ESPELHO[bone], name + "_e", [-(o[0] + size[0]), o[1], o[2]], size, inf, style))
+
+
+def _pack():
+    """Empacota o UV em caixa das peças em relevo na metade direita da textura (prateleiras)."""
+    out, x, y, shelf = [], 64, 0, 0
+    for bone, name, o, size, inf, style in DETALHES:
+        w, h, d = size
+        need_w, need_h = 2 * (w + d), d + h
+        if x + need_w > TEX_W:
+            x, y, shelf = 64, y + shelf, 0
+        out.append((bone, name, o, size, inf, [x, y], style))
+        x += need_w
+        shelf = max(shelf, need_h)
+    assert y + shelf <= TEX_H, "peças em relevo não cabem na textura"
+    return out
+
+
+DETALHES_UV = _pack()
+
+
+def all_cubes():
+    """(osso, nome, origem, tamanho, inflate, uv, estilo) de todos os cubos."""
+    for bone, _, cubes in BONES:
+        for name, o, size, inf, uv in cubes:
+            yield bone, name, o, size, inf, uv, None
+    yield from DETALHES_UV
+
 
 def write_geo():
     bones = []
@@ -46,13 +98,14 @@ def write_geo():
         bones.append({
             "name": name,
             "pivot": pivot,
-            "cubes": [{"origin": o, "size": s, "inflate": inf, "uv": uv} for _, o, s, inf, uv in cubes],
+            "cubes": [{"origin": o, "size": sz, "inflate": inf, "uv": uv}
+                      for b, _, o, sz, inf, uv, _ in all_cubes() if b == name],
         })
     geo = {
         "format_version": "1.12.0",
         "minecraft:geometry": [{
-            "description": {"identifier": "geometry.niobium_steel_armor", "texture_width": 64,
-                            "texture_height": 64, "visible_bounds_width": 3, "visible_bounds_height": 3.5,
+            "description": {"identifier": "geometry.niobium_steel_armor", "texture_width": TEX_W,
+                            "texture_height": TEX_H, "visible_bounds_width": 3, "visible_bounds_height": 3.5,
                             "visible_bounds_offset": [0, 1.25, 0]},
             "bones": bones,
         }],
@@ -200,7 +253,7 @@ D = {
     },
 }
 
-ACO = {".": None, "h": "#e6e9ee", "s": "#7a808c", "#": "#5e6470", "k": "#111216", "D": "#7d7896",
+ACO = {".": None, "C": "#5a3a22", "c": "#3f2817", "h": "#e6e9ee", "s": "#7a808c", "#": "#5e6470", "k": "#111216", "D": "#7d7896",
        "g": "#7fd0ff", "G": "#2f6fe0"}
 ACO_GRAO = ["#b9bec8", "#b9bec8", "#b9bec8", "#c9cdd5", "#a3a9b4", "#d6dae1", "#959ba7"]
 ANOD = ["#3f6fd8", "#4a5ed0", "#5e4cc8", "#7040bc", "#7f3fb8"]
@@ -251,13 +304,42 @@ def paint(img, rect, rows, mirror, rnd, face):
                         px[x0 + x, y0 + y] = c if rnd.random() < 0.6 else hexc(ACO_GRAO[0])
                         continue
             else:
-                c = ACO[ch]
+                c = (0, 0, 0, 0) if ch == "k" else ACO[ch]  # viseira vazada: mostra o rosto
             px[x0 + x, y0 + y] = hexc(c) if isinstance(c, str) else c
 
 
+def detail_rows(style, face, w, h):
+    """Desenho de uma face de peça em relevo, conforme o estilo."""
+    if style == "anod":
+        return [("L" * w) for _ in range(h - 1)] + ["D" * w] if h > 1 else ["L" * w]
+    if style == "gema":
+        return ["g" * w] * max(1, h - 1) + ["G" * w] if h > 1 else ["g" * w]
+    if style == "couro":
+        return ["c" * w if y % 2 else "C" * w for y in range(h)]
+    if face in ("top", "bottom"):
+        return ["h" * w] * h if face == "top" else ["s" * w] * h
+    if style == "faixa":
+        return ["L" * w] + ["." * w] * max(0, h - 2) + ["D" * w] if h >= 2 else ["L" * w]
+    if style == "rebite" and face == "front":
+        rows = []
+        for y in range(h):
+            row = ""
+            for x in range(w):
+                borda = x in (0, w - 1) or y in (0, h - 1)
+                centro = abs(x - (w - 1) / 2) < 0.6 and abs(y - (h - 1) / 2) < 0.6
+                row += "g" if centro else ("L" if borda and y < h - 1 else "D" if borda else ".")
+            rows.append(row)
+        return rows
+    # placa: brilho em cima, sombra embaixo
+    return ["h" * w] + ["." * w] * max(0, h - 2) + ["s" * w] if h >= 2 else ["h" * w]
+
+
 def write_texture():
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
     rnd = random.Random(42)
+    for bone, name, o, size, inf, uv, style in DETALHES_UV:
+        for face, rect in box_faces(uv, size).items():
+            paint(img, rect, detail_rows(style, face, rect[2], rect[3]), False, rnd, face if style is None else None)
     for _, _, cubes in BONES:
         for name, _, size, _, uv in cubes:
             part = name.split("_")[0]
@@ -272,10 +354,10 @@ def write_texture():
 
 def check_overlaps():
     used = {}
-    for _, _, cubes in BONES:
-        for name, _, size, _, uv in cubes:
+    for _, name, _, size, _, uv, _ in all_cubes():
+        if True:
             for face, (x, y, w, h) in box_faces(uv, size).items():
-                assert x + w <= 64 and y + h <= 64, f"{name}/{face} sai da textura"
+                assert x + w <= TEX_W and y + h <= TEX_H, f"{name}/{face} sai da textura"
                 for yy in range(y, y + h):
                     for xx in range(x, x + w):
                         assert (xx, yy) not in used, f"{name}/{face} sobrepõe {used[(xx, yy)]}"
@@ -288,4 +370,4 @@ if __name__ == "__main__":
     img = write_texture()
     print("escrito", GEO.relative_to(ROOT), TEX.relative_to(ROOT))
     if "--preview" in sys.argv:
-        img.resize((512, 512), Image.NEAREST).save(sys.argv[sys.argv.index("--preview") + 1])
+        img.resize((TEX_W * 8, TEX_H * 8), Image.NEAREST).save(sys.argv[sys.argv.index("--preview") + 1])

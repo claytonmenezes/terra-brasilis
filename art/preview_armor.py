@@ -19,8 +19,8 @@ def view(face, axis_h, flip_h, depth_sign):
     W, H = 40 * S, 36 * S
     img = Image.new("RGBA", (W, H), (135, 168, 208, 255))
     items = []
-    for _, _, cubes in ga.BONES:
-        for name, o, s, inf, uv in cubes:
+    for _, name, o, s, inf, uv, _ in ga.all_cubes():
+        if True:
             lo = [o[i] - inf for i in range(3)]
             hi = [o[i] + s[i] + inf for i in range(3)]
             depth = (lo[2] if depth_sign < 0 else -hi[2]) if axis_h == 0 else (-hi[0] if depth_sign > 0 else lo[0])
