@@ -6,6 +6,7 @@ import com.terrabrasilis.registry.ModTags;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.ItemTags;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 
@@ -16,6 +17,18 @@ public class ModItemTagsProvider extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        ModItems.NIOBIUM_STEEL_EQUIPMENT.forEach(i -> tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL).add(key(i)));
+        tag(ItemTags.SWORDS).add(key(ModItems.NIOBIUM_STEEL_SWORD));
+        tag(ItemTags.SHOVELS).add(key(ModItems.NIOBIUM_STEEL_SHOVEL));
+        tag(ItemTags.PICKAXES).add(key(ModItems.NIOBIUM_STEEL_PICKAXE));
+        tag(ItemTags.AXES).add(key(ModItems.NIOBIUM_STEEL_AXE));
+        tag(ItemTags.HOES).add(key(ModItems.NIOBIUM_STEEL_HOE));
+        tag(ItemTags.HEAD_ARMOR).add(key(ModItems.NIOBIUM_STEEL_HELMET));
+        tag(ItemTags.CHEST_ARMOR).add(key(ModItems.NIOBIUM_STEEL_CHESTPLATE));
+        tag(ItemTags.LEG_ARMOR).add(key(ModItems.NIOBIUM_STEEL_LEGGINGS));
+        tag(ItemTags.FOOT_ARMOR).add(key(ModItems.NIOBIUM_STEEL_BOOTS));
+        ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> tag(ItemTags.TRIMMABLE_ARMOR).add(key(i)));
+        tag(ItemTags.BEACON_PAYMENT_ITEMS).add(key(ModItems.NIOBIUM_STEEL_INGOT));
         tag(ModTags.Items.NIOBIUM_STEEL_REPAIR).add(key(ModItems.NIOBIUM_STEEL_INGOT));
         tag(ModTags.Items.ORES_NIOBIUM).add(key(ModItems.NIOBIUM_ORE), key(ModItems.DEEPSLATE_NIOBIUM_ORE));
         tag(ModTags.Items.C_ORES).addTag(ModTags.Items.ORES_NIOBIUM);

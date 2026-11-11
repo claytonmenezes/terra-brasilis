@@ -5,7 +5,16 @@
   "block.terrabrasilis.niobium_steel_block": "Block of Niobium Steel",
   "block.terrabrasilis.raw_niobium_block": "Block of Raw Niobium",
   "item.terrabrasilis.niobium_ingot": "Niobium Ingot",
+  "item.terrabrasilis.niobium_steel_axe": "Niobium Steel Axe",
+  "item.terrabrasilis.niobium_steel_boots": "Niobium Steel Boots",
+  "item.terrabrasilis.niobium_steel_chestplate": "Niobium Steel Chestplate",
+  "item.terrabrasilis.niobium_steel_helmet": "Niobium Steel Helmet",
+  "item.terrabrasilis.niobium_steel_hoe": "Niobium Steel Hoe",
   "item.terrabrasilis.niobium_steel_ingot": "Niobium Steel Ingot",
+  "item.terrabrasilis.niobium_steel_leggings": "Niobium Steel Leggings",
+  "item.terrabrasilis.niobium_steel_pickaxe": "Niobium Steel Pickaxe",
+  "item.terrabrasilis.niobium_steel_shovel": "Niobium Steel Shovel",
+  "item.terrabrasilis.niobium_steel_sword": "Niobium Steel Sword",
   "item.terrabrasilis.raw_niobium": "Raw Niobium",
   "itemGroup.terrabrasilis.main": "Terra Brasilis"
 }

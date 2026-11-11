@@ -32,9 +32,37 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_niobium_ingot", has(ModItems.NIOBIUM_INGOT.get()))
                 .save(output);
 
+        niobiumSteelEquipment();
+
         storage(ModItems.RAW_NIOBIUM.get(), ModItems.RAW_NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_INGOT.get(), ModItems.NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
+    }
+
+    /** Equipamento no formato vanilla, trocando o material por lingote de aço de nióbio. */
+    private void niobiumSteelEquipment() {
+        ItemLike m = ModItems.NIOBIUM_STEEL_INGOT.get();
+        tool(ModItems.NIOBIUM_STEEL_SWORD.get(), m, "X", "X", "#");
+        tool(ModItems.NIOBIUM_STEEL_SHOVEL.get(), m, "X", "#", "#");
+        tool(ModItems.NIOBIUM_STEEL_PICKAXE.get(), m, "XXX", " # ", " # ");
+        tool(ModItems.NIOBIUM_STEEL_AXE.get(), m, "XX", "X#", " #");
+        tool(ModItems.NIOBIUM_STEEL_HOE.get(), m, "XX", " #", " #");
+        armor(ModItems.NIOBIUM_STEEL_HELMET.get(), m, "XXX", "X X");
+        armor(ModItems.NIOBIUM_STEEL_CHESTPLATE.get(), m, "X X", "XXX", "XXX");
+        armor(ModItems.NIOBIUM_STEEL_LEGGINGS.get(), m, "XXX", "X X", "X X");
+        armor(ModItems.NIOBIUM_STEEL_BOOTS.get(), m, "X X", "X X");
+    }
+
+    private void tool(ItemLike result, ItemLike material, String... pattern) {
+        var b = shaped(RecipeCategory.TOOLS, result).define('X', material).define('#', Items.STICK);
+        for (String row : pattern) b.pattern(row);
+        b.unlockedBy(getHasName(material), has(material)).save(output);
+    }
+
+    private void armor(ItemLike result, ItemLike material, String... pattern) {
+        var b = shaped(RecipeCategory.COMBAT, result).define('X', material);
+        for (String row : pattern) b.pattern(row);
+        b.unlockedBy(getHasName(material), has(material)).save(output);
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

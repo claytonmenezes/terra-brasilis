@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "terrabrasilis:item/niobium_steel_shovel"
+  }
+}

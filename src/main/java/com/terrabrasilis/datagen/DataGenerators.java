@@ -29,6 +29,7 @@ public final class DataGenerators {
     @SubscribeEvent
     static void onGatherData(GatherDataEvent.Client event) {
         event.createProvider(ModModelProvider::new);
+        event.createProvider(ModEquipmentAssetProvider::new);
         event.createProvider(ModBlockTagsProvider::new);
         event.createProvider(ModItemTagsProvider::new);
         event.createProvider(ModLangProviders.PtBr::new);

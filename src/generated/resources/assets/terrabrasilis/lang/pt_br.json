@@ -5,7 +5,16 @@
   "block.terrabrasilis.niobium_steel_block": "Bloco de Aço de Nióbio",
   "block.terrabrasilis.raw_niobium_block": "Bloco de Nióbio Bruto",
   "item.terrabrasilis.niobium_ingot": "Lingote de Nióbio",
+  "item.terrabrasilis.niobium_steel_axe": "Machado de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_boots": "Botas de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_chestplate": "Peitoral de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_helmet": "Capacete de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_hoe": "Enxada de Aço de Nióbio",
   "item.terrabrasilis.niobium_steel_ingot": "Lingote de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_leggings": "Calças de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_pickaxe": "Picareta de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_shovel": "Pá de Aço de Nióbio",
+  "item.terrabrasilis.niobium_steel_sword": "Espada de Aço de Nióbio",
   "item.terrabrasilis.raw_niobium": "Nióbio Bruto",
   "itemGroup.terrabrasilis.main": "Terra Brasilis"
 }
