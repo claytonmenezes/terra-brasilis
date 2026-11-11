@@ -1,5 +1,9 @@
 package com.terrabrasilis.datagen;
 
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
+import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.topazio.TopazCrystalFeature;
@@ -51,9 +55,14 @@ public final class ModWorldGen {
     public static final ResourceKey<PlacedFeature> TOPAZ_GEODE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("topaz_geode"));
     public static final ResourceKey<BiomeModifier> ADD_TOPAZ = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_topaz"));
     /** Tentativas de cristais por chunk de montanha (medido e ajustado na Task 15). */
-    static final int TOPAZ_CRYSTAL_TRIES_PER_CHUNK = 3;
-    /** Uma drusa a cada N chunks de montanha, em média. */
-    static final int TOPAZ_GEODE_RARITY = 8;
+    static final int TOPAZ_CRYSTAL_TRIES_PER_CHUNK = 8;
+    /** Tentativas de drusa: 1 a cada N chunks de montanha (nem toda tentativa acha pedra maciça; medido ~1 drusa a cada 8–10 chunks). */
+    static final int TOPAZ_GEODE_RARITY = 5;
+    /** Profundidade máxima (abaixo da superfície) das tentativas de cristais. */
+    static final int TOPAZ_CRYSTAL_MAX_DEPTH = 6;
+    /** Faixa de profundidade da drusa abaixo da superfície. */
+    static final int TOPAZ_GEODE_MIN_DEPTH = 8;
+    static final int TOPAZ_GEODE_MAX_DEPTH = 24;
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
@@ -78,13 +87,17 @@ public final class ModWorldGen {
         ctx.register(NIOBIUM_ORE_SAVANNA_PLACED, new PlacedFeature(ore, orePlacement(SAVANNA_VEINS_PER_CHUNK,
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(64)))));
         var crystals = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_CRYSTALS_FEATURE);
+        // Biomas de montanha são 3D e só existem do Y 64 para cima: as tentativas partem da superfície da serra
+        // (paredões e encostas de pedra) e descem um pouco (bocas de caverna) em vez de sortear Y 0–200 no escuro.
         ctx.register(TOPAZ_CRYSTALS_PLACED, new PlacedFeature(crystals, List.of(CountPlacement.of(TOPAZ_CRYSTAL_TRIES_PER_CHUNK),
-                InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(200)),
-                BiomeFilter.biome())));
+                InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
+                OffsetPlacement.vertical(UniformInt.of(-TOPAZ_CRYSTAL_MAX_DEPTH, 0)), BiomeFilter.biome())));
         var geode = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_GEODE_FEATURE);
+        // drusa escondida dentro da serra, alguns blocos abaixo da superfície
         ctx.register(TOPAZ_GEODE_PLACED, new PlacedFeature(geode, List.of(RarityFilter.onAverageOnceEvery(TOPAZ_GEODE_RARITY),
-                InSquarePlacement.spread(), HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(100)),
-                BiomeFilter.biome())));
+                InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
+                OffsetPlacement.of(0, -TOPAZ_GEODE_MIN_DEPTH, 0), // o deslocamento aleatório aceita no máximo ±16
+                OffsetPlacement.vertical(UniformInt.of(TOPAZ_GEODE_MIN_DEPTH - TOPAZ_GEODE_MAX_DEPTH, 0)), BiomeFilter.biome())));
     }
 
     static void biomeModifiers(BootstrapContext<BiomeModifier> ctx) {
