@@ -27,6 +27,7 @@ final class SieveTests {
                 h.assertValueEqual(SaciBehaviorTests.itemEntities(h, Items.DIRT), 16, "terra devolvida");
                 h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "um gorro (sem duplicar)");
                 h.assertFalse(saci.isAlive(), "saci capturado deveria sumir");
+                h.assertFalse(saci.hasHat(), "capturado, o saci fica sem o gorro na cabeça");
             });
         });
         ModGameTests.test("sieve_miss_drops_itself", 60, h -> {

@@ -75,7 +75,12 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
-        items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
+        // peneira: 3D na mão, no chão e voando (o arremesso usa o contexto GROUND); ícone 2D só no inventário/moldura
+        Item sieve = ModItems.SIEVE.get();
+        items.itemModelOutput.accept(sieve, ItemModelUtils.select(new DisplayContext(),
+                ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(sieve, "_in_hand")),
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF),
+                        ItemModelUtils.plainModel(items.createFlatItemModel(sieve, "", ModelTemplates.FLAT_ITEM)))));
         ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> generateElementalArmorIcon(items, i.get()));
     }
 }
