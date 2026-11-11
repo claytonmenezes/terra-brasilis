@@ -137,6 +137,12 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         getNavigation().stop();
     }
 
+    /** Capturado pela peneira: devolve o item, entrega o gorro e some (sem morrer). */
+    public void capture(ServerLevel level) {
+        releaseLoot(level);
+        startVanish();
+    }
+
     /** Devolve o item roubado e entrega o gorro (morte ou captura). Idempotente. */
     public void releaseLoot(ServerLevel level) {
         if (lootReleased) return;
@@ -146,9 +152,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()));
     }
 
-    @Override
-    protected void customServerAiStep(ServerLevel level) {
-        super.customServerAiStep(level);
+    /** Cronômetro dos estados; roda no tick do servidor (funciona mesmo sem IA, ex.: capturado). */
+    private void tickState(ServerLevel level) {
         stateTicks++;
         switch (getState()) {
             case FLEE -> {
@@ -214,9 +219,12 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (arrivalTicks > 0 && level() instanceof ServerLevel server) {
-            arrivalTicks--;
-            whirlwindParticles(server);
+        if (level() instanceof ServerLevel server) {
+            if (arrivalTicks > 0) {
+                arrivalTicks--;
+                whirlwindParticles(server);
+            }
+            if (isAlive()) tickState(server);
         }
     }
 

@@ -23,6 +23,7 @@ public class ModModelProvider extends ModelProvider {
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_HANDHELD_ITEM));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SACI_HAT.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
     }
 }

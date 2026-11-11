@@ -34,6 +34,12 @@ public class ModRecipeProvider extends RecipeProvider {
 
         niobiumSteelEquipment();
 
+        shaped(RecipeCategory.TOOLS, ModItems.SIEVE.get())
+                .define('S', Items.STICK).define('T', Items.STRING)
+                .pattern("STS").pattern("TTT").pattern("STS")
+                .unlockedBy("has_string", has(Items.STRING))
+                .save(output);
+
         storage(ModItems.RAW_NIOBIUM.get(), ModItems.RAW_NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_INGOT.get(), ModItems.NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());

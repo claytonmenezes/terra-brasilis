@@ -2,6 +2,7 @@ package com.terrabrasilis.registry;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.saci.SaciEntity;
+import com.terrabrasilis.saci.SieveProjectile;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -19,6 +20,9 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<SaciEntity>> SACI = ENTITIES.registerEntityType(
             "saci", SaciEntity::new, MobCategory.CREATURE, b -> b.sized(0.6f, 1.4f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SieveProjectile>> SIEVE = ENTITIES.registerEntityType(
+            "sieve", SieveProjectile::new, MobCategory.MISC, b -> b.sized(0.5f, 0.5f).clientTrackingRange(4).updateInterval(10));
 
     private ModEntities() {}
 

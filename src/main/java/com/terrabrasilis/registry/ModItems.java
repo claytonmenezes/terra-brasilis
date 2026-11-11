@@ -2,6 +2,7 @@ package com.terrabrasilis.registry;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumMaterials;
+import com.terrabrasilis.saci.SieveItem;
 import java.util.List;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
@@ -71,6 +72,9 @@ public final class ModItems {
 
     /** Gorro do Saci: recompensa por pegar o Saci. Vira acessório Curios na Task 10. */
     public static final DeferredItem<Item> SACI_HAT = ITEMS.registerSimpleItem("saci_hat", p -> p.stacksTo(1));
+
+    /** Peneira: arremessada no Saci, captura-o. */
+    public static final DeferredItem<SieveItem> SIEVE = ITEMS.registerItem("sieve", SieveItem::new, p -> p.stacksTo(16));
 
     public static final DeferredItem<SpawnEggItem> SACI_SPAWN_EGG = ITEMS.registerItem("saci_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.SACI.get()));

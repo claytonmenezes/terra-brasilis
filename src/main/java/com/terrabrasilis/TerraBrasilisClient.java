@@ -2,6 +2,7 @@ package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.terrabrasilis.registry.ModEntities;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -16,5 +17,6 @@ public class TerraBrasilisClient {
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()));
+        event.registerEntityRenderer(ModEntities.SIEVE.get(), ThrownItemRenderer::new);
     }
 }

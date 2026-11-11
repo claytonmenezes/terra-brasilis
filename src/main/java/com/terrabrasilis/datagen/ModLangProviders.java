@@ -32,6 +32,8 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Enxada de Aço de Nióbio");
             addItem(ModItems.SACI_SPAWN_EGG, "Ovo Gerador de Saci");
             addItem(ModItems.SACI_HAT, "Gorro do Saci");
+            addItem(ModItems.SIEVE, "Peneira");
+            addEntityType(com.terrabrasilis.registry.ModEntities.SIEVE, "Peneira");
             addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
             add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
@@ -67,6 +69,8 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Niobium Steel Hoe");
             addItem(ModItems.SACI_SPAWN_EGG, "Saci Spawn Egg");
             addItem(ModItems.SACI_HAT, "Saci's Cap");
+            addItem(ModItems.SIEVE, "Sieve");
+            addEntityType(com.terrabrasilis.registry.ModEntities.SIEVE, "Sieve");
             addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
             add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
