@@ -37,9 +37,13 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
         ModBlocks.all().forEach(b -> blocks.createTrivialCube(b.get()));
+        blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
+        blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
+        blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
         items.generateFlatItem(ModItems.RAW_NIOBIUM.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generate3dInHand(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão

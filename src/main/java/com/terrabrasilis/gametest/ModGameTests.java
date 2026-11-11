@@ -50,6 +50,7 @@ public final class ModGameTests {
         HatTests.register();
         DashTests.register();
         ElementTests.register();
+        TopazTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

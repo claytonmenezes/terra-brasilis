@@ -38,6 +38,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                         key(Blocks.WEEPING_VINES), key(Blocks.WEEPING_VINES_PLANT), key(Blocks.TWISTING_VINES),
                         key(Blocks.TWISTING_VINES_PLANT), key(Blocks.GLOW_LICHEN));
         tag(BlockTags.BEACON_BASE_BLOCKS).add(key(ModBlocks.NIOBIUM_STEEL_BLOCK));
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(key(ModBlocks.TOPAZ_ORE), key(ModBlocks.TOPAZ_CLUSTER), key(ModBlocks.TOPAZ_BLOCK));
+        tag(BlockTags.NEEDS_IRON_TOOL).add(key(ModBlocks.TOPAZ_ORE), key(ModBlocks.TOPAZ_BLOCK));
+        tag(ModTags.Blocks.ORES_TOPAZ).add(key(ModBlocks.TOPAZ_ORE));
+        tag(BlockTags.ORES).addTag(ModTags.Blocks.ORES_TOPAZ);
+        tag(ModTags.Blocks.ORES_IN_GROUND_STONE).add(key(ModBlocks.TOPAZ_ORE));
+        tag(ModTags.Blocks.STORAGE_BLOCKS_TOPAZ).add(key(ModBlocks.TOPAZ_BLOCK));
+        tag(ModTags.Blocks.C_STORAGE_BLOCKS).addTag(ModTags.Blocks.STORAGE_BLOCKS_TOPAZ);
     }
 
     private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> key(net.minecraft.world.level.block.Block block) {

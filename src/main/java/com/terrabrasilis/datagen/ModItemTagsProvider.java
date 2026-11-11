@@ -41,6 +41,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.STORAGE_BLOCKS_RAW_NIOBIUM).add(key(ModItems.RAW_NIOBIUM_BLOCK));
         tag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM).add(key(ModItems.NIOBIUM_BLOCK));
         tag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM_STEEL).add(key(ModItems.NIOBIUM_STEEL_BLOCK));
+        tag(ModTags.Items.GEMS_TOPAZ).add(key(ModItems.TOPAZ));
+        tag(Tags.Items.GEMS).addTag(ModTags.Items.GEMS_TOPAZ);
+        tag(ModTags.Items.ORES_TOPAZ).add(key(ModItems.TOPAZ_ORE));
+        tag(ModTags.Items.C_ORES).addTag(ModTags.Items.ORES_TOPAZ);
+        tag(ModTags.Items.STORAGE_BLOCKS_TOPAZ).add(key(ModItems.TOPAZ_BLOCK));
+        tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_TOPAZ);
         tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_RAW_NIOBIUM)
                 .addTag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM).addTag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM_STEEL);
     }

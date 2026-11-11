@@ -24,6 +24,10 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Bloco de Nióbio Bruto");
             addItem(ModItems.NIOBIUM_BLOCK, "Bloco de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Bloco de Aço de Nióbio");
+            addItem(ModItems.TOPAZ, "Topázio");
+            addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
+            addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
+            addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
             addItem(ModItems.RAW_NIOBIUM, "Nióbio Bruto");
             addItem(ModItems.NIOBIUM_INGOT, "Lingote de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Lingote de Aço de Nióbio");
@@ -63,6 +67,10 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Block of Raw Niobium");
             addItem(ModItems.NIOBIUM_BLOCK, "Block of Niobium");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Block of Niobium Steel");
+            addItem(ModItems.TOPAZ, "Topaz");
+            addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
+            addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
+            addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
             addItem(ModItems.RAW_NIOBIUM, "Raw Niobium");
             addItem(ModItems.NIOBIUM_INGOT, "Niobium Ingot");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Niobium Steel Ingot");

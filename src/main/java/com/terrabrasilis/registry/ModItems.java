@@ -33,6 +33,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> RAW_NIOBIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_NIOBIUM_BLOCK);
     public static final DeferredItem<BlockItem> NIOBIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.NIOBIUM_BLOCK);
     public static final DeferredItem<BlockItem> NIOBIUM_STEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.NIOBIUM_STEEL_BLOCK);
+    public static final DeferredItem<Item> TOPAZ = ITEMS.registerSimpleItem("topaz");
+    public static final DeferredItem<BlockItem> TOPAZ_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_ORE);
+    public static final DeferredItem<BlockItem> TOPAZ_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_CLUSTER);
+    public static final DeferredItem<BlockItem> TOPAZ_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_BLOCK);
 
     // Equipamento de Aço de Nióbio. Modificadores por tipo = os do ferro vanilla.
     public static final DeferredItem<Item> NIOBIUM_STEEL_SWORD = ITEMS.registerItem("niobium_steel_sword",
