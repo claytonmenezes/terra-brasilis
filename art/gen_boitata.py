@@ -26,6 +26,7 @@ FIRE = ["#fff6c8", "#ffe066", "#ffc23a", "#ff9a2a", "#ff6a1a", "#e0401a", "#b826
 CORE = ["#2a0a06", "#3e1008", "#5a1a0c"]                                              # brasa escura
 EMBER = ["#ff6a1a", "#ffb02e"]
 EYE = ["#ffffff", "#fff8d8", "#ffe680"]
+SNAKE_EYE = ["#eef7ff", "#a9cfe8", "#0e1420"]  # branco-azulado, sombra azul, fenda da pupila
 FLAME = ["#fff3b0", "#ffd23a", "#ff9a2a", "#ff6a1a", "#d9311a"]
 
 
@@ -150,22 +151,26 @@ def paint_fire(u, v, w, h, face, core=False):
 
 
 def paint_head(u, v, w, h, face):
-    """Cabeça de fogo; na frente, dois olhões redondos chapados (miolo branco, órbita de brasa escura)."""
+    """Cabeça de fogo; na frente, olhos de cobra chapados: amendoados, inclinados para o meio (cara de bravo),
+    brancos-azulados e com pupila em fenda — como na arte de referência do usuário."""
     paint_fire(u, v, w, h, face)
     if face != "north":
         return
-    ramp = [EYE[0], EYE[0], EYE[1], EYE[2], FLAME[1]]
-    r = 2.3  # órbitas não se encostam: sobra fogo entre os olhos
-    for cx in (3.0, w - 4.0):
-        cy = 3.2
-        for y in range(h):
-            for x in range(w):
-                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-                if d <= r:
-                    put(u + x, v + y, ramp[min(4, int(d / r * 4.99))])
-                elif d <= r + 0.8:
-                    put(u + x, v + y, CORE[0])
-
+    left = [  # olho da esquerda (canto de dentro mais baixo); o da direita é o espelho
+        "ooo...",
+        "oWWo..",
+        "oWBkoo",
+        ".oBkWo",
+        "..oooo",
+    ]
+    colors = {"o": CORE[0], "W": SNAKE_EYE[0], "B": SNAKE_EYE[1], "k": SNAKE_EYE[2]}
+    top = 1
+    for y, row in enumerate(left):
+        for x, ch in enumerate(row):
+            if ch == ".":
+                continue
+            put(u + 1 + x, v + top + y, colors[ch])          # esquerdo
+            put(u + w - 2 - x, v + top + y, colors[ch])      # direito (espelhado)
 
 def paint_snout(u, v, w, h, face):
     paint_fire(u, v, w, h, face)
