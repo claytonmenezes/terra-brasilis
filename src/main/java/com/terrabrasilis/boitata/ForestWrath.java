@@ -2,6 +2,11 @@ package com.terrabrasilis.boitata;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModAttachments;
+import com.terrabrasilis.registry.ModEntities;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -36,6 +41,10 @@ public final class ForestWrath {
     public static final long DECAY_INTERVAL = 1200;
     /** Calma depois de o Boitatá surgir: 2 dias de jogo. */
     public static final long CALM_TICKS = 48000;
+    /** De quanto em quanto tempo o jogo verifica se o Boitatá deve surgir. */
+    public static final int SUMMON_CHECK_INTERVAL = 100;
+    /** Não chama outro Boitatá se já houver um neste raio. */
+    public static final double SUMMON_CLEAR_RADIUS = 64.0;
 
     private ForestWrath() {}
 
@@ -90,6 +99,41 @@ public final class ForestWrath {
         player.setData(ModAttachments.WRATH_DECAY_AT, decayAt + steps * DECAY_INTERVAL);
     }
 
+    /**
+     * Chama o Boitatá se a ira passou do limite, é noite, o jogador está numa floresta, não há calma e não há outro
+     * Boitatá num raio de 64. Ele surge em chão válido a 20–30 blocos e mira no jogador; a ira zera e começam 2 dias de calma.
+     */
+    public static @Nullable BoitataEntity trySummon(ServerPlayer player, boolean inForest, boolean isNight) {
+        if (get(player) <= THRESHOLD || !isNight || !inForest) return null;
+        ServerLevel level = player.level();
+        if (level.getGameTime() < player.getData(ModAttachments.WRATH_CALM_UNTIL)) return null;
+        if (!level.getEntitiesOfClass(BoitataEntity.class, player.getBoundingBox().inflate(SUMMON_CLEAR_RADIUS)).isEmpty()) return null;
+
+        BlockPos spot = null;
+        for (int i = 0; i < 12 && spot == null; i++) {
+            double angle = player.getRandom().nextDouble() * Math.PI * 2;
+            double dist = 20 + player.getRandom().nextInt(11);
+            int x = (int) Math.floor(player.getX() + Math.cos(angle) * dist);
+            int z = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos pos = new BlockPos(x, y, z);
+            if (level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
+                    && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+                spot = pos;
+            } else if (i == 11) {
+                spot = new BlockPos(x, player.getBlockY(), z); // sem chão bom: na altura do jogador
+            }
+        }
+        BoitataEntity boitata = ModEntities.BOITATA.get().create(level, EntitySpawnReason.EVENT);
+        if (boitata == null) return null;
+        boitata.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getRandom().nextFloat() * 360f, 0f);
+        boitata.setTarget(player);
+        level.addFreshEntity(boitata);
+        player.setData(ModAttachments.FOREST_WRATH, 0);
+        player.setData(ModAttachments.WRATH_CALM_UNTIL, level.getGameTime() + CALM_TICKS);
+        return boitata;
+    }
+
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player && event.getState().is(BlockTags.LOGS)) {
@@ -112,6 +156,9 @@ public final class ForestWrath {
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             tickDecay(player, player.level().getGameTime());
+            if (player.tickCount % SUMMON_CHECK_INTERVAL == 0) {
+                trySummon(player, isForest(player.level(), player.blockPosition()), !player.level().isBrightOutside());
+            }
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.terrabrasilis.gametest;
 
+import com.terrabrasilis.boitata.BoitataEntity;
 import com.terrabrasilis.boitata.ForestWrath;
+import net.minecraft.gametest.framework.GameTestHelper;
 import com.terrabrasilis.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +47,36 @@ final class WrathTests {
             h.assertValueEqual(ForestWrath.get(p), 0, "criativo não irrita a mata");
             h.succeed();
         });
+        ModGameTests.test("wrath_summons_at_night", h -> {
+            ServerPlayer p = angry(h, 61);
+            BoitataEntity b = ForestWrath.trySummon(p, true, true);
+            h.assertTrue(b != null, "à noite, na floresta, com ira > 60 o Boitatá surge");
+            double dist = Math.sqrt(Math.pow(b.getX() - p.getX(), 2) + Math.pow(b.getZ() - p.getZ(), 2));
+            h.assertTrue(dist >= 20 && dist <= 30.5, "surge a 20–30 blocos, surgiu a " + dist);
+            h.assertTrue(b.getTarget() == p, "mira no jogador");
+            h.assertValueEqual(ForestWrath.get(p), 0, "a ira zera");
+            h.assertValueEqual(p.getData(ModAttachments.WRATH_CALM_UNTIL), h.getLevel().getGameTime() + ForestWrath.CALM_TICKS, "2 dias de calma");
+            b.discard();
+            h.succeed();
+        });
+        ModGameTests.test("wrath_no_summon_by_day", h -> {
+            h.assertTrue(ForestWrath.trySummon(angry(h, 61), true, false) == null, "de dia não surge");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_no_summon_outside_forest", h -> {
+            h.assertTrue(ForestWrath.trySummon(angry(h, 61), false, true) == null, "fora da floresta não surge");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_no_summon_below_threshold", h -> {
+            h.assertTrue(ForestWrath.trySummon(angry(h, 60), true, true) == null, "com ira 60 não surge");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_no_summon_during_calm", h -> {
+            ServerPlayer p = angry(h, 61);
+            p.setData(ModAttachments.WRATH_CALM_UNTIL, h.getLevel().getGameTime() + 1000);
+            h.assertTrue(ForestWrath.trySummon(p, true, true) == null, "durante a calma não surge");
+            h.succeed();
+        });
         ModGameTests.test("wrath_calm_blocks_gain", h -> {
             ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
             p.setData(ModAttachments.WRATH_CALM_UNTIL, h.getLevel().getGameTime() + 1000);
@@ -52,5 +84,11 @@ final class WrathTests {
             h.assertValueEqual(ForestWrath.get(p), 0, "durante a calma a ira não sobe");
             h.succeed();
         });
+    }
+
+    private static ServerPlayer angry(GameTestHelper h, int wrath) {
+        ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(3, 1, 3));
+        p.setData(ModAttachments.FOREST_WRATH, wrath);
+        return p;
     }
 }
