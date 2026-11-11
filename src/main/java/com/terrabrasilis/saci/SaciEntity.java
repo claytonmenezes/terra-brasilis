@@ -36,6 +36,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** O Saci: trapaceiro que rouba um item e foge num redemoinho. Nunca causa dano. */
@@ -54,12 +56,19 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     public static final int VANISH_TICKS = 20;
     /** Distância para roubar ao encostar. */
     public static final double STEAL_REACH = 1.5;
+    /** Saci tem uma perna só: anda pulando. Impulso horizontal por pulo (× velocidade da navegação). */
+    public static final double HOP_IMPULSE = 0.3;
+    /** Impulso vertical de um pulinho no plano / quando precisa subir um bloco. */
+    public static final double HOP_UP = 0.32, HOP_UP_CLIMB = 0.45;
+    /** Ticks parado no chão entre um pulo e outro. */
+    public static final int HOP_PAUSE = 3;
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int arrivalTicks;
+    private int hopCooldown;
     private int stateTicks;
     private ItemStack stolen = ItemStack.EMPTY;
     /** Já entregou o item/gorro (morte ou captura): não dropa de novo. */
@@ -224,8 +233,57 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
                 arrivalTicks--;
                 whirlwindParticles(server);
             }
-            if (isAlive()) tickState(server);
+            if (isAlive()) {
+                tickState(server);
+                tickHop();
+            }
+        } else if (isAlive() && getState() != SaciState.VANISH && tickCount % 10 == 0) {
+            pipeSmoke();
         }
+    }
+
+    /**
+     * Locomoção aos pulinhos: no chão o Saci não anda ({@link #travel}); quando a navegação tem um caminho,
+     * ele pula em direção ao próximo ponto — mais alto se precisar subir um bloco.
+     */
+    private void tickHop() {
+        if (!onGround()) return;
+        if (hopCooldown > 0) {
+            hopCooldown--;
+            return;
+        }
+        Path path = getNavigation().getPath();
+        if (path == null || path.isDone() || getState() == SaciState.VANISH) return;
+        Vec3 next = path.getNextEntityPos(this);
+        double dx = next.x - getX(), dz = next.z - getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 0.1) return;
+        double impulse = HOP_IMPULSE * getMoveControl().getSpeedModifier();
+        if (path.getNextNodeIndex() >= path.getNodeCount() - 1) {
+            impulse = Math.min(impulse, dist * 0.2); // último ponto: não passar do destino
+        }
+        double up = next.y > getY() + 0.5 ? HOP_UP_CLIMB : HOP_UP;
+        setDeltaMovement(dx / dist * impulse, up, dz / dist * impulse);
+        setYRot((float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0));
+        yBodyRot = getYRot();
+        hopCooldown = HOP_PAUSE;
+    }
+
+    /** No chão, sem andar: o deslocamento vem só dos pulos ({@link #tickHop}). No ar e na água, normal. */
+    @Override
+    public void travel(Vec3 input) {
+        super.travel(onGround() && !isInWater() ? Vec3.ZERO : input);
+    }
+
+    /** Fumaça do cachimbo (só no cliente): sai do fornilho, na ponta do cachimbo, reto à frente da boca. */
+    private void pipeSmoke() {
+        double yaw = Math.toRadians(yBodyRot);
+        double frenteX = -Math.sin(yaw), frenteZ = Math.cos(yaw);
+        double esquerdaX = frenteZ, esquerdaZ = -frenteX;
+        // fornilho no modelo: 8,25 px à frente, 0,8 px para a esquerda, topo a 25,5 px — tudo × 0,75 (escala do renderer)
+        double x = getX() + frenteX * 0.39 + esquerdaX * 0.04;
+        double z = getZ() + frenteZ * 0.39 + esquerdaZ * 0.04;
+        level().addParticle(ParticleTypes.SMOKE, x, getY() + 1.2, z, 0, 0.02, 0);
     }
 
     /** Partículas de redemoinho de folhas em volta do Saci (servidor → clientes). */
@@ -243,7 +301,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         controllers.add(new AnimationController<SaciEntity>("main", 3, test -> {
             SaciEntity saci = test.animatable();
             if (saci.getState() == SaciState.VANISH) return test.setAndContinue(ANIM_VANISH);
-            return test.setAndContinue(test.isMoving() ? ANIM_HOP : ANIM_IDLE);
+            return test.setAndContinue(!saci.onGround() || test.isMoving() ? ANIM_HOP : ANIM_IDLE);
         }).triggerableAnim("steal", ANIM_STEAL).triggerableAnim("laugh", ANIM_LAUGH));
     }
 

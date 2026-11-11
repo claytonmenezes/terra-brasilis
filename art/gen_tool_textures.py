@@ -228,20 +228,20 @@ def sieve_img():
 HAT = [
     "................",
     "................",
-    "......oooo......",
-    ".....orRRRoo....",
-    "....orrrrrRRoo..",
-    "....orrrrrrrRRo.",
-    "...ordrrrrrooRRo",
-    "...ordrrrrro.oro",
-    "..orddrrrrro..o.",
-    "..orddrrrrrro...",
-    "..oddddrrrrro...",
-    ".oddddrrrrrrdo..",
-    ".oOddddrrrrddo..",
-    ".oOOddddddddddo.",
-    "..oOOOOOOOOOOo..",
-    "...oooooooooo...",
+    "................",
+    "....oooooooo....",
+    "...oRRrrrrrro...",
+    "..oRrrrrrrrrdo..",
+    "..oRrrrrrrrrdoo.",
+    ".oddddddddddrdo.",
+    ".oOOOOOOOOOOrdo.",
+    "..ooooooooooordo",
+    "............ordo",
+    "............ordo",
+    "............odo.",
+    ".............o..",
+    "................",
+    "................",
 ]
 HAT_PAL = {
     "o": OUTLINE,
@@ -253,7 +253,7 @@ HAT_PAL = {
 
 
 def hat_img():
-    """Ícone do gorro: carapuça toda vermelha com a ponta tombada para a direita."""
+    """Ícone do gorro: carapuça vermelha com a cauda caindo pela lateral (como o modelo 3D)."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
     for y, row in enumerate(HAT):

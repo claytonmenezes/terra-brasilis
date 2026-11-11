@@ -42,7 +42,7 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generate3dInHand(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
-        items.generateFlatItem(ModItems.SACI_HAT.get(), ModelTemplates.FLAT_ITEM);
+        generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
         items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
     }

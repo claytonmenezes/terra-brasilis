@@ -14,6 +14,7 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
@@ -73,7 +74,8 @@ public final class ModItems {
             NIOBIUM_STEEL_MACHETE);
 
     /** Gorro do Saci: recompensa por pegar o Saci. Acessório Curios de cabeça (tag curios:head). */
-    public static final DeferredItem<SaciHatItem> SACI_HAT = ITEMS.registerItem("saci_hat", SaciHatItem::new, p -> p.stacksTo(1));
+    public static final DeferredItem<SaciHatItem> SACI_HAT = ITEMS.registerItem("saci_hat", SaciHatItem::new,
+            p -> p.stacksTo(1).equippable(EquipmentSlot.HEAD)); // também vai no slot de capacete
 
     /** Peneira: arremessada no Saci, captura-o. */
     public static final DeferredItem<SieveItem> SIEVE = ITEMS.registerItem("sieve", SieveItem::new, p -> p.stacksTo(16));

@@ -2,23 +2,34 @@ package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.terrabrasilis.client.ModKeyMappings;
+import com.terrabrasilis.client.SaciHatCurioRenderer;
+import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModEntities;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 @Mod(value = TerraBrasilis.MOD_ID, dist = Dist.CLIENT)
 public class TerraBrasilisClient {
     public TerraBrasilisClient(IEventBus modBus, ModContainer container) {
         modBus.addListener(TerraBrasilisClient::onRegisterRenderers);
+        modBus.addListener(TerraBrasilisClient::onClientSetup);
         ModKeyMappings.register(modBus);
     }
 
+    private static void onClientSetup(FMLClientSetupEvent event) {
+        // gorro do Saci desenhado na cabeça quando equipado no slot Curios
+        ICurioRenderer.register(ModItems.SACI_HAT.get(), SaciHatCurioRenderer::new);
+    }
+
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()));
+        // modelo em proporção de jogador (30 px de altura) desenhado a 75% → cabe na caixa de 1,4 bloco
+        event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()).withScale(0.75f));
         event.registerEntityRenderer(ModEntities.SIEVE.get(), ThrownItemRenderer::new);
     }
 }
