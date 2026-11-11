@@ -83,11 +83,8 @@ bones = [{"name": "root", "pivot": [0, 0, 0]}]
 
 # cabeça: bloco de fogo com focinho, olhos de farol, labareda no cocuruto e língua bifurcada
 head = [
-    cube((-7, 1, -14), (14, 10, 13), "fire"),
-    cube((-5.5, 0.5, -17.5), (11, 5, 4), "snout"),
-    # olhões redondos nas quinas da frente (separados, para não parecer óculos)
-    cube((2.5, 4.5, -15), (5, 6, 5), "eye"),
-    cube((-7.5, 4.5, -15), (5, 6, 5), "eye"),
+    cube((-7, 1, -14), (14, 10, 13), "head"),        # olhões pintados chapados na frente
+    cube((-5.5, 0.5, -17.5), (11, 4.5, 4), "snout"),
     cube((0, 1.6, -22.5), (0, 3, 5), "tongue", faces=("east", "west")),
     cube((-1.5, 2.6, -22.5), (3, 0, 5), "tongue", faces=("up", "down")),
 ]
@@ -152,21 +149,22 @@ def paint_fire(u, v, w, h, face, core=False):
                     put(u + x, v + y, FIRE[6])
 
 
-def paint_eye(u, v, w, h, face):
-    """Olho redondo: miolo branco → amarelo → laranja, dentro de uma órbita de brasa escura."""
-    for y in range(h):
-        for x in range(w):
-            put(u + x, v + y, rng.choice(CORE))
-    if face not in ("north", "east", "west"):
+def paint_head(u, v, w, h, face):
+    """Cabeça de fogo; na frente, dois olhões redondos chapados (miolo branco, órbita de brasa escura)."""
+    paint_fire(u, v, w, h, face)
+    if face != "north":
         return
-    cx, cy = (w - 1) / 2, (h - 1) / 2
-    r = min(w, h) / 2 * 0.92  # sobra um anel escuro de órbita em volta
     ramp = [EYE[0], EYE[0], EYE[1], EYE[2], FLAME[1]]
-    for y in range(h):
-        for x in range(w):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5 / r
-            if d <= 1.0:
-                put(u + x, v + y, ramp[min(4, int(d * 4.99))])
+    r = 2.3  # órbitas não se encostam: sobra fogo entre os olhos
+    for cx in (3.0, w - 4.0):
+        cy = 3.2
+        for y in range(h):
+            for x in range(w):
+                d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+                if d <= r:
+                    put(u + x, v + y, ramp[min(4, int(d / r * 4.99))])
+                elif d <= r + 0.8:
+                    put(u + x, v + y, CORE[0])
 
 
 def paint_snout(u, v, w, h, face):
@@ -222,8 +220,8 @@ for kind, u, v, w, h, face in paint_jobs:
         paint_fire(u, v, w, h, face, core=True)
     elif kind == "snout":
         paint_snout(u, v, w, h, face)
-    elif kind == "eye":
-        paint_eye(u, v, w, h, face)
+    elif kind == "head":
+        paint_head(u, v, w, h, face)
     elif kind == "flame":
         paint_flame(u, v, w, h, face)
     elif kind == "tongue":
