@@ -70,17 +70,18 @@ bones = [{"name": "root", "pivot": [0, 0, 0]}]
 
 # cabeça: crânio largo, focinho rente ao chão, dois olhões nas quinas da frente, crista de fogo
 head = [
-    cube((-5, 2, -12), (10, 8, 11), "skin"),
-    cube((-4, 0, -15), (8, 5, 4), "snout"),
-    cube((2.5, 4, -13), (5, 6, 5), "eye"),
-    cube((-7.5, 4, -13), (5, 6, 5), "eye"),
-    cube((1.5, 10, -10), (0, 7, 9), "flame", faces=("east", "west")),
-    cube((-1.5, 10, -9), (0, 6, 8), "flame", faces=("east", "west")),
+    # crânio largo o bastante para os olhões caberem nas quinas (senão vira lagartixa)
+    cube((-7, 1, -14), (14, 10, 13), "skin"),
+    cube((-5.5, 0, -17.5), (11, 5.5, 4), "snout"),
+    cube((3, 4.5, -15), (5, 6, 5), "eye"),
+    cube((-8, 4.5, -15), (5, 6, 5), "eye"),
+    cube((2, 11, -12), (0, 8, 10), "flame", faces=("east", "west")),
+    cube((-2, 11, -11), (0, 7, 9), "flame", faces=("east", "west")),
 ]
-bones.append({"name": "head", "parent": "root", "pivot": [0, 5, -1], "cubes": head})
+bones.append({"name": "head", "parent": "root", "pivot": [0, 6, -1], "cubes": head})
 
-WIDTH = [10, 9, 9, 8, 7, 6, 5, 4]
-HEIGHT = [9, 8, 8, 7, 6, 5, 4, 4]
+WIDTH = [13, 12, 11, 10, 9, 8, 7, 6]
+HEIGHT = [11, 10, 10, 9, 8, 7, 6, 5]
 LENGTH = [11, 10, 10, 10, 9, 9, 8, 8]
 z = -1
 for i in range(8):
