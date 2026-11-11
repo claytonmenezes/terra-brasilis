@@ -80,8 +80,9 @@ head = [
 ]
 bones.append({"name": "head", "parent": "root", "pivot": [0, 6, -1], "cubes": head})
 
-WIDTH = [13, 12, 11, 10, 9, 8, 7, 6]
-HEIGHT = [11, 10, 10, 9, 8, 7, 6, 5]
+# corpo grosso (do tamanho da cabeça) que só afina no fim: cobra grande, não lagartixa
+WIDTH = [15, 15, 15, 14, 13, 11, 9, 7]
+HEIGHT = [12, 12, 12, 11, 10, 9, 7, 6]
 LENGTH = [11, 10, 10, 10, 9, 9, 8, 8]
 z = -1
 for i in range(8):
