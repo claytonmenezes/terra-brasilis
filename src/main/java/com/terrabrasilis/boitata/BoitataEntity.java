@@ -45,6 +45,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
     /** Ticks da animação de afundar antes de sumir. */
     public static final int BURROW_TICKS = 20;
     public static final double TARGET_RANGE = 40.0;
+    /** Altura até onde o fogo do jogo se alastra para cima; o rastro não nasce com tronco/folha nesse alcance. */
+    public static final int TRAIL_SPREAD_UP = 4;
     public static final RawAnimation ANIM_SLITHER = RawAnimation.begin().thenLoop("slither");
     public static final RawAnimation ANIM_BURROW = RawAnimation.begin().thenPlayAndHold("burrow");
     public static final RawAnimation ANIM_SPIT = RawAnimation.begin().thenPlay("raise_spit");
@@ -95,7 +97,7 @@ public class BoitataEntity extends Monster implements GeoEntity {
         if (best != null) setTarget(best);
     }
 
-    /** Fogo no chão por onde passa — nunca encostado em tronco ou folha; enfurecido, também dos lados. */
+    /** Fogo no chão por onde passa — nunca ao alcance de tronco ou folha (nem da copa acima); enfurecido, também dos lados. */
     public void leaveFireTrail() {
         BlockPos center = blockPosition();
         placeTrailFire(center);
@@ -107,7 +109,8 @@ public class BoitataEntity extends Monster implements GeoEntity {
     private void placeTrailFire(BlockPos pos) {
         Level level = level();
         if (!level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return;
-        for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+        // alcance em que o fogo do jogo se espalha (1 para os lados, até 4 para cima): nada de tronco ou folha ali
+        for (BlockPos n : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, TRAIL_SPREAD_UP, 1))) {
             BlockState s = level.getBlockState(n);
             if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)) return;
         }

@@ -60,6 +60,15 @@ final class BoitataTests {
             h.assertTrue(h.getBlockState(new BlockPos(6, 1, 6)).is(Blocks.FIRE), "em chão limpo deixa fogo");
             h.succeed();
         });
+        ModGameTests.test("boitata_trail_spares_canopy", h -> {
+            // o fogo do jogo se espalha até 4 blocos para cima: copa baixa ao lado não pode ficar com fogo embaixo
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
+            h.setBlock(new BlockPos(4, 4, 3), Blocks.OAK_LEAVES);
+            BoitataEntity underCanopy = h.spawnWithNoFreeWill(ModEntities.BOITATA.get(), new BlockPos(3, 1, 3));
+            underCanopy.leaveFireTrail();
+            h.assertFalse(h.getBlockState(new BlockPos(3, 1, 3)).is(Blocks.FIRE), "não põe fogo debaixo da copa");
+            h.succeed();
+        });
         ModGameTests.test("boitata_lunge_ignites", 100, h -> {
             for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
             BoitataEntity b = h.spawn(ModEntities.BOITATA.get(), new BlockPos(2, 1, 2));
