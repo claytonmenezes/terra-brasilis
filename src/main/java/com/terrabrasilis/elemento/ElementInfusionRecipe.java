@@ -54,6 +54,10 @@ public class ElementInfusionRecipe extends SimpleSmithingRecipe {
         this.element = element;
     }
 
+    public Element element() {
+        return element;
+    }
+
     /** Só aceita peça ainda sem elemento. */
     @Override
     public boolean matches(SmithingRecipeInput input, Level level) {
