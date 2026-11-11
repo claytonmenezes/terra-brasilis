@@ -2,6 +2,7 @@ package com.terrabrasilis.registry;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumMaterials;
+import com.terrabrasilis.saci.SaciHatItem;
 import com.terrabrasilis.saci.SieveItem;
 import java.util.List;
 import net.minecraft.core.HolderGetter;
@@ -70,8 +71,8 @@ public final class ModItems {
             NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS,
             NIOBIUM_STEEL_MACHETE);
 
-    /** Gorro do Saci: recompensa por pegar o Saci. Vira acessório Curios na Task 10. */
-    public static final DeferredItem<Item> SACI_HAT = ITEMS.registerSimpleItem("saci_hat", p -> p.stacksTo(1));
+    /** Gorro do Saci: recompensa por pegar o Saci. Acessório Curios de cabeça (tag curios:head). */
+    public static final DeferredItem<SaciHatItem> SACI_HAT = ITEMS.registerItem("saci_hat", SaciHatItem::new, p -> p.stacksTo(1));
 
     /** Peneira: arremessada no Saci, captura-o. */
     public static final DeferredItem<SieveItem> SIEVE = ITEMS.registerItem("sieve", SieveItem::new, p -> p.stacksTo(16));

@@ -47,6 +47,7 @@ public final class ModGameTests {
         SaciTests.register();
         SaciBehaviorTests.register();
         SieveTests.register();
+        HatTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

@@ -30,6 +30,7 @@ public final class ModTags {
     public static final class Items {
         public static final TagKey<Item> UPGRADEABLE_NIOBIUM_STEEL = TagKey.create(Registries.ITEM, TerraBrasilis.id("upgradeable/niobium_steel"));
         public static final TagKey<Item> NIOBIUM_STEEL_REPAIR = TagKey.create(Registries.ITEM, TerraBrasilis.id("niobium_steel_repair"));
+        public static final TagKey<Item> CURIOS_HEAD = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("curios", "head"));
         public static final TagKey<Item> C_ORES = common("ores");
         public static final TagKey<Item> C_STORAGE_BLOCKS = common("storage_blocks");
         public static final TagKey<Item> ORES_NIOBIUM = common("ores/niobium");

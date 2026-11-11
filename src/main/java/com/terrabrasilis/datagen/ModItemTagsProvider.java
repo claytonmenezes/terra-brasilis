@@ -29,6 +29,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         tag(ItemTags.FOOT_ARMOR).add(key(ModItems.NIOBIUM_STEEL_BOOTS));
         ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> tag(ItemTags.TRIMMABLE_ARMOR).add(key(i)));
         tag(ItemTags.BEACON_PAYMENT_ITEMS).add(key(ModItems.NIOBIUM_STEEL_INGOT));
+        tag(ModTags.Items.CURIOS_HEAD).add(key(ModItems.SACI_HAT));
         tag(ModTags.Items.NIOBIUM_STEEL_REPAIR).add(key(ModItems.NIOBIUM_STEEL_INGOT));
         tag(ModTags.Items.ORES_NIOBIUM).add(key(ModItems.NIOBIUM_ORE), key(ModItems.DEEPSLATE_NIOBIUM_ORE));
         tag(ModTags.Items.C_ORES).addTag(ModTags.Items.ORES_NIOBIUM);
