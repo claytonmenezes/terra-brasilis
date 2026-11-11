@@ -40,6 +40,7 @@ public final class ModGameTests {
     public static void register(IEventBus modBus) {
         SmokeTests.register();
         NiobiumTests.register();
+        RecipeTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

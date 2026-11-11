@@ -16,7 +16,8 @@ public final class DataGenerators {
     @SubscribeEvent
     static void onGatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.gatherFor(TerraBrasilis.MOD_ID)
-                .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLootProvider::new, LootContextParamSets.BLOCK));
+                .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLootProvider::new, LootContextParamSets.BLOCK))
+                .recipe(ModRecipeProvider::new);
     }
 
     /** Assets e tags. */

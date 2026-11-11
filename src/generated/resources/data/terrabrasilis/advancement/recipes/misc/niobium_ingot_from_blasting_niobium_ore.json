@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_niobium_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terrabrasilis:niobium_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terrabrasilis:niobium_ingot_from_blasting_niobium_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_niobium_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terrabrasilis:niobium_ingot_from_blasting_niobium_ore"
+    ]
+  }
+}
