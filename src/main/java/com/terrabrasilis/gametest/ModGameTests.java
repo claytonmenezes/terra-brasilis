@@ -49,6 +49,7 @@ public final class ModGameTests {
         SieveTests.register();
         HatTests.register();
         DashTests.register();
+        ElementTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
