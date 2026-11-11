@@ -2,6 +2,9 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -49,6 +52,43 @@ final class FirePowerTests {
                     new BlockPos(2, 2, 2), Items.RAW_IRON), 1, "picareta sem elemento dropa ferro bruto");
             h.succeed();
         });
+        ModGameTests.test("fire_armor_reduces_per_piece", h -> {
+            float plain = damageTaken(h, 1, 0, h.getLevel().damageSources().inFire(), 10f);
+            float fire2 = damageTaken(h, 4, 2, h.getLevel().damageSources().inFire(), 10f);
+            h.assertTrue(plain > 0, "sem elemento o fogo machuca");
+            h.assertTrue(Math.abs(fire2 - plain * 0.6f) < 0.01f, "2 peças de fogo: 60% do dano (" + fire2 + " vs " + plain + ")");
+            h.succeed();
+        });
+        ModGameTests.test("fire_armor_full_set_immune", h -> {
+            h.assertValueEqual(damageTaken(h, 1, 4, h.getLevel().damageSources().inFire(), 10f), 0f, "set completo: imune a fogo");
+            h.assertValueEqual(damageTaken(h, 4, 4, h.getLevel().damageSources().lava(), 10f), 0f, "set completo: imune a lava");
+            h.succeed();
+        });
+        ModGameTests.test("fire_armor_ignores_other_damage", h -> {
+            float plain = damageTaken(h, 1, 0, h.getLevel().damageSources().generic(), 4f);
+            float fire = damageTaken(h, 4, 4, h.getLevel().damageSources().generic(), 4f);
+            h.assertTrue(Math.abs(plain - fire) < 0.001f, "dano comum igual com ou sem fogo (" + fire + " vs " + plain + ")");
+            h.succeed();
+        });
+    }
+
+    /**
+     * Zumbi (sem IA) vestindo armadura de aço de nióbio, as {@code fireCount} primeiras peças de fogo (mínimo 2 peças),
+     * que recebe {@code amount} do dano dado. O jogador falso do GameTest não pode receber dano (sem conexão).
+     */
+    private static float damageTaken(GameTestHelper h, int x, int fireCount, DamageSource source, float amount) {
+        Zombie p = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(x, 1, 2));
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
+                ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
+        int pieces = Math.max(fireCount, 2);
+        for (int i = 0; i < pieces; i++) {
+            ItemStack stack = new ItemStack(items[i]);
+            p.setItemSlot(slots[i], i < fireCount ? ElementTests.fire(stack) : stack);
+        }
+        float before = p.getHealth();
+        p.hurtServer(h.getLevel(), source, amount);
+        return before - p.getHealth();
     }
 
     private static ItemStack fire(Item item) {

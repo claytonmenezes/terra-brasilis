@@ -2,18 +2,22 @@ package com.terrabrasilis.elemento;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModItems;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /** Poderes do elemento fogo (lógica de servidor). */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
 public final class FirePowers {
     /** Arma de fogo põe o alvo em chamas por 4 s. */
     public static final float IGNITE_SECONDS = 4.0f;
+    /** Cada peça de armadura de fogo tira 20% do dano de fogo; as 4 juntas anulam. */
+    public static final float REDUCTION_PER_PIECE = 0.20f;
 
     private FirePowers() {}
 
@@ -25,6 +29,18 @@ public final class FirePowers {
         if (isFireWeapon(weapon)) {
             LivingEntity target = event.getEntity();
             target.igniteForSeconds(IGNITE_SECONDS);
+        }
+    }
+
+    /** Armadura de fogo: −20% de dano de fogo/lava por peça; set completo = imune. */
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (!event.getSource().is(DamageTypeTags.IS_FIRE)) return;
+        int pieces = Elements.countWorn(event.getEntity(), Element.FIRE);
+        if (pieces >= 4) {
+            event.setCanceled(true);
+        } else if (pieces > 0) {
+            event.setAmount(event.getAmount() * (1.0f - REDUCTION_PER_PIECE * pieces));
         }
     }
 
