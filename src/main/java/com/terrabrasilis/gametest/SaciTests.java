@@ -20,6 +20,11 @@ final class SaciTests {
             h.assertTrue(saci.getAttribute(Attributes.ATTACK_DAMAGE) == null, "saci não deveria ter dano de ataque");
             h.succeed();
         });
+        ModGameTests.test("saci_is_persistent", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(2, 1, 2));
+            h.assertFalse(saci.removeWhenFarAway(200.0 * 200.0), "Saci não deveria sumir por distância (como os animais)");
+            h.succeed();
+        });
         ModGameTests.test("saci_default_state", h -> {
             SaciEntity saci = h.spawn(ModEntities.SACI.get(), SACI_POS);
             h.assertValueEqual(saci.getState(), SaciState.APPROACH, "estado inicial");

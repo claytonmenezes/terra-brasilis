@@ -193,10 +193,13 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         releaseLoot(level);
     }
 
-    /** Só pode sumir por distância se não estiver carregando item de ninguém. */
+    /**
+     * Persistente, como os animais: Sacis gerados com o mundo nascem longe do jogador (borda da distância de
+     * visão) e sumiriam antes de serem encontrados. O spawn é raro (~0,4% dos chunks válidos), então não acumula.
+     */
     @Override
     public boolean removeWhenFarAway(double distanceSqr) {
-        return stolen.isEmpty();
+        return false;
     }
 
     @Override

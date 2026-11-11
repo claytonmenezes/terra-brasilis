@@ -36,8 +36,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class ModWorldGen {
     // Valores iniciais; ajustados jogando (Task 16).
     static final int VEIN_SIZE = 7;
-    static final int GLOBAL_VEINS_PER_CHUNK = 6;
-    static final int SAVANNA_VEINS_PER_CHUNK = 6;
+    static final int GLOBAL_VEINS_PER_CHUNK = 9; // medido: ~37 blocos/chunk, ~metade do ferro abaixo de Y 32
+    static final int SAVANNA_VEINS_PER_CHUNK = 6; // bônus: savana ~1,5x e veios acima de Y 32
 
     public static final ResourceKey<Feature> NIOBIUM_ORE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("niobium_ore"));
     public static final ResourceKey<PlacedFeature> NIOBIUM_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("niobium_ore"));
