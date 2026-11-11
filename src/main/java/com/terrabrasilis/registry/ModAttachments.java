@@ -16,6 +16,16 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> DASH_READY_AT = ATTACHMENTS.register(
             "dash_ready_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("ready_at")).build());
 
+    /** Ira da mata do jogador (Boitatá); sobrevive à morte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> FOREST_WRATH = ATTACHMENTS.register(
+            "forest_wrath", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("wrath")).copyOnDeath().build());
+    /** Game time até o qual a ira não acumula (calma depois de o Boitatá surgir). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WRATH_CALM_UNTIL = ATTACHMENTS.register(
+            "wrath_calm_until", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("calm_until")).copyOnDeath().build());
+    /** Game time do próximo decaimento da ira (0 = ainda não agendado). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WRATH_DECAY_AT = ATTACHMENTS.register(
+            "wrath_decay_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("decay_at")).copyOnDeath().build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {

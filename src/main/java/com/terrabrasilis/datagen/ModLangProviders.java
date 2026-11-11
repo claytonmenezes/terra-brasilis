@@ -30,6 +30,7 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
             addItem(ModItems.BOITATA_EYE, "Olho do Boitatá");
             add("element.terrabrasilis.fire", "Ígneo");
+            add("message.terrabrasilis.forest_wrath", "A mata está furiosa…");
             add("item.terrabrasilis.niobium_steel_sword.fire", "Espada de Aço de Nióbio Ígnea");
             add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Picareta de Aço de Nióbio Ígnea");
             add("item.terrabrasilis.niobium_steel_axe.fire", "Machado de Aço de Nióbio Ígneo");
@@ -85,6 +86,7 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
             addItem(ModItems.BOITATA_EYE, "Boitatá Eye");
             add("element.terrabrasilis.fire", "Fiery");
+            add("message.terrabrasilis.forest_wrath", "The forest is furious…");
             add("item.terrabrasilis.niobium_steel_sword.fire", "Fiery Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Fiery Niobium Steel Pickaxe");
             add("item.terrabrasilis.niobium_steel_axe.fire", "Fiery Niobium Steel Axe");

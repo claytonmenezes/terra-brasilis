@@ -53,6 +53,7 @@ public final class ModGameTests {
         TopazTests.register();
         InfusionTests.register();
         FirePowerTests.register();
+        WrathTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
