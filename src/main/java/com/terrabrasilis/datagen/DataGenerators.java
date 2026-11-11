@@ -1,6 +1,8 @@
 package com.terrabrasilis.datagen;
 
 import com.terrabrasilis.TerraBrasilis;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.data.loot.LootTableProvider;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -17,7 +19,10 @@ public final class DataGenerators {
     static void onGatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.gatherFor(TerraBrasilis.MOD_ID)
                 .lootTable(new LootTableProvider.SubProviderEntry(ModBlockLootProvider::new, LootContextParamSets.BLOCK))
-                .recipe(ModRecipeProvider::new);
+                .recipe(ModRecipeProvider::new)
+                .add(Registries.FEATURE, ModWorldGen::features)
+                .add(Registries.PLACED_FEATURE, ModWorldGen::placedFeatures)
+                .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, ModWorldGen::biomeModifiers);
     }
 
     /** Assets e tags. */

@@ -41,6 +41,7 @@ public final class ModGameTests {
         SmokeTests.register();
         NiobiumTests.register();
         RecipeTests.register();
+        WorldGenTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
