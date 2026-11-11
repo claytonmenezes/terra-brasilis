@@ -11,6 +11,7 @@ import com.terrabrasilis.boitata.goal.BoitataSpitGoal;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -148,6 +149,28 @@ public class BoitataEntity extends Monster implements GeoEntity {
             if (tickCount % 20 == 0) pickAngriestTarget(server);
             if (tickCount % 5 == 0 && onGround() && !isLeaving() && (getX() != xo || getZ() != zo)) leaveFireTrail();
             if (isLeaving() && --burrowTicks <= 0) discard();
+        } else {
+            spawnBodyFlames();
+        }
+    }
+
+    /** Comprimento visual do corpo atrás da cabeça, em blocos (modelo de ~5,5 blocos). */
+    private static final double BODY_LENGTH = 5.0;
+
+    /** Fagulhas e chamas saindo do couro, ao longo do corpo (mais na fúria). */
+    private void spawnBodyFlames() {
+        if (isLeaving()) return;
+        int count = isEnraged() ? 2 : 1;
+        double yaw = Math.toRadians(yBodyRot);
+        double backX = Math.sin(yaw), backZ = -Math.cos(yaw); // direção da cauda
+        for (int i = 0; i < count; i++) {
+            if (random.nextFloat() > 0.6f) continue;
+            double t = random.nextDouble() * BODY_LENGTH;
+            double x = getX() + backX * t + (random.nextDouble() - 0.5) * 0.5;
+            double z = getZ() + backZ * t + (random.nextDouble() - 0.5) * 0.5;
+            double y = getY() + 0.3 + random.nextDouble() * 0.4;
+            level().addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME,
+                    x, y, z, 0, 0.02 + random.nextDouble() * 0.03, 0);
         }
     }
 
