@@ -7,6 +7,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
@@ -30,7 +31,17 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(ModTags.Blocks.STORAGE_BLOCKS_NIOBIUM_STEEL).add(key(ModBlocks.NIOBIUM_STEEL_BLOCK));
         tag(ModTags.Blocks.C_STORAGE_BLOCKS).addTag(ModTags.Blocks.STORAGE_BLOCKS_RAW_NIOBIUM)
                 .addTag(ModTags.Blocks.STORAGE_BLOCKS_NIOBIUM).addTag(ModTags.Blocks.STORAGE_BLOCKS_NIOBIUM_STEEL);
+        tag(ModTags.Blocks.MACHETE_CUTTABLE).addTag(BlockTags.LEAVES).addTag(BlockTags.REPLACEABLE_BY_TREES)
+                .add(key(Blocks.VINE), key(Blocks.COBWEB), key(Blocks.SHORT_GRASS), key(Blocks.TALL_GRASS),
+                        key(Blocks.FERN), key(Blocks.LARGE_FERN), key(Blocks.BUSH), key(Blocks.SHORT_DRY_GRASS),
+                        key(Blocks.TALL_DRY_GRASS), key(Blocks.CAVE_VINES), key(Blocks.CAVE_VINES_PLANT),
+                        key(Blocks.WEEPING_VINES), key(Blocks.WEEPING_VINES_PLANT), key(Blocks.TWISTING_VINES),
+                        key(Blocks.TWISTING_VINES_PLANT), key(Blocks.GLOW_LICHEN));
         tag(BlockTags.BEACON_BASE_BLOCKS).add(key(ModBlocks.NIOBIUM_STEEL_BLOCK));
+    }
+
+    private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> key(net.minecraft.world.level.block.Block block) {
+        return key(block.builtInRegistryHolder());
     }
 
     private static <T> net.minecraft.resources.ResourceKey<T> key(net.minecraft.core.Holder<T> holder) {

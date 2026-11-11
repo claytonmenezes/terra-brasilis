@@ -47,6 +47,7 @@ public class ModRecipeProvider extends RecipeProvider {
         tool(ModItems.NIOBIUM_STEEL_PICKAXE.get(), m, "XXX", " # ", " # ");
         tool(ModItems.NIOBIUM_STEEL_AXE.get(), m, "XX", "X#", " #");
         tool(ModItems.NIOBIUM_STEEL_HOE.get(), m, "XX", " #", " #");
+        tool(ModItems.NIOBIUM_STEEL_MACHETE.get(), m, "  X", " X ", "#  ");
         armor(ModItems.NIOBIUM_STEEL_HELMET.get(), m, "XXX", "X X");
         armor(ModItems.NIOBIUM_STEEL_CHESTPLATE.get(), m, "X X", "XXX", "XXX");
         armor(ModItems.NIOBIUM_STEEL_LEGGINGS.get(), m, "XXX", "X X", "X X");

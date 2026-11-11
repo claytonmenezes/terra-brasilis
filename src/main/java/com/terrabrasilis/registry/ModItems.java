@@ -3,6 +3,12 @@ package com.terrabrasilis.registry;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumMaterials;
 import java.util.List;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
@@ -43,16 +49,30 @@ public final class ModItems {
     public static final DeferredItem<Item> NIOBIUM_STEEL_BOOTS = ITEMS.registerItem("niobium_steel_boots",
             Item::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.BOOTS));
 
+    /** Facão: dano 5.5 (2.5 do tier + 2.0), velocidade 2.0; corta vegetação instantaneamente (inclusive teia). */
+    public static final DeferredItem<Item> NIOBIUM_STEEL_MACHETE = ITEMS.registerItem("niobium_steel_machete",
+            Item::new, p -> p.tool(NiobiumMaterials.TOOL, ModTags.Blocks.MACHETE_CUTTABLE, 2.0f, -2.0f, 0.0f)
+                    .component(DataComponents.TOOL, new Tool(List.of(
+                            Tool.Rule.deniesDrops(blocks().getOrThrow(BlockTags.INCORRECT_FOR_IRON_TOOL)),
+                            Tool.Rule.minesAndDrops(blocks().getOrThrow(ModTags.Blocks.MACHETE_CUTTABLE), 120.0f)),
+                            1.0f, 1, true)));
+
     public static final List<DeferredItem<Item>> NIOBIUM_STEEL_TOOLS = List.of(
-            NIOBIUM_STEEL_SWORD, NIOBIUM_STEEL_SHOVEL, NIOBIUM_STEEL_PICKAXE, NIOBIUM_STEEL_AXE, NIOBIUM_STEEL_HOE);
+            NIOBIUM_STEEL_SWORD, NIOBIUM_STEEL_SHOVEL, NIOBIUM_STEEL_PICKAXE, NIOBIUM_STEEL_AXE, NIOBIUM_STEEL_HOE,
+            NIOBIUM_STEEL_MACHETE);
     public static final List<DeferredItem<Item>> NIOBIUM_STEEL_ARMOR = List.of(
             NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS);
     /** Todos os itens da árvore de upgrade do Aço de Nióbio (ferramentas + armadura + facão). */
     public static final List<DeferredItem<? extends Item>> NIOBIUM_STEEL_EQUIPMENT = List.of(
             NIOBIUM_STEEL_SWORD, NIOBIUM_STEEL_SHOVEL, NIOBIUM_STEEL_PICKAXE, NIOBIUM_STEEL_AXE, NIOBIUM_STEEL_HOE,
-            NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS);
+            NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS,
+            NIOBIUM_STEEL_MACHETE);
 
     private ModItems() {}
+
+    private static HolderGetter<Block> blocks() {
+        return BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+    }
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

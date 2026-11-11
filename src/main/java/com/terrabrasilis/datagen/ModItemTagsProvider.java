@@ -18,7 +18,7 @@ public class ModItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         ModItems.NIOBIUM_STEEL_EQUIPMENT.forEach(i -> tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL).add(key(i)));
-        tag(ItemTags.SWORDS).add(key(ModItems.NIOBIUM_STEEL_SWORD));
+        tag(ItemTags.SWORDS).add(key(ModItems.NIOBIUM_STEEL_SWORD), key(ModItems.NIOBIUM_STEEL_MACHETE));
         tag(ItemTags.SHOVELS).add(key(ModItems.NIOBIUM_STEEL_SHOVEL));
         tag(ItemTags.PICKAXES).add(key(ModItems.NIOBIUM_STEEL_PICKAXE));
         tag(ItemTags.AXES).add(key(ModItems.NIOBIUM_STEEL_AXE));

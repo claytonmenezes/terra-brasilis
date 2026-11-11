@@ -30,6 +30,7 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_PICKAXE, "Picareta de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_AXE, "Machado de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Enxada de Aço de Nióbio");
+            addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_LEGGINGS, "Calças de Aço de Nióbio");
@@ -58,6 +59,7 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_PICKAXE, "Niobium Steel Pickaxe");
             addItem(ModItems.NIOBIUM_STEEL_AXE, "Niobium Steel Axe");
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Niobium Steel Hoe");
+            addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");
             addItem(ModItems.NIOBIUM_STEEL_LEGGINGS, "Niobium Steel Leggings");

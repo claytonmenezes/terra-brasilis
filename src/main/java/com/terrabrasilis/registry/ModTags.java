@@ -11,6 +11,7 @@ public final class ModTags {
     private ModTags() {}
 
     public static final class Blocks {
+        public static final TagKey<Block> MACHETE_CUTTABLE = TagKey.create(Registries.BLOCK, TerraBrasilis.id("machete_cuttable"));
         public static final TagKey<Block> ORES_NIOBIUM = common("ores/niobium");
         public static final TagKey<Block> C_STORAGE_BLOCKS = common("storage_blocks");
         public static final TagKey<Block> ORES_IN_GROUND_STONE = common("ores_in_ground/stone");
