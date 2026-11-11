@@ -69,6 +69,9 @@ public final class ModItems {
             NIOBIUM_STEEL_HELMET, NIOBIUM_STEEL_CHESTPLATE, NIOBIUM_STEEL_LEGGINGS, NIOBIUM_STEEL_BOOTS,
             NIOBIUM_STEEL_MACHETE);
 
+    /** Gorro do Saci: recompensa por pegar o Saci. Vira acessório Curios na Task 10. */
+    public static final DeferredItem<Item> SACI_HAT = ITEMS.registerSimpleItem("saci_hat", p -> p.stacksTo(1));
+
     public static final DeferredItem<SpawnEggItem> SACI_SPAWN_EGG = ITEMS.registerItem("saci_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.SACI.get()));
 

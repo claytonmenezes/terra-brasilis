@@ -7,7 +7,20 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModSounds;
+import com.terrabrasilis.saci.goal.SaciApproachGoal;
+import com.terrabrasilis.saci.goal.SaciFleeGoal;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -35,12 +48,22 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
 
     /** Ticks de partículas de redemoinho ao chegar no mundo por spawn natural. */
     static final int ARRIVAL_TICKS = 20;
+    /** Quanto tempo foge antes de sumir com o item (~10 s). */
+    public static final int FLEE_TICKS = 200;
+    /** Duração da animação de sumiço (1 s). */
+    public static final int VANISH_TICKS = 20;
+    /** Distância para roubar ao encostar. */
+    public static final double STEAL_REACH = 1.5;
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int arrivalTicks;
+    private int stateTicks;
+    private ItemStack stolen = ItemStack.EMPTY;
+    /** Já entregou o item/gorro (morte ou captura): não dropa de novo. */
+    private boolean lootReleased;
 
     public SaciEntity(EntityType<? extends SaciEntity> type, Level level) {
         super(type, level);
@@ -65,6 +88,117 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
 
     public void setState(SaciState state) {
         entityData.set(DATA_STATE, state.ordinal());
+        stateTicks = 0;
+        if (state != SaciState.APPROACH) setTarget(null);
+    }
+
+    public ItemStack getStolenItem() {
+        return stolen;
+    }
+
+    public void setStolenItem(ItemStack stack) {
+        stolen = stack.copy();
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new SaciFleeGoal(this));
+        goalSelector.addGoal(2, new SaciApproachGoal(this));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8f));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, false,
+                (entity, level) -> getState() == SaciState.APPROACH && entity instanceof Player p && SaciTargeting.isValidTarget(p)));
+    }
+
+    /** STEAL: rouba um stack de {@code player}; sem nada para roubar, ri e some. */
+    public void stealFrom(Player player) {
+        if (!(level() instanceof ServerLevel server) || getState() != SaciState.APPROACH) return;
+        setState(SaciState.STEAL);
+        ItemStack taken = StealLogic.steal(player, getRandom());
+        if (taken.isEmpty()) {
+            triggerAnim("main", "laugh");
+            playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
+            startVanish();
+            return;
+        }
+        stolen = taken;
+        triggerAnim("main", "steal");
+        playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
+        setState(SaciState.FLEE);
+        getNavigation().stop();
+        whirlwindParticles(server);
+    }
+
+    /** VANISH: rodopia por {@link #VANISH_TICKS} e some, levando o que tiver roubado. */
+    public void startVanish() {
+        setState(SaciState.VANISH);
+        getNavigation().stop();
+    }
+
+    /** Devolve o item roubado e entrega o gorro (morte ou captura). Idempotente. */
+    public void releaseLoot(ServerLevel level) {
+        if (lootReleased) return;
+        lootReleased = true;
+        if (!stolen.isEmpty()) spawnAtLocation(level, stolen);
+        stolen = ItemStack.EMPTY;
+        spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()));
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        stateTicks++;
+        switch (getState()) {
+            case FLEE -> {
+                if (stateTicks >= FLEE_TICKS) startVanish();
+            }
+            case VANISH -> {
+                whirlwindParticles(level);
+                if (stateTicks >= VANISH_TICKS) {
+                    playSound(ModSounds.SACI_VANISH.get(), 1.0f, 1.0f);
+                    stolen = ItemStack.EMPTY;
+                    discard();
+                }
+            }
+            default -> { }
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isAlive() && getState() == SaciState.APPROACH) setState(SaciState.FLEE);
+        return hurt;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        releaseLoot(level);
+    }
+
+    /** Só pode sumir por distância se não estiver carregando item de ninguém. */
+    @Override
+    public boolean removeWhenFarAway(double distanceSqr) {
+        return stolen.isEmpty();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putInt("State", getState().ordinal());
+        out.putInt("StateTicks", stateTicks);
+        out.store("StolenItem", ItemStack.OPTIONAL_CODEC, stolen);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        setState(SaciState.byId(in.getIntOr("State", 0)));
+        stateTicks = in.getIntOr("StateTicks", 0);
+        stolen = in.read("StolenItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
