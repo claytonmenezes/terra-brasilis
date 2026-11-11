@@ -9,6 +9,7 @@ import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.data.PackOutput;
@@ -40,6 +41,10 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
+        // ícone do cristal: plano, com a própria textura do bloco (como o cristal de ametista vanilla)
+        items.itemModelOutput.accept(ModItems.TOPAZ_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
+                ModelLocationUtils.getModelLocation(ModItems.TOPAZ_CLUSTER.get()),
+                TextureMapping.layer0(ModBlocks.TOPAZ_CLUSTER.get()), items.modelOutput)));
         items.generateFlatItem(ModItems.RAW_NIOBIUM.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
