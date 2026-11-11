@@ -44,6 +44,7 @@ public final class ModGameTests {
         WorldGenTests.register();
         EquipmentTests.register();
         MacheteTests.register();
+        SaciTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

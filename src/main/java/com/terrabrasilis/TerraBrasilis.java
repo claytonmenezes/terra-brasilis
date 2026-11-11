@@ -4,6 +4,8 @@ import com.mojang.logging.LogUtils;
 import com.terrabrasilis.gametest.ModGameTests;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModCreativeTabs;
+import com.terrabrasilis.registry.ModEntities;
+import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +21,8 @@ public class TerraBrasilis {
     public TerraBrasilis(IEventBus modBus, ModContainer container) {
         ModBlocks.register(modBus);
         ModItems.register(modBus);
+        ModEntities.register(modBus);
+        ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
         ModGameTests.register(modBus);
     }

@@ -1,12 +1,20 @@
 package com.terrabrasilis;
 
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.terrabrasilis.registry.ModEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @Mod(value = TerraBrasilis.MOD_ID, dist = Dist.CLIENT)
 public class TerraBrasilisClient {
     public TerraBrasilisClient(IEventBus modBus, ModContainer container) {
+        modBus.addListener(TerraBrasilisClient::onRegisterRenderers);
+    }
+
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()));
     }
 }

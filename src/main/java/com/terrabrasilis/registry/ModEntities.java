@@ -1,0 +1,39 @@
+package com.terrabrasilis.registry;
+
+import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.saci.SaciEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModEntities {
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(TerraBrasilis.MOD_ID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SaciEntity>> SACI = ENTITIES.registerEntityType(
+            "saci", SaciEntity::new, MobCategory.CREATURE, b -> b.sized(0.6f, 1.4f).clientTrackingRange(10));
+
+    private ModEntities() {}
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        modBus.addListener(ModEntities::onAttributes);
+        modBus.addListener(ModEntities::onSpawnPlacements);
+    }
+
+    private static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(SACI.get(), SaciEntity.createAttributes().build());
+    }
+
+    private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(SACI.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mob::checkMobSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+}

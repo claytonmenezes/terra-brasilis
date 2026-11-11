@@ -22,6 +22,12 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 import net.minecraft.core.HolderSet;
+import com.terrabrasilis.registry.ModEntities;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.BiomeModifiers;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -38,6 +44,9 @@ public final class ModWorldGen {
     public static final ResourceKey<PlacedFeature> NIOBIUM_ORE_SAVANNA_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("niobium_ore_savanna"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
+
+    public static final ResourceKey<BiomeModifier> SPAWN_SACI = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("spawn_saci"));
+    static final int SACI_SPAWN_WEIGHT = 2;
 
     private ModWorldGen() {}
 
@@ -61,6 +70,12 @@ public final class ModWorldGen {
         var placed = ctx.lookup(Registries.PLACED_FEATURE);
         ctx.register(ADD_NIOBIUM_ORE, addOre(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_PLACED))));
         ctx.register(ADD_NIOBIUM_ORE_SAVANNA, addOre(biomes.getOrThrow(BiomeTags.IS_SAVANNA), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_SAVANNA_PLACED))));
+        // Saci: savanas, planícies e florestas, sozinho, raro.
+        HolderSet<Biome> saciBiomes = new OrHolderSet<>(List.of(
+                biomes.getOrThrow(BiomeTags.IS_SAVANNA), biomes.getOrThrow(BiomeTags.IS_FOREST),
+                HolderSet.direct(biomes.getOrThrow(Biomes.PLAINS), biomes.getOrThrow(Biomes.SUNFLOWER_PLAINS))));
+        ctx.register(SPAWN_SACI, BiomeModifiers.AddSpawnsBiomeModifier.singleSpawn(saciBiomes,
+                new Weighted<>(new MobSpawnSettings.SpawnerData(ModEntities.SACI.get(), ConstantInt.of(1)), SACI_SPAWN_WEIGHT)));
     }
 
     private static BiomeModifier addOre(HolderSet<Biome> biomes, HolderSet<PlacedFeature> features) {

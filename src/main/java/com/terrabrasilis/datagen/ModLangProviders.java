@@ -30,6 +30,11 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_PICKAXE, "Picareta de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_AXE, "Machado de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Enxada de Aço de Nióbio");
+            addItem(ModItems.SACI_SPAWN_EGG, "Ovo Gerador de Saci");
+            addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
+            add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
+            add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
+            add("subtitles.terrabrasilis.saci.vanish", "Saci some num redemoinho");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
@@ -59,6 +64,11 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_PICKAXE, "Niobium Steel Pickaxe");
             addItem(ModItems.NIOBIUM_STEEL_AXE, "Niobium Steel Axe");
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Niobium Steel Hoe");
+            addItem(ModItems.SACI_SPAWN_EGG, "Saci Spawn Egg");
+            addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
+            add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
+            add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
+            add("subtitles.terrabrasilis.saci.vanish", "Saci vanishes in a whirlwind");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");
