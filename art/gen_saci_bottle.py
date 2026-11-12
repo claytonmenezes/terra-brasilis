@@ -1,0 +1,46 @@
+"""Gera o ícone do Saci na Garrafa: a garrafa de vidro com rolha e um Saci miniatura (gorro vermelho) dentro.
+
+Uso: python3 art/gen_saci_bottle.py
+Parte do glass_bottle vanilla (extraído do jar do Minecraft em build/moddev/artifacts) e desenha o Saci por cima.
+- textures/item/saci_bottle.png  ícone 16x16
+"""
+import io
+import zipfile
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "src/main/resources/assets/terrabrasilis/textures/item/saci_bottle.png"
+JAR = ROOT / "build/moddev/artifacts/minecraft-patched-26.3.0.102.jar"
+
+RED = ["#7a0a0e", "#a00e14", "#c8131a", "#e01b22", "#ff3a3a"]
+SKIN = ["#5e301c", "#6e3a22", "#7a4128", "#8a4b2e", "#995534"]
+EYE = "#1a0f0a"
+
+
+def rgba(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def main():
+    with zipfile.ZipFile(JAR) as z:
+        img = Image.open(io.BytesIO(z.read("assets/minecraft/textures/item/glass_bottle.png"))).convert("RGBA")
+    px = img.load()
+    # Saci miniatura no bojo da garrafa: gorro vermelho, cabeça, corpo
+    px_set = {
+        (8, 9): RED[1], (9, 9): RED[2],
+        (7, 10): RED[3], (8, 10): RED[4], (9, 10): RED[2],
+        (7, 11): SKIN[4], (8, 11): SKIN[3],
+        (7, 12): SKIN[2], (8, 12): SKIN[1],
+        (7, 13): SKIN[1], (8, 13): SKIN[0],
+    }
+    for (x, y), c in px_set.items():
+        px[x, y] = rgba(c)
+    px[8, 11] = rgba(EYE)  # olho
+    img.save(OUT)
+    print("ok", OUT)
+
+
+if __name__ == "__main__":
+    main()

@@ -26,7 +26,10 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.particles.ParticleTypes;
@@ -178,6 +181,19 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     public boolean isServant() {
         SaciState state = getState();
         return state == SaciState.SERVANT || state == SaciState.RECOVER || state == SaciState.AWAY;
+    }
+
+    /** Garrafa de vidro vazia no dono (com o gorro ligado) guarda o servo, como o comando Pra garrafa. */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.GLASS_BOTTLE) || !isServant() || !isAlive()) return super.mobInteract(player, hand);
+        if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
+        boolean mine = SaciBinding.boundSaci(SaciHat.wornHat(sp)).filter(getUUID()::equals).isPresent();
+        if (!mine) return super.mobInteract(player, hand);
+        SaciCommands.Result result = SaciCommands.execute(sp, SaciCommand.BOTTLE, -1);
+        if (result != SaciCommands.Result.OK) SaciCommands.feedback(sp, SaciCommand.BOTTLE, result); // o item na mão já mostra o sucesso
+        return InteractionResult.SUCCESS_SERVER;
     }
 
     public SaciServant servant() {

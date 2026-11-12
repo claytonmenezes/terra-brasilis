@@ -32,7 +32,7 @@ public final class SaciCommands {
         if (command == SaciCommand.ATTACK) return Result.REFUSED;
         if (!(player.level() instanceof ServerLevel level) || !(level.getEntity(id) instanceof SaciEntity saci)
                 || !saci.isAlive() || !saci.isServant()) {
-            return Result.TOO_FAR;
+            return SaciBottleItem.carriesBottleOf(player, id) ? Result.IN_BOTTLE : Result.TOO_FAR;
         }
         if (saci.getState() == SaciState.AWAY) return Result.AWAY;
         switch (command) {
@@ -40,8 +40,12 @@ public final class SaciCommands {
                 saci.servant().setCommand(command);
                 return Result.OK;
             }
+            case BOTTLE -> {
+                if (!SaciBottleItem.hasEmptyBottle(player)) return Result.NO_BOTTLE;
+                return SaciBottleItem.store(player, saci).isEmpty() ? Result.NO_BOTTLE : Result.OK;
+            }
             default -> {
-                return Result.REFUSED; // PRANK, GATHER e BOTTLE entram nas Tasks 6, 7 e 8
+                return Result.REFUSED; // PRANK e GATHER entram nas Tasks 7 e 8
             }
         }
     }

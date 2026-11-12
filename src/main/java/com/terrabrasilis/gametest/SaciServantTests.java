@@ -355,7 +355,84 @@ final class SaciServantTests {
             h.assertTrue(copy.isInvisible(), "invisível");
             h.succeed();
         });
-
+        ModGameTests.test("bottle_store_and_release", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            UUID id = saci.getUUID();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.BOTTLE, -1) == SaciCommands.Result.OK, "BOTTLE ok");
+            h.assertTrue(saci.isRemoved(), "saci saiu do mundo");
+            h.assertTrue(com.terrabrasilis.saci.SaciBottleItem.carriesBottleOf(p, id), "garrafa com o saci no inventário");
+            h.assertFalse(com.terrabrasilis.saci.SaciBottleItem.hasEmptyBottle(p), "garrafa vazia gasta");
+            ItemStack bottle = ItemStack.EMPTY;
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                if (p.getInventory().getItem(i).is(ModItems.SACI_BOTTLE.get())) bottle = p.getInventory().getItem(i);
+            }
+            h.assertFalse(bottle.isEmpty(), "item saci_bottle");
+            h.setBlock(new BlockPos(6, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+            BlockPos click = h.absolutePos(new BlockPos(6, 1, 1));
+            var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(click), net.minecraft.core.Direction.UP, click, false);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bottle);
+            var res = bottle.useOn(new net.minecraft.world.item.context.UseOnContext(p, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+            h.assertTrue(res.consumesAction(), "soltou");
+            h.runAfterDelay(2, () -> {
+                var back = h.getLevel().getEntity(id);
+                h.assertTrue(back instanceof SaciEntity s && s.isServant(), "mesmo UUID, servo");
+                h.assertTrue(SaciCommands.execute(p, SaciCommand.STAY, -1) == SaciCommands.Result.OK, "gorro continua ligado");
+                h.assertTrue(p.getInventory().contains(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE)), "garrafa vazia devolvida");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("bottle_needs_empty_bottle", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.BOTTLE, -1) == SaciCommands.Result.NO_BOTTLE, "sem garrafa -> NO_BOTTLE");
+            h.assertFalse(saci.isRemoved(), "saci continua");
+            h.succeed();
+        });
+        ModGameTests.test("wild_saci_not_bottled", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            ServerPlayer p = serverPlayer(h);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            saci.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND, saci.position());
+            h.assertFalse(saci.isRemoved(), "selvagem continua");
+            h.assertTrue(p.getMainHandItem().is(net.minecraft.world.item.Items.GLASS_BOTTLE), "garrafa vazia intacta");
+            h.succeed();
+        });
+        ModGameTests.test("bottle_right_click_servant", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            saci.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND, saci.position());
+            h.assertTrue(saci.isRemoved(), "servo engarrafado pelo clique");
+            h.succeed();
+        });
+        ModGameTests.test("command_in_bottle_message", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            SaciCommands.execute(p, SaciCommand.BOTTLE, -1);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.FOLLOW, -1) == SaciCommands.Result.IN_BOTTLE, "FOLLOW -> IN_BOTTLE");
+            h.succeed();
+        });
+        ModGameTests.test("bottle_release_no_duplicate", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            ItemStack bottle = com.terrabrasilis.saci.SaciBottleItem.store(p, saci);
+            h.assertFalse(bottle.isEmpty(), "garrafa cheia");
+            ItemStack copy = bottle.copy();
+            h.assertTrue(com.terrabrasilis.saci.SaciBottleItem.release(h.getLevel(), bottle, h.absolutePos(new BlockPos(4, 1, 1))), "primeira soltura");
+            int before = h.getEntities(ModEntities.SACI.get()).size();
+            h.assertFalse(com.terrabrasilis.saci.SaciBottleItem.release(h.getLevel(), copy, h.absolutePos(new BlockPos(2, 1, 1))), "cópia recusada");
+            h.assertValueEqual(h.getEntities(ModEntities.SACI.get()).size(), before, "nenhum saci novo");
+            h.succeed();
+        });
     }
 
     /** Servo sem dono, já fora do atordoamento. */
