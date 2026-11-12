@@ -5,6 +5,8 @@ import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.saci.SaciBinding;
 import com.terrabrasilis.saci.SaciCommand;
 import com.terrabrasilis.saci.SaciEntity;
+import com.terrabrasilis.saci.SaciState;
+import com.terrabrasilis.saci.SieveProjectile;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -134,6 +136,103 @@ final class SaciServantTests {
             h.assertFalse(saci.hasHat(), "sem gorro");
             h.succeed();
         });
+
+        ModGameTests.test("recover_from_inventory", 200, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            ServerPlayer p = serverPlayer(h);
+            Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 5)));
+            p.setPos(pos.x, pos.y, pos.z);
+            p.getInventory().setItem(5, boundHat(saci.getUUID()));
+            p.getInventory().setItem(6, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+            h.succeedWhen(() -> {
+                h.assertTrue(saci.hasHat() && saci.isFleeingServant(), "saci com o gorro");
+                h.assertValueEqual(saci.getState(), SaciState.FLEE, "fugindo");
+                h.assertTrue(p.getInventory().getItem(5).isEmpty(), "gorro saiu do inventário");
+                h.assertValueEqual(p.getInventory().getItem(6).getCount(), 5, "outros itens intactos");
+            });
+        });
+        ModGameTests.test("recover_from_ground", 200, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            dropHat(h, new BlockPos(4, 1, 6), boundHat(saci.getUUID()));
+            h.succeedWhen(() -> {
+                h.assertTrue(saci.hasHat() && saci.isFleeingServant(), "saci com o gorro");
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 0, "gorro saiu do chão");
+            });
+        });
+        ModGameTests.test("recover_from_chest", 200, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            BlockPos chest = new BlockPos(4, 1, 5);
+            h.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
+            var be = (net.minecraft.world.level.block.entity.ChestBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(chest));
+            be.setItem(3, boundHat(saci.getUUID()));
+            be.setItem(4, new ItemStack(net.minecraft.world.item.Items.DIRT, 7));
+            h.succeedWhen(() -> {
+                h.assertTrue(saci.hasHat() && saci.isFleeingServant(), "saci com o gorro");
+                h.assertTrue(be.getItem(3).isEmpty(), "baú sem o gorro");
+                h.assertValueEqual(be.getItem(4).getCount(), 7, "outros itens intactos");
+            });
+        });
+        ModGameTests.test("hat_on_head_is_safe", 140, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 4));
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(SaciBinding.boundSaci(p.getItemBySlot(EquipmentSlot.HEAD)).filter(saci.getUUID()::equals).isPresent(),
+                        "gorro continua na cabeça");
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "continua servo");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("sieve_recaptures_fleeing_servant", 60, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 5));
+            saci.setNoAi(true);
+            saci.putHatOn(boundHat(saci.getUUID()));
+            h.assertValueEqual(saci.getState(), SaciState.FLEE, "fugindo com o gorro");
+            SieveProjectile sieve = new SieveProjectile(ModEntities.SIEVE.get(), h.getLevel());
+            Vec3 start = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 2)));
+            sieve.setPos(start.x, start.y, start.z);
+            sieve.shoot(0, 0, 1, 1.0f, 0f);
+            h.getLevel().addFreshEntity(sieve);
+            h.succeedWhen(() -> {
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "um gorro no chão");
+                boolean bound = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(8, 8, 8)).stream()
+                        .anyMatch(e -> SaciBinding.boundSaci(e.getItem()).filter(saci.getUUID()::equals).isPresent());
+                h.assertTrue(bound, "gorro ligado ao mesmo saci");
+                h.assertTrue(saci.isAlive() && saci.isServant(), "vivo e servo");
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "SERVANT");
+                h.assertFalse(saci.hasHat(), "sem gorro");
+                h.assertTrue(saci.captureStun() > 0, "atordoado");
+            });
+        });
+        ModGameTests.test("freed_when_hat_missing", 60, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 4));
+            h.succeedWhen(() -> h.assertTrue(saci.isRemoved(), "saci livre some"));
+        });
+        ModGameTests.test("other_saci_hat_ignored", 100, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            dropHat(h, new BlockPos(4, 1, 4), boundHat(UUID.randomUUID()));
+            h.runAfterDelay(80, () -> {
+                h.assertFalse(saci.isFleeingServant(), "não pegou o gorro de outro");
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "gorro de outro no chão");
+                h.succeed();
+            });
+        });
+    }
+
+    /** Servo sem dono, já fora do atordoamento. */
+    private static SaciEntity loneServant(GameTestHelper h, BlockPos rel) {
+        SaciEntity saci = h.spawn(ModEntities.SACI.get(), rel);
+        saci.becomeServant();
+        saci.setCaptureStun(0);
+        return saci;
+    }
+
+    private static void dropHat(GameTestHelper h, BlockPos rel, ItemStack hat) {
+        Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(rel));
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), pos.x, pos.y, pos.z, hat);
+        item.setDeltaMovement(Vec3.ZERO);
+        h.getLevel().addFreshEntity(item);
     }
 
     private static ServerPlayer serverPlayer(net.minecraft.gametest.framework.GameTestHelper h) {

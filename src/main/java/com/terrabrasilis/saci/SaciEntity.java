@@ -12,6 +12,7 @@ import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.goal.SaciApproachGoal;
 import com.terrabrasilis.saci.goal.SaciFleeGoal;
 import com.terrabrasilis.saci.goal.SaciFollowOwnerGoal;
+import com.terrabrasilis.saci.goal.SaciRecoverHatGoal;
 import com.terrabrasilis.saci.goal.SaciStayGoal;
 import java.util.UUID;
 import net.minecraft.world.damagesource.DamageSource;
@@ -84,6 +85,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     private boolean lootReleased;
     private final SaciServant servant = new SaciServant(this);
     private int captureStun;
+    /** Gorro ligado que o servo leva na cabeça durante a fuga (vai junto se ele some). */
+    private ItemStack carriedHat = ItemStack.EMPTY;
 
     public SaciEntity(EntityType<? extends SaciEntity> type, Level level) {
         super(type, level);
@@ -128,6 +131,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new SaciRecoverHatGoal(this));
         goalSelector.addGoal(1, new SaciFollowOwnerGoal(this));
         goalSelector.addGoal(1, new SaciStayGoal(this));
         goalSelector.addGoal(1, new SaciFleeGoal(this));
@@ -188,9 +192,33 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         getNavigation().stop();
     }
 
+    /** Servo fugindo com o gorro na cabeça? */
+    public boolean isFleeingServant() {
+        return !carriedHat.isEmpty();
+    }
+
+    /** O servo pega o gorro e foge com ele (some ao fim da fuga, levando-o). */
+    public void putHatOn(ItemStack hat) {
+        carriedHat = hat.copyWithCount(1);
+        entityData.set(DATA_HAS_HAT, true);
+        setState(SaciState.FLEE);
+        getNavigation().stop();
+        triggerAnim("main", "laugh");
+        playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
+        if (level() instanceof ServerLevel server) whirlwindParticles(server);
+    }
+
     /** Capturado pela peneira: devolve o item, entrega o gorro ligado a ele e vira servo (não some). */
     public void capture(ServerLevel level) {
-        releaseLoot(level, getUUID());
+        if (isFleeingServant()) {
+            // peneira em servo fugindo: o gorro ligado cai da cabeça
+            ItemEntity hat = spawnAtLocation(level, carriedHat, (float) getBbHeight());
+            if (hat != null) hat.setDeltaMovement((getRandom().nextDouble() - 0.5) * 0.2, 0.35, (getRandom().nextDouble() - 0.5) * 0.2);
+            carriedHat = ItemStack.EMPTY;
+            entityData.set(DATA_HAS_HAT, false);
+        } else {
+            releaseLoot(level, getUUID());
+        }
         captureStun = CAPTURE_STUN_TICKS;
         becomeServant();
     }
@@ -226,6 +254,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
                 if (stateTicks >= VANISH_TICKS) {
                     playSound(ModSounds.SACI_VANISH.get(), 1.0f, 1.0f);
                     stolen = ItemStack.EMPTY;
+                    carriedHat = ItemStack.EMPTY;
                     discard();
                 }
             }
@@ -262,6 +291,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         out.putInt("StateTicks", stateTicks);
         out.store("StolenItem", ItemStack.OPTIONAL_CODEC, stolen);
         out.putInt("CaptureStun", captureStun);
+        out.store("CarriedHat", ItemStack.OPTIONAL_CODEC, carriedHat);
         out.putBoolean("LootReleased", lootReleased);
         servant.save(out);
     }
@@ -274,7 +304,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         stolen = in.read("StolenItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         captureStun = in.getIntOr("CaptureStun", 0);
         lootReleased = in.getBooleanOr("LootReleased", false);
-        entityData.set(DATA_HAS_HAT, !lootReleased);
+        carriedHat = in.read("CarriedHat", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        entityData.set(DATA_HAS_HAT, !lootReleased || !carriedHat.isEmpty());
         servant.load(in);
     }
 
