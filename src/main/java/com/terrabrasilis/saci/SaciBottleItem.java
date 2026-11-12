@@ -69,6 +69,7 @@ public class SaciBottleItem extends Item {
             if (inv.getItem(i).is(Items.GLASS_BOTTLE)) empty = inv.getItem(i);
         }
         if (empty.isEmpty()) return ItemStack.EMPTY;
+        saci.servant().dropCarried(owner.level());
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, saci.level().registryAccess());
         saci.saveWithoutId(out);
         CompoundTag tag = new CompoundTag();

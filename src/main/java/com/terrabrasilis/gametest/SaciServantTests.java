@@ -142,6 +142,66 @@ final class SaciServantTests {
             h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "comando não muda");
             h.succeed();
         });
+        ModGameTests.test("gather_brings_items", 400, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 7));
+            saci.servant().setLastOwner(p.getUUID());
+            gatherDrop(h, new BlockPos(1, 1, 1), 64);
+            gatherDrop(h, new BlockPos(7, 1, 2), 64);
+            gatherDrop(h, new BlockPos(2, 1, 4), 64);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.GATHER, -1) == SaciCommands.Result.OK, "GATHER ok");
+            h.assertTrue(saci.servant().command() == SaciCommand.GATHER, "comando GATHER");
+            h.succeedWhen(() -> {
+                h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "volta a FOLLOW");
+                h.assertValueEqual(dirtNear(h, p, 2.0), 3 * 64, "terra perto do dono");
+            });
+        });
+        ModGameTests.test("gather_caps_stacks", 500, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 6));
+            saci.servant().setLastOwner(p.getUUID());
+            for (int i = 0; i < 12; i++) gatherDrop(h, new BlockPos(1 + i % 6, 1, 1 + i / 6), 64);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.GATHER, -1) == SaciCommands.Result.OK, "GATHER ok");
+            h.succeedWhen(() -> {
+                h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "volta a FOLLOW");
+                h.assertValueEqual(dirtNear(h, p, 2.0), 9 * 64, "9 stacks entregues");
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.DIRT), 12 * 64, "3 ficaram no chão");
+            });
+        });
+        ModGameTests.test("gather_skips_hats", 200, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 6));
+            saci.servant().setLastOwner(p.getUUID());
+            net.minecraft.world.entity.item.ItemEntity hat = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),
+                    h.absolutePos(new BlockPos(2, 1, 2)).getX() + 0.5, h.absolutePos(new BlockPos(2, 1, 2)).getY(),
+                    h.absolutePos(new BlockPos(2, 1, 2)).getZ() + 0.5, new ItemStack(ModItems.SACI_HAT.get()));
+            hat.setDeltaMovement(Vec3.ZERO);
+            h.getLevel().addFreshEntity(hat);
+            h.runAfterDelay(20, () -> {
+            Vec3 where = hat.position();
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.GATHER, -1) == SaciCommands.Result.OK, "GATHER ok");
+            h.runAfterDelay(130, () -> {
+                h.assertTrue(!hat.isRemoved(), "gorro continua no mundo");
+                h.assertTrue(hat.position().distanceTo(where) < 0.5, "gorro no mesmo lugar");
+                h.assertTrue(saci.servant().carried().isEmpty(), "nada carregado");
+                h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "volta a FOLLOW");
+                h.succeed();
+            });
+            });
+        });
+        ModGameTests.test("gather_carried_drops_when_bottled", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 6));
+            saci.servant().carried().add(new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+            p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            h.assertTrue(!com.terrabrasilis.saci.SaciBottleItem.store(p, saci).isEmpty(), "engarrafou");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.DIRT), 5, "terra caiu no chão");
+            h.succeed();
+        });
         ModGameTests.test("binding_roundtrip", h -> {
             UUID id = UUID.randomUUID();
             ItemStack hat = new ItemStack(ModItems.SACI_HAT.get());
@@ -511,6 +571,21 @@ final class SaciServantTests {
     }
 
     /** Dono com o gorro ligado ao {@code saci} na cabeça, no servidor (para o Saci achá-lo). */
+    private static void gatherDrop(net.minecraft.gametest.framework.GameTestHelper h, BlockPos rel, int count) {
+        BlockPos abs = h.absolutePos(rel);
+        net.minecraft.world.entity.item.ItemEntity e = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),
+                abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, new ItemStack(net.minecraft.world.item.Items.DIRT, count));
+        e.setDeltaMovement(Vec3.ZERO);
+        h.getLevel().addFreshEntity(e);
+    }
+
+    private static int dirtNear(net.minecraft.gametest.framework.GameTestHelper h, ServerPlayer p, double range) {
+        return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(range, 3, range))
+                .stream().filter(e -> e.getItem().is(net.minecraft.world.item.Items.DIRT))
+                .filter(e -> e.position().subtract(p.position()).horizontalDistance() <= range)
+                .mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
     private static ServerPlayer ownerAt(net.minecraft.gametest.framework.GameTestHelper h, SaciEntity saci, BlockPos rel) {
         saci.setCaptureStun(0);
         ServerPlayer p = serverPlayer(h);

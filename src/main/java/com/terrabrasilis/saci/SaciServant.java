@@ -1,11 +1,17 @@
 package com.terrabrasilis.saci;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.Vec3;
+import com.terrabrasilis.saci.goal.SaciGatherGoal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -23,6 +29,7 @@ public final class SaciServant {
     private long awayUntil;
     private @Nullable UUID prankTarget;
     private long prankStartedAt;
+    private final List<ItemStack> carried = new ArrayList<>();
     private int lastCheck = Integer.MIN_VALUE / 2;
 
     public SaciServant(SaciEntity saci) {
@@ -37,6 +44,59 @@ public final class SaciServant {
     public void setCommand(SaciCommand command) {
         if (command == SaciCommand.STAY && this.command != SaciCommand.STAY) stayPos = saci.blockPosition();
         this.command = command;
+    }
+
+    /** Itens que o Saci está carregando (Junta as coisas). */
+    public List<ItemStack> carried() {
+        return carried;
+    }
+
+    /** Cabe (inteiro ou em parte) no que o Saci já carrega? */
+    public boolean canCarry(ItemStack stack) {
+        if (carried.size() < SaciGatherGoal.MAX_STACKS) return true;
+        for (ItemStack c : carried) {
+            if (c.getCount() < c.getMaxStackSize() && ItemStack.isSameItemSameComponents(c, stack)) return true;
+        }
+        return false;
+    }
+
+    /** Pega o item do chão: junta aos stacks iguais e abre stack novo até o limite. O que não couber fica no chão. */
+    public void pickUp(ItemEntity entity) {
+        ItemStack rest = entity.getItem().copy();
+        for (ItemStack c : carried) {
+            if (rest.isEmpty()) break;
+            if (c.getCount() < c.getMaxStackSize() && ItemStack.isSameItemSameComponents(c, rest)) {
+                int moved = Math.min(rest.getCount(), c.getMaxStackSize() - c.getCount());
+                c.grow(moved);
+                rest.shrink(moved);
+            }
+        }
+        while (!rest.isEmpty() && carried.size() < SaciGatherGoal.MAX_STACKS) {
+            carried.add(rest.split(rest.getMaxStackSize()));
+        }
+        if (rest.isEmpty()) entity.discard();
+        else entity.setItem(rest);
+    }
+
+    /** Solta tudo o que carrega na posição do Saci (sumiço, garrafa, ausência, morte). */
+    public void dropCarried(ServerLevel level) {
+        Vec3 p = saci.position();
+        for (ItemStack s : carried) {
+            if (!s.isEmpty()) level.addFreshEntity(new ItemEntity(level, p.x, p.y + 0.3, p.z, s.copy()));
+        }
+        carried.clear();
+    }
+
+    /** Larga tudo aos pés do dono (a até 1 bloco dele). */
+    public void deliverCarried(ServerLevel level, ServerPlayer owner) {
+        for (ItemStack s : carried) {
+            if (s.isEmpty()) continue;
+            double a = saci.getRandom().nextDouble() * Math.PI * 2, r = saci.getRandom().nextDouble();
+            ItemEntity drop = new ItemEntity(level, owner.getX() + Math.cos(a) * r, owner.getY() + 0.3, owner.getZ() + Math.sin(a) * r, s.copy(), 0, 0.1, 0);
+            drop.setPickUpDelay(20);
+            level.addFreshEntity(drop);
+        }
+        carried.clear();
     }
 
     /** Alvo do Apronta (vazio fora do comando PRANK). */
@@ -111,6 +171,7 @@ public final class SaciServant {
         if (prankTarget != null) out.store("PrankTarget", UUIDUtil.CODEC, prankTarget);
         out.putLong("PrankStartedAt", prankStartedAt);
         if (lastOwner != null) out.store("LastOwner", UUIDUtil.CODEC, lastOwner);
+        if (!carried.isEmpty()) out.store("Carried", ItemStack.CODEC.listOf(), List.copyOf(carried));
     }
 
     public void load(ValueInput in) {
@@ -120,6 +181,8 @@ public final class SaciServant {
         awayUntil = in.getLongOr("AwayUntil", 0L);
         prankTarget = in.read("PrankTarget", UUIDUtil.CODEC).orElse(null);
         prankStartedAt = in.getLongOr("PrankStartedAt", 0L);
+        carried.clear();
+        in.read("Carried", ItemStack.CODEC.listOf()).ifPresent(carried::addAll);
         owner = null;
         lastCheck = Integer.MIN_VALUE / 2;
     }

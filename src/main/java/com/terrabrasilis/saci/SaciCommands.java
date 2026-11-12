@@ -51,8 +51,12 @@ public final class SaciCommands {
                 if (!SaciBottleItem.hasEmptyBottle(player)) return Result.NO_BOTTLE;
                 return SaciBottleItem.store(player, saci).isEmpty() ? Result.NO_BOTTLE : Result.OK;
             }
+            case GATHER -> {
+                saci.servant().setCommand(SaciCommand.GATHER);
+                return Result.OK;
+            }
             default -> {
-                return Result.REFUSED; // GATHER entra na Task 8
+                return Result.REFUSED;
             }
         }
     }

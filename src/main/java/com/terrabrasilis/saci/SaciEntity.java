@@ -12,6 +12,7 @@ import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.goal.SaciApproachGoal;
 import com.terrabrasilis.saci.goal.SaciFleeGoal;
 import com.terrabrasilis.saci.goal.SaciFollowOwnerGoal;
+import com.terrabrasilis.saci.goal.SaciGatherGoal;
 import com.terrabrasilis.saci.goal.SaciPrankGoal;
 import com.terrabrasilis.saci.goal.SaciRecoverHatGoal;
 import com.terrabrasilis.saci.goal.SaciStayGoal;
@@ -145,6 +146,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         goalSelector.addGoal(0, new SaciRecoverHatGoal(this));
         goalSelector.addGoal(1, new SaciFollowOwnerGoal(this));
         goalSelector.addGoal(1, new SaciPrankGoal(this));
+        goalSelector.addGoal(1, new SaciGatherGoal(this));
         goalSelector.addGoal(1, new SaciStayGoal(this));
         goalSelector.addGoal(1, new SaciFleeGoal(this));
         goalSelector.addGoal(2, new SaciApproachGoal(this));
@@ -250,6 +252,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
 
     /** Servo ferido some num redemoinho: invisível, intocável, sem colisão nem IA, por {@link #AWAY_TICKS}. */
     public void goAway(ServerLevel level) {
+        servant.dropCarried(level);
         setState(SaciState.AWAY);
         servant.setAwayUntil(level.getGameTime() + AWAY_TICKS);
         applyAway(true);
@@ -328,6 +331,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
                 whirlwindParticles(level);
                 if (stateTicks >= VANISH_TICKS) {
                     playSound(ModSounds.SACI_VANISH.get(), 1.0f, 1.0f);
+                    servant.dropCarried(level);
                     stolen = ItemStack.EMPTY;
                     carriedHat = ItemStack.EMPTY;
                     discard();
@@ -358,6 +362,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        servant.dropCarried(level);
         if (isServant() || isFleeingServant()) releaseServantLoot(level);
         else releaseLoot(level);
     }
