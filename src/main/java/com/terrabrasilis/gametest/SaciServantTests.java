@@ -40,6 +40,50 @@ final class SaciServantTests {
     }
 
     static void register() {
+        ModGameTests.test("mischief_swaps_hotbar", h -> {
+            ServerPlayer p = serverPlayer(h);
+            p.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+            p.getInventory().setItem(6, new ItemStack(net.minecraft.world.item.Items.STICK, 3));
+            for (int i = 0; i < 20; i++) {
+                for (int s = 0; s < 9; s++) if (s != 1 && s != 6) p.getInventory().setItem(s, ItemStack.EMPTY);
+                p.getInventory().setItem(1, new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+                p.getInventory().setItem(6, new ItemStack(net.minecraft.world.item.Items.STICK, 3));
+                h.assertTrue(com.terrabrasilis.saci.SaciMischief.swapHotbar(p, h.getLevel().getRandom()), "trocou");
+                int dirtAt = -1, stickAt = -1, items = 0;
+                for (int s = 0; s < 9; s++) {
+                    ItemStack st = p.getInventory().getItem(s);
+                    if (st.isEmpty()) continue;
+                    items++;
+                    if (st.is(net.minecraft.world.item.Items.DIRT)) { h.assertValueEqual(st.getCount(), 5, "terra x5"); dirtAt = s; }
+                    if (st.is(net.minecraft.world.item.Items.STICK)) { h.assertValueEqual(st.getCount(), 3, "graveto x3"); stickAt = s; }
+                }
+                h.assertValueEqual(items, 2, "mesmos dois itens");
+                h.assertTrue(dirtAt >= 0 && stickAt >= 0 && (dirtAt != 1 || stickAt != 6), "posições mudaram");
+            }
+            ServerPlayer empty = serverPlayer(h);
+            h.assertFalse(com.terrabrasilis.saci.SaciMischief.swapHotbar(empty, h.getLevel().getRandom()), "hotbar vazia -> false");
+            h.succeed();
+        });
+        ModGameTests.test("mischief_snuffs_torch", h -> {
+            h.setBlock(new BlockPos(5, 1, 1), net.minecraft.world.level.block.Blocks.TORCH);
+            BlockPos center = h.absolutePos(new BlockPos(2, 1, 1));
+            h.assertTrue(com.terrabrasilis.saci.SaciMischief.snuffTorch(h.getLevel(), center, h.getLevel().getRandom()), "apagou");
+            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(5, 1, 1))).isAir(), "bloco virou ar");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.TORCH), 1, "uma tocha no chão");
+            h.assertFalse(com.terrabrasilis.saci.SaciMischief.snuffTorch(h.getLevel(), center, h.getLevel().getRandom()), "sem tocha -> false");
+            h.succeed();
+        });
+        ModGameTests.test("mischief_fires_when_due", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            saci.servant().setLastOwner(p.getUUID());
+            SaciBinding.registerExtraPlayer(p);
+            for (int s = 0; s < 9; s++) p.getInventory().setItem(s, new ItemStack(net.minecraft.world.item.Items.DIRT, s + 1));
+            long now = h.getLevel().getGameTime();
+            saci.servant().setNextMischiefAt(now);
+            h.succeedWhen(() -> h.assertTrue(saci.servant().nextMischiefAt() >= now + 12000, "próxima travessura agendada"));
+        });
         ModGameTests.test("command_requires_bound_hat", h -> {
             ServerPlayer p = serverPlayer(h);
             h.assertTrue(SaciCommands.execute(p, SaciCommand.STAY, -1) == SaciCommands.Result.NO_HAT, "sem gorro -> NO_HAT");

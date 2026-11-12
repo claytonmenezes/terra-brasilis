@@ -338,6 +338,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
                 }
             }
             case AWAY -> tickAway(level);
+            case SERVANT -> servant.tickMischief(level);
             default -> { }
         }
     }

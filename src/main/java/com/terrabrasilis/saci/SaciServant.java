@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
+import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.goal.SaciGatherGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
@@ -30,6 +31,7 @@ public final class SaciServant {
     private @Nullable UUID prankTarget;
     private long prankStartedAt;
     private final List<ItemStack> carried = new ArrayList<>();
+    private long nextMischiefAt;
     private int lastCheck = Integer.MIN_VALUE / 2;
 
     public SaciServant(SaciEntity saci) {
@@ -126,6 +128,41 @@ public final class SaciServant {
         lastOwner = id;
     }
 
+    public long nextMischiefAt() {
+        return nextMischiefAt;
+    }
+
+    public void setNextMischiefAt(long gameTime) {
+        nextMischiefAt = gameTime;
+    }
+
+    /** Travessura com o dono: 1x por dia de jogo, com o dono (de gorro) a até 8 blocos. Sorteia troca, tocha ou só rir. */
+    public void tickMischief(ServerLevel level) {
+        long now = level.getGameTime();
+        if (nextMischiefAt == 0) {
+            nextMischiefAt = scheduleFrom(now);
+            return;
+        }
+        if (now < nextMischiefAt) return;
+        ServerPlayer p = owner(level).orElse(null);
+        if (p == null || p.level() != level || p.distanceToSqr(saci) > SaciMischief.RANGE * SaciMischief.RANGE) return;
+        var random = saci.getRandom();
+        switch (random.nextInt(3)) {
+            case 0 -> SaciMischief.swapHotbar(p, random);
+            case 1 -> SaciMischief.snuffTorch(level, saci.blockPosition(), random);
+            default -> { }
+        }
+        saci.triggerAnim("main", "laugh");
+        saci.playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.2f);
+        saci.playSound(ModSounds.SACI_WHISTLE.get(), 0.6f, 1.0f);
+        nextMischiefAt = scheduleFrom(now);
+    }
+
+    private long scheduleFrom(long now) {
+        int half = SaciMischief.INTERVAL / 2;
+        return now + half + saci.getRandom().nextInt(SaciMischief.INTERVAL + 1);
+    }
+
     /** Tick de jogo em que a ausência termina. */
     public long awayUntil() {
         return awayUntil;
@@ -170,6 +207,7 @@ public final class SaciServant {
         out.putLong("AwayUntil", awayUntil);
         if (prankTarget != null) out.store("PrankTarget", UUIDUtil.CODEC, prankTarget);
         out.putLong("PrankStartedAt", prankStartedAt);
+        out.putLong("NextMischiefAt", nextMischiefAt);
         if (lastOwner != null) out.store("LastOwner", UUIDUtil.CODEC, lastOwner);
         if (!carried.isEmpty()) out.store("Carried", ItemStack.CODEC.listOf(), List.copyOf(carried));
     }
@@ -181,6 +219,7 @@ public final class SaciServant {
         awayUntil = in.getLongOr("AwayUntil", 0L);
         prankTarget = in.read("PrankTarget", UUIDUtil.CODEC).orElse(null);
         prankStartedAt = in.getLongOr("PrankStartedAt", 0L);
+        nextMischiefAt = in.getLongOr("NextMischiefAt", 0L);
         carried.clear();
         in.read("Carried", ItemStack.CODEC.listOf()).ifPresent(carried::addAll);
         owner = null;
