@@ -31,7 +31,7 @@ public class SieveProjectile extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!(level() instanceof ServerLevel server) || isRemoved()) return;
-        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof SaciEntity saci && saci.isAlive()) {
+        if (result instanceof EntityHitResult hit && hit.getEntity() instanceof SaciEntity saci && saci.isAlive() && !saci.isServant()) {
             saci.capture(server);
         } else {
             spawnAtLocation(server, new ItemStack(ModItems.SIEVE.get()));

@@ -37,6 +37,22 @@ final class SieveTests {
                 h.assertFalse(saci.hasHat(), "capturado, o saci fica sem o gorro na cabeça");
             });
         });
+        ModGameTests.test("sieve_on_servant_noop", 60, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 5));
+            saci.becomeServant();
+            saci.setNoAi(true);
+            saci.servant().setCommand(com.terrabrasilis.saci.SaciCommand.FOLLOW);
+            SieveProjectile sieve = new SieveProjectile(ModEntities.SIEVE.get(), h.getLevel());
+            Vec3 start = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 2)));
+            sieve.setPos(start.x, start.y, start.z);
+            sieve.shoot(0, 0, 1, 1.0f, 0f);
+            h.getLevel().addFreshEntity(sieve);
+            h.succeedWhen(() -> {
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SIEVE.get()), 1, "peneira no chão");
+                h.assertValueEqual(saci.servant().command(), com.terrabrasilis.saci.SaciCommand.FOLLOW, "comando intacto");
+                h.assertValueEqual(saci.captureStun(), 0, "sem atordoamento");
+            });
+        });
         ModGameTests.test("sieve_miss_drops_itself", 60, h -> {
             h.setBlock(new BlockPos(4, 2, 6), Blocks.STONE);
             SieveProjectile sieve = new SieveProjectile(ModEntities.SIEVE.get(), h.getLevel());
