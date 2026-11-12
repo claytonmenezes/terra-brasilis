@@ -19,6 +19,7 @@ public final class ModLangProviders {
             add("itemGroup.terrabrasilis.main", "Terra Brasilis");
             add("key.category.terrabrasilis.main", "Terra Brasilis");
             add("key.terrabrasilis.dash", "Dash do redemoinho (Gorro do Saci)");
+            add("key.terrabrasilis.saci_commands", "Comandos do Saci");
             addItem(ModItems.NIOBIUM_ORE, "Minério de Nióbio");
             addItem(ModItems.DEEPSLATE_NIOBIUM_ORE, "Minério de Nióbio de Ardósia");
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Bloco de Nióbio Bruto");
@@ -53,7 +54,24 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Enxada de Aço de Nióbio");
             addItem(ModItems.SACI_SPAWN_EGG, "Ovo Gerador de Saci");
             addItem(ModItems.SACI_HAT, "Gorro do Saci");
+            add("item.terrabrasilis.saci_hat.bound", "Ligado a um Saci");
+            add("saci.command.terrabrasilis.follow", "Me segue");
+            add("saci.command.terrabrasilis.stay", "Fica aqui");
+            add("saci.command.terrabrasilis.prank", "Apronta com aquele");
+            add("saci.command.terrabrasilis.gather", "Junta as coisas");
+            add("saci.command.terrabrasilis.attack", "Atacar");
+            add("saci.command.terrabrasilis.bottle", "Pra garrafa");
+            add("message.terrabrasilis.saci.attack_refused", "O Saci não machuca ninguém");
+            add("message.terrabrasilis.saci.too_far", "Seu Saci está longe demais");
+            add("message.terrabrasilis.saci.in_bottle", "Seu Saci está na garrafa");
+            add("message.terrabrasilis.saci.away", "Seu Saci volta já");
+            add("message.terrabrasilis.saci.no_bottle", "Você precisa de uma garrafa vazia");
+            add("message.terrabrasilis.saci.no_target", "Olhe para um bicho");
+            add("message.terrabrasilis.saci.prank_ok", "O Saci foi aprontar com %s");
+            add("message.terrabrasilis.saci.no_hat", "Você precisa estar com o gorro ligado na cabeça");
+            add("message.terrabrasilis.saci.refused", "O Saci não fez isso");
             addItem(ModItems.SIEVE, "Peneira");
+            addItem(ModItems.SACI_BOTTLE, "Saci na Garrafa");
             addEntityType(com.terrabrasilis.registry.ModEntities.SIEVE, "Peneira");
             addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
@@ -63,11 +81,16 @@ public final class ModLangProviders {
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
                     + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
                     + "Ao amanhecer ele afunda na terra e não deixa nada. É o molde da infusão de fogo na mesa de ferraria.");
-            add("jei.terrabrasilis.info.saci_hat", "Tome o gorro do Saci: acerte-o com uma Peneira arremessada (ele devolve o que "
-                    + "roubou, larga o gorro e some) ou derrote-o. O Saci aparece em florestas, savanas e planícies. "
-                    + "Com o gorro na cabeça ou no slot de Curios, o Saci não rouba você e você ganha o dash do redemoinho.");
+            add("jei.terrabrasilis.info.saci_hat", "Acerte o Saci com uma Peneira arremessada: ele devolve o que "
+                    + "roubou, larga o gorro e fica preso a ele. Quem usar esse gorro na cabeça (ou no slot de Curios) vira o dono "
+                    + "do Saci e dá ordens na tecla G. Se o gorro sair da cabeça, o Saci vai atrás dele; sem gorro por perto, fica livre. "
+                    + "Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na "
+                    + "cabeça, o Saci não rouba você e você ganha o dash do redemoinho.");
             add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
                     + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta.");
+            add("jei.terrabrasilis.info.saci_bottle", "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na "
+                    + "cabeça) ou use o comando Pra garrafa para guardá-lo. Use a garrafa num bloco para soltá-lo: é o mesmo Saci, "
+                    + "e o gorro continua ligado a ele. Dentro da garrafa ele não faz nada.");
             add("jei.terrabrasilis.info.topaz", "Encontrado nas montanhas: cristais de topázio nas encostas de pedra e geodos de "
                     + "rocha com topázio um pouco abaixo da superfície. É a gema da infusão de fogo.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
@@ -88,6 +111,7 @@ public final class ModLangProviders {
             add("itemGroup.terrabrasilis.main", "Terra Brasilis");
             add("key.category.terrabrasilis.main", "Terra Brasilis");
             add("key.terrabrasilis.dash", "Whirlwind Dash (Saci's Cap)");
+            add("key.terrabrasilis.saci_commands", "Saci Commands");
             addItem(ModItems.NIOBIUM_ORE, "Niobium Ore");
             addItem(ModItems.DEEPSLATE_NIOBIUM_ORE, "Deepslate Niobium Ore");
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Block of Raw Niobium");
@@ -122,7 +146,24 @@ public final class ModLangProviders {
             addItem(ModItems.NIOBIUM_STEEL_HOE, "Niobium Steel Hoe");
             addItem(ModItems.SACI_SPAWN_EGG, "Saci Spawn Egg");
             addItem(ModItems.SACI_HAT, "Saci's Cap");
+            add("item.terrabrasilis.saci_hat.bound", "Bound to a Saci");
+            add("saci.command.terrabrasilis.follow", "Follow me");
+            add("saci.command.terrabrasilis.stay", "Stay here");
+            add("saci.command.terrabrasilis.prank", "Prank that one");
+            add("saci.command.terrabrasilis.gather", "Gather things");
+            add("saci.command.terrabrasilis.attack", "Attack");
+            add("saci.command.terrabrasilis.bottle", "Into the bottle");
+            add("message.terrabrasilis.saci.attack_refused", "The Saci won't hurt anybody");
+            add("message.terrabrasilis.saci.too_far", "Your Saci is too far away");
+            add("message.terrabrasilis.saci.in_bottle", "Your Saci is in the bottle");
+            add("message.terrabrasilis.saci.away", "Your Saci will be right back");
+            add("message.terrabrasilis.saci.no_bottle", "You need an empty bottle");
+            add("message.terrabrasilis.saci.no_target", "Look at a creature");
+            add("message.terrabrasilis.saci.prank_ok", "The Saci went to prank %s");
+            add("message.terrabrasilis.saci.no_hat", "Wear your bound cap on your head");
+            add("message.terrabrasilis.saci.refused", "The Saci can't do that yet");
             addItem(ModItems.SIEVE, "Sieve");
+            addItem(ModItems.SACI_BOTTLE, "Saci in a Bottle");
             addEntityType(com.terrabrasilis.registry.ModEntities.SIEVE, "Sieve");
             addEntityType(com.terrabrasilis.registry.ModEntities.SACI, "Saci");
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
@@ -132,11 +173,16 @@ public final class ModLangProviders {
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
                     + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "
                     + "At dawn it burrows away and drops nothing. It is the template for fire infusion at the smithing table.");
-            add("jei.terrabrasilis.info.saci_hat", "Take the Saci's cap: hit him with a thrown Sieve (he returns what he stole, "
-                    + "drops the cap and vanishes) or defeat him. The Saci shows up in forests, savannas and plains. "
-                    + "Wearing the cap (head or Curios slot), the Saci won't steal from you and you get the whirlwind dash.");
+            add("jei.terrabrasilis.info.saci_hat", "Hit the Saci with a thrown Sieve: he returns what he stole, "
+                    + "drops his cap and stays bound to it. Whoever wears that cap (head or Curios slot) becomes the Saci's master "
+                    + "and gives orders with the G key. If the cap leaves your head, the Saci goes after it; with no cap nearby, he "
+                    + "is free. A defeated Saci drops a plain cap. He shows up in forests, savannas and plains. Wearing the cap, "
+                    + "the Saci won't steal from you and you get the whirlwind dash.");
             add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
                     + "his cap. If you miss, the sieve falls to the ground and can be picked up again.");
+            add("jei.terrabrasilis.info.saci_bottle", "Click your Saci with an empty glass bottle (while wearing his bound cap) "
+                    + "or use the Into the bottle command to store him. Use the bottle on a block to release him: same Saci, "
+                    + "and the cap stays bound to him. He does nothing inside the bottle.");
             add("jei.terrabrasilis.info.topaz", "Found in mountains: topaz crystals on stony slopes and geodes of topaz rock a "
                     + "little below the surface. It is the gem for fire infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");

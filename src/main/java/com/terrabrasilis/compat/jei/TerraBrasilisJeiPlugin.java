@@ -31,6 +31,7 @@ public class TerraBrasilisJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addIngredientInfo(ModItems.BOITATA_EYE.get(), Component.translatable("jei.terrabrasilis.info.boitata_eye"));
         registration.addIngredientInfo(ModItems.SACI_HAT.get(), Component.translatable("jei.terrabrasilis.info.saci_hat"));
+        registration.addIngredientInfo(ModItems.SACI_BOTTLE.get(), Component.translatable("jei.terrabrasilis.info.saci_bottle"));
         registration.addIngredientInfo(ModItems.SIEVE.get(), Component.translatable("jei.terrabrasilis.info.sieve"));
         registration.addIngredientInfo(ModItems.TOPAZ.get(), Component.translatable("jei.terrabrasilis.info.topaz"));
     }

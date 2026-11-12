@@ -3,6 +3,7 @@ package com.terrabrasilis.registry;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumArmorItem;
 import com.terrabrasilis.niobio.NiobiumMaterials;
+import com.terrabrasilis.saci.SaciBottleItem;
 import com.terrabrasilis.saci.SaciHatItem;
 import com.terrabrasilis.saci.SieveItem;
 import java.util.List;
@@ -87,6 +88,10 @@ public final class ModItems {
 
     /** Peneira: arremessada no Saci, captura-o. */
     public static final DeferredItem<SieveItem> SIEVE = ITEMS.registerItem("sieve", SieveItem::new, p -> p.stacksTo(16));
+
+    /** Saci na Garrafa: guarda o Saci servo para viajar; usar num bloco o solta. */
+    public static final DeferredItem<SaciBottleItem> SACI_BOTTLE = ITEMS.registerItem("saci_bottle", SaciBottleItem::new,
+            p -> p.stacksTo(1));
 
     public static final DeferredItem<SpawnEggItem> SACI_SPAWN_EGG = ITEMS.registerItem("saci_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.SACI.get()));

@@ -55,6 +55,7 @@ public final class ModGameTests {
         FirePowerTests.register();
         WrathTests.register();
         BoitataTests.register();
+        SaciServantTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
