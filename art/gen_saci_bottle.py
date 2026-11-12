@@ -17,6 +17,7 @@ JAR = ROOT / "build/moddev/artifacts/minecraft-patched-26.3.0.102.jar"
 RED = ["#7a0a0e", "#a00e14", "#c8131a", "#e01b22", "#ff3a3a"]
 SKIN = ["#5e301c", "#6e3a22", "#7a4128", "#8a4b2e", "#995534"]
 EYE = "#1a0f0a"
+CORK = ["#a8763a", "#8a5a2b", "#6b4220"]  # rolha: luz → sombra
 
 
 def rgba(h):
@@ -31,13 +32,18 @@ def main():
     px_set = {
         (8, 9): RED[1], (9, 9): RED[2],
         (7, 10): RED[3], (8, 10): RED[4], (9, 10): RED[2],
-        (7, 11): SKIN[4], (8, 11): SKIN[3],
+        (7, 11): SKIN[4],
         (7, 12): SKIN[2], (8, 12): SKIN[1],
         (7, 13): SKIN[1], (8, 13): SKIN[0],
     }
     for (x, y), c in px_set.items():
         px[x, y] = rgba(c)
     px[8, 11] = rgba(EYE)  # olho
+    # rolha na boca da garrafa (por cima do gargalo vanilla)
+    for x, c in ((7, CORK[0]), (8, CORK[0]), (9, CORK[1])):
+        px[x, 2] = rgba(c)
+    for x, c in ((6, CORK[0]), (7, CORK[1]), (8, CORK[1]), (9, CORK[2]), (10, CORK[2])):
+        px[x, 3] = rgba(c)
     img.save(OUT)
     print("ok", OUT)
 
