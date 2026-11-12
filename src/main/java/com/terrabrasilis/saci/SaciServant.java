@@ -21,6 +21,8 @@ public final class SaciServant {
     private @Nullable UUID lastOwner;
     private @Nullable ServerPlayer owner;
     private long awayUntil;
+    private @Nullable UUID prankTarget;
+    private long prankStartedAt;
     private int lastCheck = Integer.MIN_VALUE / 2;
 
     public SaciServant(SaciEntity saci) {
@@ -35,6 +37,23 @@ public final class SaciServant {
     public void setCommand(SaciCommand command) {
         if (command == SaciCommand.STAY && this.command != SaciCommand.STAY) stayPos = saci.blockPosition();
         this.command = command;
+    }
+
+    /** Alvo do Apronta (vazio fora do comando PRANK). */
+    public Optional<UUID> prankTarget() {
+        return Optional.ofNullable(prankTarget);
+    }
+
+    /** Tick de jogo em que o Apronta começou. */
+    public long prankStartedAt() {
+        return prankStartedAt;
+    }
+
+    /** Começa a aprontar com o mob {@code target}. */
+    public void startPrank(UUID target, long gameTime) {
+        prankTarget = target;
+        prankStartedAt = gameTime;
+        command = SaciCommand.PRANK;
     }
 
     /** Último dono conhecido (null se nunca teve). */
@@ -89,6 +108,8 @@ public final class SaciServant {
         out.putString("Command", command.name());
         out.store("StayPos", BlockPos.CODEC, stayPos);
         out.putLong("AwayUntil", awayUntil);
+        if (prankTarget != null) out.store("PrankTarget", UUIDUtil.CODEC, prankTarget);
+        out.putLong("PrankStartedAt", prankStartedAt);
         if (lastOwner != null) out.store("LastOwner", UUIDUtil.CODEC, lastOwner);
     }
 
@@ -97,6 +118,8 @@ public final class SaciServant {
         stayPos = in.read("StayPos", BlockPos.CODEC).orElse(saci.blockPosition());
         lastOwner = in.read("LastOwner", UUIDUtil.CODEC).orElse(null);
         awayUntil = in.getLongOr("AwayUntil", 0L);
+        prankTarget = in.read("PrankTarget", UUIDUtil.CODEC).orElse(null);
+        prankStartedAt = in.getLongOr("PrankStartedAt", 0L);
         owner = null;
         lastCheck = Integer.MIN_VALUE / 2;
     }

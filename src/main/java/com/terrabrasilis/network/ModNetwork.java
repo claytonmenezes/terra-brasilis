@@ -22,7 +22,8 @@ public final class ModNetwork {
         registrar.playToServer(SaciCommandPayload.TYPE, SaciCommandPayload.STREAM_CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) {
-                        SaciCommands.feedback(player, payload.command(), SaciCommands.execute(player, payload.command(), payload.targetId()));
+                        SaciCommands.feedback(player, payload.command(), SaciCommands.execute(player, payload.command(), payload.targetId()),
+                                player.level().getEntity(payload.targetId()) == null ? null : player.level().getEntity(payload.targetId()).getDisplayName());
                     }
                 }));
     }

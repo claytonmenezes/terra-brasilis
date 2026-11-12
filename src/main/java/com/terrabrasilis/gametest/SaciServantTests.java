@@ -88,6 +88,60 @@ final class SaciServantTests {
             h.assertFalse(SaciCommands.validTarget(p, saci, far), "zumbi a 30 blocos não vale");
             h.succeed();
         });
+        ModGameTests.test("prank_steals_held_item", 260, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            net.minecraft.world.entity.monster.zombie.Zombie z = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(5, 1, 5));
+            z.setNoAi(true);
+            z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+            z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            saci.servant().setLastOwner(p.getUUID()); // dono já conhecido: sem reset para FOLLOW
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, z.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            h.succeedWhen(() -> {
+                h.assertTrue(z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty(), "zumbi sem espada");
+                h.assertTrue(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.IRON_SWORD) == 1, "espada no chão");
+            });
+        });
+        ModGameTests.test("prank_debuffs_without_damage", 260, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            net.minecraft.world.entity.animal.cow.Cow c = h.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(5, 1, 5));
+            c.setNoAi(true);
+            saci.servant().setLastOwner(p.getUUID()); // dono já conhecido: sem reset para FOLLOW
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, c.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            h.succeedWhen(() -> {
+                h.assertTrue(c.getHealth() == c.getMaxHealth(), "vida intacta, está " + c.getHealth());
+                h.assertTrue(c.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)
+                        || c.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "lentidão ou fraqueza");
+            });
+        });
+        ModGameTests.test("prank_ends_back_to_follow", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            net.minecraft.world.entity.animal.cow.Cow c = h.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(5, 1, 5));
+            c.setNoAi(true);
+            saci.servant().setLastOwner(p.getUUID()); // dono já conhecido: sem reset para FOLLOW
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, c.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            h.assertTrue(saci.servant().command() == SaciCommand.PRANK, "comando PRANK");
+            h.assertTrue(saci.servant().prankTarget().filter(c.getUUID()::equals).isPresent(), "alvo guardado");
+            h.runAfterDelay(10, () -> {
+                c.discard();
+                h.succeedWhen(() -> h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "volta a FOLLOW"));
+            });
+        });
+        ModGameTests.test("prank_rejects_player", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            saci.servant().setCommand(SaciCommand.FOLLOW);
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            saci.servant().setLastOwner(p.getUUID()); // dono já conhecido: sem reset para FOLLOW
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, p.getId()) == SaciCommands.Result.NO_TARGET, "jogador -> NO_TARGET");
+            h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "comando não muda");
+            h.succeed();
+        });
         ModGameTests.test("binding_roundtrip", h -> {
             UUID id = UUID.randomUUID();
             ItemStack hat = new ItemStack(ModItems.SACI_HAT.get());

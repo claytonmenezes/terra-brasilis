@@ -66,6 +66,7 @@ public final class ModLangProviders {
             add("message.terrabrasilis.saci.away", "Seu Saci volta já");
             add("message.terrabrasilis.saci.no_bottle", "Você precisa de uma garrafa vazia");
             add("message.terrabrasilis.saci.no_target", "Olhe para um bicho");
+            add("message.terrabrasilis.saci.prank_ok", "O Saci foi aprontar com %s");
             add("message.terrabrasilis.saci.no_hat", "Você precisa estar com o gorro ligado na cabeça");
             add("message.terrabrasilis.saci.refused", "O Saci não fez isso");
             addItem(ModItems.SIEVE, "Peneira");
@@ -154,6 +155,7 @@ public final class ModLangProviders {
             add("message.terrabrasilis.saci.away", "Your Saci will be right back");
             add("message.terrabrasilis.saci.no_bottle", "You need an empty bottle");
             add("message.terrabrasilis.saci.no_target", "Look at a creature");
+            add("message.terrabrasilis.saci.prank_ok", "The Saci went to prank %s");
             add("message.terrabrasilis.saci.no_hat", "Wear your bound cap on your head");
             add("message.terrabrasilis.saci.refused", "The Saci can't do that yet");
             addItem(ModItems.SIEVE, "Sieve");

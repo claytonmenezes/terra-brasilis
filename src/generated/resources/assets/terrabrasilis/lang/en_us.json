@@ -57,6 +57,7 @@
   "message.terrabrasilis.saci.no_bottle": "You need an empty bottle",
   "message.terrabrasilis.saci.no_hat": "Wear your bound cap on your head",
   "message.terrabrasilis.saci.no_target": "Look at a creature",
+  "message.terrabrasilis.saci.prank_ok": "The Saci went to prank %s",
   "message.terrabrasilis.saci.refused": "The Saci can't do that yet",
   "message.terrabrasilis.saci.too_far": "Your Saci is too far away",
   "saci.command.terrabrasilis.attack": "Attack",

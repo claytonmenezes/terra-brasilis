@@ -12,6 +12,7 @@ import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.goal.SaciApproachGoal;
 import com.terrabrasilis.saci.goal.SaciFleeGoal;
 import com.terrabrasilis.saci.goal.SaciFollowOwnerGoal;
+import com.terrabrasilis.saci.goal.SaciPrankGoal;
 import com.terrabrasilis.saci.goal.SaciRecoverHatGoal;
 import com.terrabrasilis.saci.goal.SaciStayGoal;
 import java.util.UUID;
@@ -143,6 +144,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(0, new SaciRecoverHatGoal(this));
         goalSelector.addGoal(1, new SaciFollowOwnerGoal(this));
+        goalSelector.addGoal(1, new SaciPrankGoal(this));
         goalSelector.addGoal(1, new SaciStayGoal(this));
         goalSelector.addGoal(1, new SaciFleeGoal(this));
         goalSelector.addGoal(2, new SaciApproachGoal(this));

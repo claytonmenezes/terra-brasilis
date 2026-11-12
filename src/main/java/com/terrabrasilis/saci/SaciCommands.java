@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /** Validação e execução, no servidor, das ordens que o dono dá ao Saci servo. */
 public final class SaciCommands {
@@ -40,12 +41,18 @@ public final class SaciCommands {
                 saci.servant().setCommand(command);
                 return Result.OK;
             }
+            case PRANK -> {
+                Entity target = level.getEntity(targetId);
+                if (target == null || !validTarget(player, saci, target)) return Result.NO_TARGET;
+                saci.servant().startPrank(target.getUUID(), level.getGameTime());
+                return Result.OK;
+            }
             case BOTTLE -> {
                 if (!SaciBottleItem.hasEmptyBottle(player)) return Result.NO_BOTTLE;
                 return SaciBottleItem.store(player, saci).isEmpty() ? Result.NO_BOTTLE : Result.OK;
             }
             default -> {
-                return Result.REFUSED; // PRANK e GATHER entram nas Tasks 7 e 8
+                return Result.REFUSED; // GATHER entra na Task 8
             }
         }
     }
@@ -57,6 +64,15 @@ public final class SaciCommands {
             return false;
         }
         return target.distanceToSqr(owner) <= PRANK_RANGE * PRANK_RANGE && owner.hasLineOfSight(target);
+    }
+
+    /** Como {@link #feedback(ServerPlayer, SaciCommand, Result)}, com o nome do alvo para o "foi aprontar com ...". */
+    public static void feedback(ServerPlayer player, SaciCommand command, Result result, @Nullable Component targetName) {
+        if (command == SaciCommand.PRANK && result == Result.OK && targetName != null) {
+            player.sendOverlayMessage(Component.translatable("message.terrabrasilis.saci.prank_ok", targetName));
+            return;
+        }
+        feedback(player, command, result);
     }
 
     /** Mostra o resultado na barra de ação. */

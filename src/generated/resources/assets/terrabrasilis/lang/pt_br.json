@@ -57,6 +57,7 @@
   "message.terrabrasilis.saci.no_bottle": "Você precisa de uma garrafa vazia",
   "message.terrabrasilis.saci.no_hat": "Você precisa estar com o gorro ligado na cabeça",
   "message.terrabrasilis.saci.no_target": "Olhe para um bicho",
+  "message.terrabrasilis.saci.prank_ok": "O Saci foi aprontar com %s",
   "message.terrabrasilis.saci.refused": "O Saci não fez isso",
   "message.terrabrasilis.saci.too_far": "Seu Saci está longe demais",
   "saci.command.terrabrasilis.attack": "Atacar",
