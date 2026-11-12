@@ -4,6 +4,7 @@ import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.saci.SaciBinding;
 import com.terrabrasilis.saci.SaciCommand;
+import com.terrabrasilis.saci.SaciCommands;
 import com.terrabrasilis.saci.SaciEntity;
 import com.terrabrasilis.saci.SaciState;
 import com.terrabrasilis.saci.SieveProjectile;
@@ -38,6 +39,54 @@ final class SaciServantTests {
     }
 
     static void register() {
+        ModGameTests.test("command_requires_bound_hat", h -> {
+            ServerPlayer p = serverPlayer(h);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.STAY, -1) == SaciCommands.Result.NO_HAT, "sem gorro -> NO_HAT");
+            h.succeed();
+        });
+        ModGameTests.test("command_attack_refused", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            saci.servant().setCommand(SaciCommand.FOLLOW);
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.ATTACK, -1) == SaciCommands.Result.REFUSED, "ATTACK recusado");
+            h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "comando não muda");
+            h.succeed();
+        });
+        ModGameTests.test("command_stay_then_follow", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.STAY, -1) == SaciCommands.Result.OK, "STAY ok");
+            h.assertTrue(saci.servant().command() == SaciCommand.STAY, "comando STAY");
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.FOLLOW, -1) == SaciCommands.Result.OK, "FOLLOW ok");
+            h.assertTrue(saci.servant().command() == SaciCommand.FOLLOW, "comando FOLLOW");
+            h.succeed();
+        });
+        ModGameTests.test("command_other_hat_ignored", h -> {
+            SaciEntity mine = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            mine.becomeServant();
+            mine.servant().setCommand(SaciCommand.FOLLOW);
+            ServerPlayer b = serverPlayer(h);
+            b.setItemSlot(EquipmentSlot.HEAD, boundHat(UUID.randomUUID()));
+            SaciCommands.Result r = SaciCommands.execute(b, SaciCommand.STAY, -1);
+            h.assertTrue(r == SaciCommands.Result.TOO_FAR, "saci do outro gorro não está aqui -> TOO_FAR, foi " + r);
+            h.assertTrue(mine.servant().command() == SaciCommand.FOLLOW, "meu saci continua FOLLOW");
+            h.succeed();
+        });
+        ModGameTests.test("prank_target_rules", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            net.minecraft.world.entity.monster.zombie.Zombie near = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 1, 7));
+            net.minecraft.world.entity.monster.zombie.Zombie far = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(4, 1, 1));
+            far.setPos(p.getX(), p.getY(), p.getZ() + 30);
+            h.assertTrue(SaciCommands.validTarget(p, saci, near), "zumbi a 5 blocos vale");
+            h.assertFalse(SaciCommands.validTarget(p, saci, p), "jogador não vale");
+            h.assertFalse(SaciCommands.validTarget(p, saci, saci), "o próprio saci não vale");
+            h.assertFalse(SaciCommands.validTarget(p, saci, far), "zumbi a 30 blocos não vale");
+            h.succeed();
+        });
         ModGameTests.test("binding_roundtrip", h -> {
             UUID id = UUID.randomUUID();
             ItemStack hat = new ItemStack(ModItems.SACI_HAT.get());
