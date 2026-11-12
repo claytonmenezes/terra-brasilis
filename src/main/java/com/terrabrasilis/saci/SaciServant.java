@@ -42,10 +42,22 @@ public final class SaciServant {
         return command;
     }
 
-    /** "Fica aqui" fixa o ponto onde o Saci está no momento da ordem. */
+    /** "Fica aqui" fixa o ponto onde o Saci está no momento da ordem. Saindo do "Junta", larga o que carrega. */
     public void setCommand(SaciCommand command) {
         if (command == SaciCommand.STAY && this.command != SaciCommand.STAY) stayPos = saci.blockPosition();
+        if (command != SaciCommand.GATHER) leaveGather();
         this.command = command;
+    }
+
+    private void leaveGather() {
+        if (command == SaciCommand.GATHER && !carried.isEmpty() && saci.level() instanceof ServerLevel level) dropCarried(level);
+    }
+
+    /** Quem deu a ordem é o dono agora (evita que a reavaliação a cada 20 ticks volte o comando a FOLLOW). */
+    public void recordOwner(ServerPlayer player) {
+        owner = player;
+        lastOwner = player.getUUID();
+        lastCheck = saci.tickCount;
     }
 
     /** Itens que o Saci está carregando (Junta as coisas). */
@@ -113,6 +125,7 @@ public final class SaciServant {
 
     /** Começa a aprontar com o mob {@code target}. */
     public void startPrank(UUID target, long gameTime) {
+        leaveGather();
         prankTarget = target;
         prankStartedAt = gameTime;
         command = SaciCommand.PRANK;

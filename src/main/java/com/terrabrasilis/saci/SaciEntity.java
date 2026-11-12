@@ -19,6 +19,7 @@ import com.terrabrasilis.saci.goal.SaciStayGoal;
 import java.util.UUID;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -193,7 +194,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         ItemStack held = player.getItemInHand(hand);
         if (!held.is(Items.GLASS_BOTTLE) || !isServant() || !isAlive()) return super.mobInteract(player, hand);
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
-        boolean mine = SaciBinding.boundSaci(SaciHat.wornHat(sp)).filter(getUUID()::equals).isPresent();
+        boolean mine = !SaciBinding.wornBoundHat(sp, getUUID()).isEmpty();
         if (!mine) return super.mobInteract(player, hand);
         SaciCommands.Result result = SaciCommands.execute(sp, SaciCommand.BOTTLE, -1);
         if (result != SaciCommands.Result.OK) SaciCommands.feedback(sp, SaciCommand.BOTTLE, result); // o item na mão já mostra o sucesso
@@ -345,8 +346,10 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (getState() == SaciState.AWAY) return false;
-        if ((getState() == SaciState.SERVANT || getState() == SaciState.RECOVER) && getHealth() - amount < LOW_HEALTH) {
+        // /kill e o vazio matam de verdade (a morte ainda desfaz o vínculo do gorro)
+        boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (getState() == SaciState.AWAY && !bypass) return false;
+        if (!bypass && (getState() == SaciState.SERVANT || getState() == SaciState.RECOVER) && getHealth() - amount < LOW_HEALTH) {
             Entity attacker = source.getEntity();
             boolean byOwner = attacker != null
                     && SaciBinding.findOwner(level.getServer(), getUUID()).filter(attacker::equals).isPresent();
@@ -360,9 +363,12 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         return hurt;
     }
 
+    /** Na morte (independe de doMobLoot): solta o que carrega, devolve o roubado e cuida do gorro. */
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, source, recentlyHit);
+    public void die(DamageSource source) {
+        boolean first = !isRemoved() && !dead;
+        super.die(source);
+        if (!first || !(level() instanceof ServerLevel level)) return;
         servant.dropCarried(level);
         if (isServant() || isFleeingServant()) releaseServantLoot(level);
         else releaseLoot(level);
@@ -385,7 +391,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
             ItemEntity hat = spawnAtLocation(level, hatStack, (float) getBbHeight());
             if (hat != null) hat.setDeltaMovement((getRandom().nextDouble() - 0.5) * 0.2, 0.35, (getRandom().nextDouble() - 0.5) * 0.2);
         } else {
-            SaciBinding.findOwner(level.getServer(), getUUID()).ifPresent(o -> SaciBinding.unbind(SaciHat.wornHat(o)));
+            SaciBinding.findOwner(level.getServer(), getUUID()).ifPresent(o -> SaciBinding.unbind(SaciBinding.wornBoundHat(o, getUUID())));
         }
     }
 

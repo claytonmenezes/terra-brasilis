@@ -25,6 +25,12 @@ public class SaciStayGoal extends Goal {
         return saci.servant().command() == SaciCommand.STAY || !hasOwner;
     }
 
+    /** Sem dono e sem "Fica aqui": espera onde está (não volta a um ponto antigo). */
+    @Override
+    public void start() {
+        if (saci.servant().command() != SaciCommand.STAY) saci.servant().setStayPos(saci.blockPosition());
+    }
+
     @Override
     public boolean canContinueToUse() {
         return canUse();

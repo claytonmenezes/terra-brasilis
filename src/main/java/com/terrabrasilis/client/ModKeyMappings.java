@@ -4,10 +4,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.network.DashPayload;
 import com.terrabrasilis.saci.SaciBinding;
-import com.terrabrasilis.saci.SaciHat;
+import com.terrabrasilis.saci.SaciCommands;
+import java.util.UUID;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -33,6 +41,22 @@ public final class ModKeyMappings {
         event.register(SACI_COMMANDS);
     }
 
+    /** O bicho na mira até {@link SaciCommands#PRANK_RANGE} blocos (blocos tampam a visão), fora o próprio Saci; -1 se nenhum. */
+    private static int pickTarget(Minecraft mc, UUID saciId) {
+        Entity camera = mc.getCameraEntity();
+        if (camera == null || mc.level == null) return -1;
+        double range = SaciCommands.PRANK_RANGE;
+        Vec3 eye = camera.getEyePosition(1.0f);
+        Vec3 look = camera.getViewVector(1.0f);
+        Vec3 end = eye.add(look.scale(range));
+        HitResult block = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, camera));
+        if (block.getType() != HitResult.Type.MISS) end = block.getLocation();
+        AABB box = camera.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(camera, eye, end, box,
+                e -> e instanceof Mob && e.isPickable() && !e.isSpectator() && !e.getUUID().equals(saciId), eye.distanceToSqr(end));
+        return hit == null ? -1 : hit.getEntity().getId();
+    }
+
     private static void onClientTick(ClientTickEvent.Post event) {
         while (DASH.consumeClick()) {
             ClientPacketDistributor.sendToServer(DashPayload.INSTANCE);
@@ -40,9 +64,9 @@ public final class ModKeyMappings {
         Minecraft mc = Minecraft.getInstance();
         while (SACI_COMMANDS.consumeClick()) {
             if (mc.player == null || mc.gui.screen() != null) continue;
-            if (SaciBinding.boundSaci(SaciHat.wornHat(mc.player)).isEmpty()) continue;
-            int target = mc.crosshairPickEntity instanceof Mob mob ? mob.getId() : -1;
-            mc.gui.setScreen(new SaciCommandWheelScreen(target));
+            UUID saciId = SaciBinding.wornSaci(mc.player).orElse(null);
+            if (saciId == null) continue;
+            mc.gui.setScreen(new SaciCommandWheelScreen(pickTarget(mc, saciId)));
         }
     }
 }

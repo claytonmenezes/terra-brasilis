@@ -35,7 +35,8 @@ public class SaciGatherGoal extends Goal {
     @Override
     public boolean canUse() {
         return saci.getState() == SaciState.SERVANT && saci.servant().command() == SaciCommand.GATHER
-                && saci.level() instanceof ServerLevel level && saci.servant().owner(level).isPresent();
+                && saci.level() instanceof ServerLevel level
+                && saci.servant().owner(level).filter(o -> o.level() == level).isPresent();
     }
 
     @Override

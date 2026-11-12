@@ -28,7 +28,10 @@ public class SaciRecoverHatGoal extends Goal {
     private static final int OPEN_TICKS = 10;
     private final SaciEntity saci;
     private @Nullable HatLocation target;
+    /** Buscas vazias seguidas para o Saci se considerar livre (Ruling 9). */
+    private static final int EMPTY_SEARCHES_TO_FREE = 3;
     private int lastSearch = Integer.MIN_VALUE / 2;
+    private int emptySearches;
     private int repathTimer;
     private int openTimer = -1;
     private @Nullable BlockPos opened;
@@ -54,12 +57,15 @@ public class SaciRecoverHatGoal extends Goal {
         lastSearch = saci.tickCount;
         Optional<HatLocation> found = search();
         if (found.isEmpty()) {
+            if (++emptySearches < EMPTY_SEARCHES_TO_FREE) return false;
             // livre: o gorro sumiu do mundo ao alcance
+            emptySearches = 0;
             saci.triggerAnim("main", "laugh");
             saci.playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
             saci.startVanish();
             return false;
         }
+        emptySearches = 0;
         target = found.get();
         return true;
     }

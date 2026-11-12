@@ -81,9 +81,11 @@ public final class ModLangProviders {
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
                     + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
                     + "Ao amanhecer ele afunda na terra e não deixa nada. É o molde da infusão de fogo na mesa de ferraria.");
-            add("jei.terrabrasilis.info.saci_hat", "Tome o gorro do Saci: acerte-o com uma Peneira arremessada (ele devolve o que "
-                    + "roubou, larga o gorro e some) ou derrote-o. O Saci aparece em florestas, savanas e planícies. "
-                    + "Com o gorro na cabeça ou no slot de Curios, o Saci não rouba você e você ganha o dash do redemoinho.");
+            add("jei.terrabrasilis.info.saci_hat", "Acerte o Saci com uma Peneira arremessada: ele devolve o que "
+                    + "roubou, larga o gorro e fica preso a ele. Quem usar esse gorro na cabeça (ou no slot de Curios) vira o dono "
+                    + "do Saci e dá ordens na tecla G. Se o gorro sair da cabeça, o Saci vai atrás dele; sem gorro por perto, fica livre. "
+                    + "Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na "
+                    + "cabeça, o Saci não rouba você e você ganha o dash do redemoinho.");
             add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
                     + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta.");
             add("jei.terrabrasilis.info.saci_bottle", "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na "
@@ -171,9 +173,11 @@ public final class ModLangProviders {
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
                     + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "
                     + "At dawn it burrows away and drops nothing. It is the template for fire infusion at the smithing table.");
-            add("jei.terrabrasilis.info.saci_hat", "Take the Saci's cap: hit him with a thrown Sieve (he returns what he stole, "
-                    + "drops the cap and vanishes) or defeat him. The Saci shows up in forests, savannas and plains. "
-                    + "Wearing the cap (head or Curios slot), the Saci won't steal from you and you get the whirlwind dash.");
+            add("jei.terrabrasilis.info.saci_hat", "Hit the Saci with a thrown Sieve: he returns what he stole, "
+                    + "drops his cap and stays bound to it. Whoever wears that cap (head or Curios slot) becomes the Saci's master "
+                    + "and gives orders with the G key. If the cap leaves your head, the Saci goes after it; with no cap nearby, he "
+                    + "is free. A defeated Saci drops a plain cap. He shows up in forests, savannas and plains. Wearing the cap, "
+                    + "the Saci won't steal from you and you get the whirlwind dash.");
             add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
                     + "his cap. If you miss, the sieve falls to the ground and can be picked up again.");
             add("jei.terrabrasilis.info.saci_bottle", "Click your Saci with an empty glass bottle (while wearing his bound cap) "

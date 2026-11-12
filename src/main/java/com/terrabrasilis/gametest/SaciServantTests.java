@@ -591,6 +591,135 @@ final class SaciServantTests {
             h.assertValueEqual(h.getEntities(ModEntities.SACI.get()).size(), before, "nenhum saci novo");
             h.succeed();
         });
+        registerReviewFixes();
+    }
+
+    /** Correções da revisão final da fatia 3. */
+    private static void registerReviewFixes() {
+        ModGameTests.test("hat_on_cursor_not_freed", 140, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            ServerPlayer p = serverPlayer(h);
+            Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 6)));
+            p.setPos(pos.x, pos.y, pos.z);
+            saci.servant().setLastOwner(p.getUUID());
+            p.containerMenu.setCarried(boundHat(saci.getUUID()));
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(saci.isAlive() && !saci.isRemoved(), "saci não foi libertado");
+                h.assertFalse(saci.getState() == SaciState.VANISH, "não está sumindo");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("two_hats_bound_curios_counts", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            saci.setCaptureStun(0);
+            ServerPlayer p = serverPlayer(h);
+            Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 1, 3)));
+            p.setPos(pos.x, pos.y, pos.z);
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SACI_HAT.get()));
+            var curios = CuriosApi.getCuriosInventory(p).orElseThrow();
+            curios.reset();
+            curios.setEquippedCurio("head", 0, boundHat(saci.getUUID()));
+            h.assertTrue(SaciBinding.findOwner(List.of(p), saci.getUUID()).filter(p::equals).isPresent(), "dono pelo gorro do Curios");
+            SaciCommands.Result r = SaciCommands.execute(p, SaciCommand.STAY, -1);
+            h.assertTrue(r == SaciCommands.Result.OK, "STAY ok, foi " + r);
+            h.succeed();
+        });
+        ModGameTests.test("ownerless_follow_waits_in_place", 140, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            saci.servant().setLastOwner(UUID.randomUUID()); // dono offline
+            saci.servant().setCommand(SaciCommand.FOLLOW);
+            saci.servant().setStayPos(h.absolutePos(new BlockPos(4, 1, 7)));
+            Vec3 where = saci.position();
+            h.runAfterDelay(100, () -> {
+                double d = Math.hypot(saci.getX() - where.x, saci.getZ() - where.z);
+                h.assertTrue(d <= 1.5, "saci espera onde estava, está a " + d);
+                h.succeed();
+            });
+        });
+        ModGameTests.test("command_records_owner", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.STAY, -1) == SaciCommands.Result.OK, "STAY ok");
+            h.runAfterDelay(60, () -> {
+                h.assertValueEqual(saci.servant().command(), SaciCommand.STAY, "comando continua STAY");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("prank_taunt_keeps_distance", 500, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            saci.setCaptureStun(0);
+            ServerPlayer p = TestUtil.player(h, GameType.CREATIVE, new BlockPos(4, 1, 2));
+            SaciBinding.registerExtraPlayer(p);
+            p.setItemSlot(EquipmentSlot.HEAD, boundHat(saci.getUUID()));
+            saci.servant().setLastOwner(p.getUUID());
+            net.minecraft.world.entity.monster.zombie.Zombie z = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(5, 1, 5));
+            z.setBaby(false);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, z.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            long[] tauntAt = {-1};
+            h.onEachTick(() -> {
+                if (tauntAt[0] < 0 && z.getTarget() == saci) tauntAt[0] = h.getTick();
+                if (tauntAt[0] >= 0 && h.getTick() == tauntAt[0] + 80) {
+                    h.assertTrue(saci.distanceTo(z) > 2, "provocado, o saci se afasta; está a " + saci.distanceTo(z));
+                    h.succeed();
+                }
+            });
+        });
+        ModGameTests.test("prank_no_taunt_creeper", 300, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            saci.servant().setLastOwner(p.getUUID());
+            net.minecraft.world.entity.monster.Creeper c = h.spawn(net.minecraft.world.entity.EntityTypes.CREEPER, new BlockPos(5, 1, 5));
+            c.setNoAi(true);
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, c.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            h.onEachTick(() -> h.assertFalse(c.getTarget() == saci, "creeper nunca é provocado"));
+            h.runAfterDelay(220, () -> {
+                h.assertTrue(c.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "mas leva a lentidão");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("void_damage_kills_servant", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 4));
+            saci.hurtServer(h.getLevel(), h.getLevel().damageSources().fellOutOfWorld(), 1000f);
+            h.runAfterDelay(5, () -> {
+                h.assertFalse(saci.isAlive(), "morto pelo vazio");
+                h.assertTrue(SaciBinding.boundSaci(SaciHat.wornHat(p)).isEmpty(), "gorro do dono sem vínculo");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("leaving_gather_drops_carried", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ownerAt(h, saci, new BlockPos(4, 1, 4));
+            saci.servant().setCommand(SaciCommand.GATHER);
+            saci.servant().carried().add(new ItemStack(net.minecraft.world.item.Items.DIRT, 5));
+            saci.servant().setCommand(SaciCommand.STAY);
+            h.assertTrue(saci.servant().carried().isEmpty(), "nada carregado após STAY");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.DIRT), 5, "terra no chão");
+            saci.servant().setCommand(SaciCommand.GATHER);
+            saci.servant().carried().add(new ItemStack(net.minecraft.world.item.Items.DIRT, 3));
+            saci.servant().startPrank(UUID.randomUUID(), h.getLevel().getGameTime());
+            h.assertTrue(saci.servant().carried().isEmpty(), "nada carregado após Apronta");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.DIRT), 8, "terra no chão");
+            h.succeed();
+        });
+        ModGameTests.test("dead_last_owner_waits", 140, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
+            ServerPlayer p = serverPlayer(h);
+            saci.servant().setLastOwner(p.getUUID());
+            p.setHealth(0f);
+            dropHat(h, new BlockPos(4, 1, 4), boundHat(saci.getUUID()));
+            h.runAfterDelay(100, () -> {
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "gorro continua no chão");
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "continua servo");
+                h.succeed();
+            });
+        });
     }
 
     /** Servo sem dono, já fora do atordoamento. */

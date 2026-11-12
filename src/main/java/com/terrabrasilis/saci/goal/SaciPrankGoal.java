@@ -11,7 +11,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -68,6 +77,14 @@ public class SaciPrankGoal extends Goal {
         }
         expireTaunt(level);
         saci.getLookControl().setLookAt(mob);
+        if (taunted != null) { // provocado, o bicho corre atrás: o Saci se mantém longe
+            if (--repathTimer <= 0 || saci.getNavigation().isDone()) {
+                repathTimer = 10;
+                Vec3 away = DefaultRandomPos.getPosAway(saci, 8, 4, mob.position());
+                if (away != null) saci.getNavigation().moveTo(away.x, away.y, away.z, SPEED);
+            }
+            return;
+        }
         if (saci.distanceTo(mob) > REACH) {
             if (--repathTimer <= 0) {
                 repathTimer = 10;
@@ -90,13 +107,19 @@ public class SaciPrankGoal extends Goal {
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DEBUFF_TICKS, 1));
                 mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DEBUFF_TICKS, 0));
                 return;
-            } else {
+            } else if (canTaunt(mob)) {
                 mob.setTarget(saci);
                 taunted = mob;
                 tauntUntil = level.getGameTime() + TAUNT_TICKS;
                 return;
             }
         }
+    }
+
+    /** Provocar bichos que explodem ou atacam de longe poria o dono em risco: esses só levam roubo e fraqueza. */
+    private static boolean canTaunt(Mob mob) {
+        return !(mob instanceof Creeper || mob instanceof RangedAttackMob || mob instanceof Ghast || mob instanceof Blaze
+                || mob instanceof Evoker || mob instanceof Warden || mob instanceof EnderDragon || mob instanceof WitherBoss);
     }
 
     /** Rouba o item da mão principal e joga na direção do dono. */
@@ -107,6 +130,7 @@ public class SaciPrankGoal extends Goal {
         ServerPlayer owner = saci.servant().owner(level).orElse(null);
         Vec3 from = saci.position().add(0, 0.5, 0);
         ItemEntity drop = new ItemEntity(level, from.x, from.y, from.z, held);
+        drop.setPickUpDelay(40); // o bicho não pega de volta na hora
         if (owner != null) {
             Vec3 to = owner.position();
             if (from.distanceToSqr(to) < 4) {
