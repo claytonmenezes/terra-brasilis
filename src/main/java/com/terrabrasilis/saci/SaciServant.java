@@ -20,6 +20,7 @@ public final class SaciServant {
     private BlockPos stayPos = BlockPos.ZERO;
     private @Nullable UUID lastOwner;
     private @Nullable ServerPlayer owner;
+    private long awayUntil;
     private int lastCheck = Integer.MIN_VALUE / 2;
 
     public SaciServant(SaciEntity saci) {
@@ -44,6 +45,19 @@ public final class SaciServant {
     /** Lembra o último dono (usado ao carregar e em testes). */
     public void setLastOwner(@Nullable UUID id) {
         lastOwner = id;
+    }
+
+    /** Tick de jogo em que a ausência termina. */
+    public long awayUntil() {
+        return awayUntil;
+    }
+
+    public void setAwayUntil(long gameTime) {
+        awayUntil = gameTime;
+    }
+
+    public void setStayPos(BlockPos pos) {
+        stayPos = pos;
     }
 
     public BlockPos stayPos() {
@@ -74,6 +88,7 @@ public final class SaciServant {
     public void save(ValueOutput out) {
         out.putString("Command", command.name());
         out.store("StayPos", BlockPos.CODEC, stayPos);
+        out.putLong("AwayUntil", awayUntil);
         if (lastOwner != null) out.store("LastOwner", UUIDUtil.CODEC, lastOwner);
     }
 
@@ -81,6 +96,7 @@ public final class SaciServant {
         command = SaciCommand.byName(in.getStringOr("Command", "STAY"));
         stayPos = in.read("StayPos", BlockPos.CODEC).orElse(saci.blockPosition());
         lastOwner = in.read("LastOwner", UUIDUtil.CODEC).orElse(null);
+        awayUntil = in.getLongOr("AwayUntil", 0L);
         owner = null;
         lastCheck = Integer.MIN_VALUE / 2;
     }

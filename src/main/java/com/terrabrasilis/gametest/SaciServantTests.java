@@ -6,6 +6,7 @@ import com.terrabrasilis.saci.SaciBinding;
 import com.terrabrasilis.saci.SaciCommand;
 import com.terrabrasilis.saci.SaciCommands;
 import com.terrabrasilis.saci.SaciEntity;
+import com.terrabrasilis.saci.SaciHat;
 import com.terrabrasilis.saci.SaciState;
 import com.terrabrasilis.saci.SieveProjectile;
 import net.minecraft.util.ProblemReporter;
@@ -276,6 +277,85 @@ final class SaciServantTests {
                 h.succeed();
             });
         });
+        ModGameTests.test("low_health_goes_away", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ownerAt(h, saci, new BlockPos(4, 1, 4));
+            var zombie = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+            saci.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 20f);
+            h.assertTrue(saci.isAlive(), "vivo");
+            h.assertValueEqual(saci.getState(), SaciState.AWAY, "ausente");
+            h.assertTrue(saci.isInvisible(), "invisível");
+            h.assertFalse(saci.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 1f), "intocável");
+            h.succeed();
+        });
+        ModGameTests.test("away_returns_full_health", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 6));
+            saci.setHealth(5f);
+            saci.goAway(h.getLevel());
+            saci.servant().setAwayUntil(h.getLevel().getGameTime() + 40);
+            h.succeedWhen(() -> {
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "voltou a servo");
+                h.assertTrue(saci.getHealth() == saci.getMaxHealth(), "vida cheia");
+                h.assertFalse(saci.isInvisible(), "visível");
+                h.assertTrue(saci.distanceTo(p) <= 4, "ao lado do dono, a " + saci.distanceTo(p));
+            });
+        });
+        ModGameTests.test("away_without_owner_returns_in_place", 100, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 4));
+            saci.setNoAi(true);
+            Vec3 where = saci.position();
+            saci.goAway(h.getLevel());
+            saci.servant().setAwayUntil(h.getLevel().getGameTime() + 20);
+            h.succeedWhen(() -> {
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "voltou");
+                h.assertTrue(saci.position().distanceTo(where) <= 1.0, "no mesmo lugar");
+            });
+        });
+        ModGameTests.test("owner_kills_for_real", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 4));
+            saci.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 100f);
+            h.runAfterDelay(5, () -> {
+                h.assertFalse(saci.isAlive(), "morto");
+                h.assertTrue(SaciBinding.boundSaci(SaciHat.wornHat(p)).isEmpty(), "gorro do dono sem vínculo");
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 0, "nenhum gorro novo");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("death_while_carrying_drops_unbound_hat", h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 4));
+            saci.putHatOn(boundHat(saci.getUUID()));
+            ServerPlayer p = serverPlayer(h);
+            saci.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 100f);
+            h.runAfterDelay(5, () -> {
+                h.assertFalse(saci.isAlive(), "morto");
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "um gorro");
+                boolean bound = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(8, 8, 8)).stream()
+                        .anyMatch(e -> SaciBinding.boundSaci(e.getItem()).isPresent());
+                h.assertFalse(bound, "gorro sem vínculo");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("away_save_roundtrip", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 4));
+            saci.becomeServant();
+            saci.goAway(h.getLevel());
+            long until = saci.servant().awayUntil();
+            var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+            saci.saveWithoutId(out);
+            SaciEntity copy = new SaciEntity(ModEntities.SACI.get(), h.getLevel());
+            copy.load(TagValueInput.create(ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
+            h.assertValueEqual(copy.getState(), SaciState.AWAY, "continua ausente");
+            h.assertValueEqual(copy.servant().awayUntil(), until, "awayUntil");
+            h.assertTrue(copy.isInvisible(), "invisível");
+            h.succeed();
+        });
+
     }
 
     /** Servo sem dono, já fora do atordoamento. */

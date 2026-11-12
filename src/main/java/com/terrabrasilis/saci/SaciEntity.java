@@ -15,7 +15,10 @@ import com.terrabrasilis.saci.goal.SaciFollowOwnerGoal;
 import com.terrabrasilis.saci.goal.SaciRecoverHatGoal;
 import com.terrabrasilis.saci.goal.SaciStayGoal;
 import java.util.UUID;
+import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -67,6 +70,10 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     public static final double HOP_UP = 0.32, HOP_UP_CLIMB = 0.45;
     /** Ticks parado no chão entre um pulo e outro. */
     public static final int HOP_PAUSE = 3;
+    /** Vida (pontos) abaixo da qual o servo, ferido por quem não é o dono, some. */
+    public static final float LOW_HEALTH = 4f;
+    /** Duração da ausência (1 minuto). */
+    public static final int AWAY_TICKS = 1200;
     /** Atordoamento após a captura: sem fugir nem recuperar o gorro, para o jogador pegá-lo do chão. */
     public static final int CAPTURE_STUN_TICKS = 200;
 
@@ -223,6 +230,56 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         becomeServant();
     }
 
+    /** Servo ferido some num redemoinho: invisível, intocável, sem colisão nem IA, por {@link #AWAY_TICKS}. */
+    public void goAway(ServerLevel level) {
+        setState(SaciState.AWAY);
+        servant.setAwayUntil(level.getGameTime() + AWAY_TICKS);
+        applyAway(true);
+        whirlwindParticles(level);
+        playSound(ModSounds.SACI_VANISH.get(), 1.0f, 1.0f);
+    }
+
+    private void applyAway(boolean away) {
+        getNavigation().stop();
+        setInvisible(away);
+        setPermanentlyInvulnerable(away);
+        setNoAi(away);
+        setNoGravity(away);
+        noPhysics = away;
+        if (away) setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** Fim da ausência: com o dono, volta ao lado dele; sem dono, no mesmo lugar. Dono offline/em outra dimensão: continua ausente. */
+    private void tickAway(ServerLevel level) {
+        if (level.getGameTime() < servant.awayUntil()) return;
+        ServerPlayer owner = servant.owner(level).orElse(null);
+        if (owner != null) {
+            if (owner.level() != level) return;
+        } else if (servant.lastOwner() != null && !SaciBinding.isOnline(level.getServer(), servant.lastOwner())) {
+            return;
+        }
+        applyAway(false);
+        setHealth(getMaxHealth());
+        if (owner != null) {
+            teleportBeside(owner);
+            servant.setStayPos(blockPosition());
+        }
+        setState(SaciState.SERVANT);
+        whirlwindParticles(level);
+    }
+
+    private void teleportBeside(ServerPlayer owner) {
+        for (int i = 0; i < 12; i++) {
+            double x = owner.getX() + Mth.nextInt(getRandom(), -2, 2);
+            double z = owner.getZ() + Mth.nextInt(getRandom(), -2, 2);
+            if (level().noCollision(this, getBoundingBox().move(x - getX(), owner.getY() - getY(), z - getZ()))) {
+                teleportTo(x, owner.getY(), z);
+                return;
+            }
+        }
+        teleportTo(owner.getX(), owner.getY(), owner.getZ());
+    }
+
     /** Devolve o item roubado e entrega o gorro comum (morte). Idempotente. */
     public void releaseLoot(ServerLevel level) {
         releaseLoot(level, null);
@@ -258,12 +315,23 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
                     discard();
                 }
             }
+            case AWAY -> tickAway(level);
             default -> { }
         }
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (getState() == SaciState.AWAY) return false;
+        if ((getState() == SaciState.SERVANT || getState() == SaciState.RECOVER) && getHealth() - amount < LOW_HEALTH) {
+            Entity attacker = source.getEntity();
+            boolean byOwner = attacker != null
+                    && SaciBinding.findOwner(level.getServer(), getUUID()).filter(attacker::equals).isPresent();
+            if (!byOwner) {
+                goAway(level);
+                return false;
+            }
+        }
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive() && getState() == SaciState.APPROACH) setState(SaciState.FLEE);
         return hurt;
@@ -272,7 +340,29 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        releaseLoot(level);
+        if (isServant() || isFleeingServant()) releaseServantLoot(level);
+        else releaseLoot(level);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return getState() != SaciState.AWAY && super.isPickable();
+    }
+
+    /** Morte do servo: nenhum gorro novo. O gorro do dono perde o vínculo; o que o servo levava na fuga cai sem vínculo. */
+    private void releaseServantLoot(ServerLevel level) {
+        if (!stolen.isEmpty()) spawnAtLocation(level, stolen);
+        stolen = ItemStack.EMPTY;
+        entityData.set(DATA_HAS_HAT, false);
+        if (!carriedHat.isEmpty()) {
+            ItemStack hatStack = carriedHat.copyWithCount(1);
+            SaciBinding.unbind(hatStack);
+            carriedHat = ItemStack.EMPTY;
+            ItemEntity hat = spawnAtLocation(level, hatStack, (float) getBbHeight());
+            if (hat != null) hat.setDeltaMovement((getRandom().nextDouble() - 0.5) * 0.2, 0.35, (getRandom().nextDouble() - 0.5) * 0.2);
+        } else {
+            SaciBinding.findOwner(level.getServer(), getUUID()).ifPresent(o -> SaciBinding.unbind(SaciHat.wornHat(o)));
+        }
     }
 
     /**
@@ -307,6 +397,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         carriedHat = in.read("CarriedHat", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         entityData.set(DATA_HAS_HAT, !lootReleased || !carriedHat.isEmpty());
         servant.load(in);
+        if (getState() == SaciState.AWAY) applyAway(true);
     }
 
     @Override
