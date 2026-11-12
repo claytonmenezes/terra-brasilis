@@ -40,7 +40,8 @@ public class SaciRecoverHatGoal extends Goal {
 
     private boolean active() {
         return saci.getState() == SaciState.SERVANT && saci.captureStun() <= 0 && saci.level() instanceof ServerLevel level
-                && saci.servant().owner(level).isEmpty();
+                && saci.servant().owner(level).isEmpty()
+                && (saci.servant().lastOwner() == null || SaciBinding.isOnline(level.getServer(), saci.servant().lastOwner()));
     }
 
     private Optional<HatLocation> search() {

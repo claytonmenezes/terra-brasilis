@@ -36,6 +36,16 @@ public final class SaciServant {
         this.command = command;
     }
 
+    /** Último dono conhecido (null se nunca teve). */
+    public @Nullable UUID lastOwner() {
+        return lastOwner;
+    }
+
+    /** Lembra o último dono (usado ao carregar e em testes). */
+    public void setLastOwner(@Nullable UUID id) {
+        lastOwner = id;
+    }
+
     public BlockPos stayPos() {
         return stayPos;
     }

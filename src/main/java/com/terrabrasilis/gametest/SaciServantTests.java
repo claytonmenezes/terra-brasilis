@@ -209,6 +209,15 @@ final class SaciServantTests {
             SaciEntity saci = loneServant(h, new BlockPos(4, 1, 4));
             h.succeedWhen(() -> h.assertTrue(saci.isRemoved(), "saci livre some"));
         });
+        ModGameTests.test("offline_owner_waits", 140, h -> {
+            SaciEntity saci = loneServant(h, new BlockPos(4, 1, 4));
+            saci.servant().setLastOwner(UUID.randomUUID()); // dono que não está online
+            h.runAfterDelay(100, () -> {
+                h.assertTrue(saci.isAlive() && !saci.isRemoved(), "saci espera o dono voltar");
+                h.assertValueEqual(saci.getState(), SaciState.SERVANT, "continua servo");
+                h.succeed();
+            });
+        });
         ModGameTests.test("other_saci_hat_ignored", 100, h -> {
             SaciEntity saci = loneServant(h, new BlockPos(4, 1, 1));
             dropHat(h, new BlockPos(4, 1, 4), boundHat(UUID.randomUUID()));

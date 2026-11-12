@@ -48,6 +48,15 @@ public final class SaciBinding {
         hat.remove(ModDataComponents.BOUND_SACI.get());
     }
 
+    /** O jogador está online (lista do servidor ou jogador extra de teste)? */
+    public static boolean isOnline(MinecraftServer server, UUID playerId) {
+        if (server.getPlayerList().getPlayer(playerId) != null) return true;
+        for (ServerPlayer p : new ArrayList<>(EXTRA_PLAYERS)) {
+            if (!p.isRemoved() && p.getUUID().equals(playerId)) return true;
+        }
+        return false;
+    }
+
     /** Jogador online (qualquer dimensão) cujo gorro na cabeça está ligado a {@code saciId}. */
     public static Optional<ServerPlayer> findOwner(MinecraftServer server, UUID saciId) {
         Optional<ServerPlayer> found = findOwner(server.getPlayerList().getPlayers(), saciId);
@@ -79,6 +88,7 @@ public final class SaciBinding {
     }
 
     /**
+     * Slots Curios que não são a cabeça não são varridos: o gorro só é marcado como {@code curios:head}.
      * Procura (raio {@link #SEARCH_RADIUS}) o gorro ligado a {@code saciId} fora da cabeça: jogadores
      * (inventário/mão secundária; gorro na cabeça ou em Curios é "vestido" e não conta), depois chão, depois contêineres.
      */
