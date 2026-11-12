@@ -2,6 +2,7 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.saci.SaciBinding;
 import com.terrabrasilis.saci.SaciEntity;
 import com.terrabrasilis.saci.SieveProjectile;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,13 @@ final class SieveTests {
             h.succeedWhen(() -> {
                 h.assertValueEqual(SaciBehaviorTests.itemEntities(h, Items.DIRT), 16, "terra devolvida");
                 h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.SACI_HAT.get()), 1, "um gorro (sem duplicar)");
-                h.assertFalse(saci.isAlive(), "saci capturado deveria sumir");
+                boolean bound = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(8, 8, 8)).stream()
+                        .anyMatch(e -> e.getItem().is(ModItems.SACI_HAT.get())
+                                && SaciBinding.boundSaci(e.getItem()).filter(saci.getUUID()::equals).isPresent());
+                h.assertTrue(bound, "o gorro dropado está ligado ao saci");
+                h.assertTrue(saci.isAlive(), "saci capturado vira servo e não some");
+                h.assertTrue(saci.isServant(), "saci capturado é servo");
                 h.assertFalse(saci.hasHat(), "capturado, o saci fica sem o gorro na cabeça");
             });
         });

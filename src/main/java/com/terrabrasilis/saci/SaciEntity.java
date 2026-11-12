@@ -11,6 +11,9 @@ import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.goal.SaciApproachGoal;
 import com.terrabrasilis.saci.goal.SaciFleeGoal;
+import com.terrabrasilis.saci.goal.SaciFollowOwnerGoal;
+import com.terrabrasilis.saci.goal.SaciStayGoal;
+import java.util.UUID;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -63,6 +66,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     public static final double HOP_UP = 0.32, HOP_UP_CLIMB = 0.45;
     /** Ticks parado no chão entre um pulo e outro. */
     public static final int HOP_PAUSE = 3;
+    /** Atordoamento após a captura: sem fugir nem recuperar o gorro, para o jogador pegá-lo do chão. */
+    public static final int CAPTURE_STUN_TICKS = 200;
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.INT);
@@ -77,6 +82,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     private ItemStack stolen = ItemStack.EMPTY;
     /** Já entregou o item/gorro (morte ou captura): não dropa de novo. */
     private boolean lootReleased;
+    private final SaciServant servant = new SaciServant(this);
+    private int captureStun;
 
     public SaciEntity(EntityType<? extends SaciEntity> type, Level level) {
         super(type, level);
@@ -121,6 +128,8 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new SaciFollowOwnerGoal(this));
+        goalSelector.addGoal(1, new SaciStayGoal(this));
         goalSelector.addGoal(1, new SaciFleeGoal(this));
         goalSelector.addGoal(2, new SaciApproachGoal(this));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -155,27 +164,59 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         getNavigation().stop();
     }
 
-    /** Capturado pela peneira: devolve o item, entrega o gorro e some (sem morrer). */
-    public void capture(ServerLevel level) {
-        releaseLoot(level);
-        startVanish();
+    public boolean isServant() {
+        SaciState state = getState();
+        return state == SaciState.SERVANT || state == SaciState.RECOVER || state == SaciState.AWAY;
     }
 
-    /** Devolve o item roubado e entrega o gorro (morte ou captura). Idempotente. */
+    public SaciServant servant() {
+        return servant;
+    }
+
+    public int captureStun() {
+        return captureStun;
+    }
+
+    public void setCaptureStun(int ticks) {
+        captureStun = ticks;
+    }
+
+    /** Vira servo, parado onde está. */
+    public void becomeServant() {
+        setState(SaciState.SERVANT);
+        servant.startAt(blockPosition());
+        getNavigation().stop();
+    }
+
+    /** Capturado pela peneira: devolve o item, entrega o gorro ligado a ele e vira servo (não some). */
+    public void capture(ServerLevel level) {
+        releaseLoot(level, getUUID());
+        captureStun = CAPTURE_STUN_TICKS;
+        becomeServant();
+    }
+
+    /** Devolve o item roubado e entrega o gorro comum (morte). Idempotente. */
     public void releaseLoot(ServerLevel level) {
+        releaseLoot(level, null);
+    }
+
+    private void releaseLoot(ServerLevel level, @Nullable UUID bindTo) {
         if (lootReleased) return;
         lootReleased = true;
         if (!stolen.isEmpty()) spawnAtLocation(level, stolen);
         stolen = ItemStack.EMPTY;
         entityData.set(DATA_HAS_HAT, false);
         // o gorro salta da cabeça, bem à vista
-        ItemEntity hat = spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()), (float) getBbHeight());
+        ItemStack hatStack = new ItemStack(ModItems.SACI_HAT.get());
+        if (bindTo != null) SaciBinding.bind(hatStack, bindTo);
+        ItemEntity hat = spawnAtLocation(level, hatStack, (float) getBbHeight());
         if (hat != null) hat.setDeltaMovement((getRandom().nextDouble() - 0.5) * 0.2, 0.35, (getRandom().nextDouble() - 0.5) * 0.2);
     }
 
     /** Cronômetro dos estados; roda no tick do servidor (funciona mesmo sem IA, ex.: capturado). */
     private void tickState(ServerLevel level) {
         stateTicks++;
+        if (captureStun > 0) captureStun--;
         switch (getState()) {
             case FLEE -> {
                 if (stateTicks >= FLEE_TICKS) startVanish();
@@ -220,6 +261,9 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         out.putInt("State", getState().ordinal());
         out.putInt("StateTicks", stateTicks);
         out.store("StolenItem", ItemStack.OPTIONAL_CODEC, stolen);
+        out.putInt("CaptureStun", captureStun);
+        out.putBoolean("LootReleased", lootReleased);
+        servant.save(out);
     }
 
     @Override
@@ -228,6 +272,10 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         setState(SaciState.byId(in.getIntOr("State", 0)));
         stateTicks = in.getIntOr("StateTicks", 0);
         stolen = in.read("StolenItem", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        captureStun = in.getIntOr("CaptureStun", 0);
+        lootReleased = in.getBooleanOr("LootReleased", false);
+        entityData.set(DATA_HAS_HAT, !lootReleased);
+        servant.load(in);
     }
 
     @Override

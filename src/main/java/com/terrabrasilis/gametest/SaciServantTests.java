@@ -1,7 +1,14 @@
 package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.saci.SaciBinding;
+import com.terrabrasilis.saci.SaciCommand;
+import com.terrabrasilis.saci.SaciEntity;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -65,6 +72,84 @@ final class SaciServantTests {
                     "gorro solto sem dica");
             h.succeed();
         });
+        ModGameTests.test("servant_follows_owner", 140, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 7));
+            h.succeedWhen(() -> h.assertTrue(saci.distanceTo(p) <= 3.5,
+                    "saci deveria estar a <= 3,5 do dono, está a " + saci.distanceTo(p)));
+        });
+        ModGameTests.test("servant_teleports_when_far", 80, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 31));
+            h.succeedWhen(() -> h.assertTrue(saci.distanceTo(p) <= 4,
+                    "saci deveria ter teleportado para <= 4 do dono, está a " + saci.distanceTo(p)));
+        });
+        ModGameTests.test("servant_stays", 160, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 7));
+            h.runAfterDelay(25, () -> {
+                saci.servant().setCommand(SaciCommand.STAY);
+                Vec3 stay = Vec3.atBottomCenterOf(saci.servant().stayPos());
+                h.runAfterDelay(100, () -> {
+                    double d = Math.hypot(saci.getX() - stay.x, saci.getZ() - stay.z);
+                    h.assertTrue(d <= 1.0, "saci deveria ficar a <= 1 de stayPos, está a " + d);
+                    h.succeed();
+                });
+            });
+        });
+        ModGameTests.test("new_owner_resets_to_follow", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
+            saci.becomeServant();
+            ServerPlayer a = ownerAt(h, saci, new BlockPos(4, 1, 3));
+            h.runAfterDelay(25, () -> {
+                saci.servant().setCommand(SaciCommand.STAY);
+                a.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                ServerPlayer b = serverPlayer(h);
+                Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 1, 3)));
+                b.setPos(pos.x, pos.y, pos.z);
+                b.setItemSlot(EquipmentSlot.HEAD, boundHat(saci.getUUID()));
+                h.succeedWhen(() -> h.assertValueEqual(saci.servant().command(), SaciCommand.FOLLOW, "comando com dono novo"));
+            });
+        });
+        ModGameTests.test("servant_save_roundtrip", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 4));
+            saci.becomeServant();
+            BlockPos stay = saci.servant().stayPos();
+            var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+            saci.saveWithoutId(out);
+            SaciEntity copy = new SaciEntity(ModEntities.SACI.get(), h.getLevel());
+            copy.load(TagValueInput.create(ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
+            h.assertTrue(copy.isServant(), "continua servo");
+            h.assertValueEqual(copy.servant().command(), SaciCommand.STAY, "comando");
+            h.assertValueEqual(copy.servant().stayPos(), stay, "stayPos");
+            h.succeed();
+        });
+        ModGameTests.test("capture_sets_stun_and_hatless", h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 4));
+            saci.capture(h.getLevel());
+            h.assertTrue(saci.captureStun() > 0, "atordoado após captura");
+            h.assertFalse(saci.hasHat(), "sem gorro");
+            h.succeed();
+        });
+    }
+
+    private static ServerPlayer serverPlayer(net.minecraft.gametest.framework.GameTestHelper h) {
+        ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, BlockPos.ZERO);
+        SaciBinding.registerExtraPlayer(p);
+        return p;
+    }
+
+    /** Dono com o gorro ligado ao {@code saci} na cabeça, no servidor (para o Saci achá-lo). */
+    private static ServerPlayer ownerAt(net.minecraft.gametest.framework.GameTestHelper h, SaciEntity saci, BlockPos rel) {
+        saci.setCaptureStun(0);
+        ServerPlayer p = serverPlayer(h);
+        Vec3 pos = Vec3.atBottomCenterOf(h.absolutePos(rel));
+        p.setPos(pos.x, pos.y, pos.z);
+        p.setItemSlot(EquipmentSlot.HEAD, boundHat(saci.getUUID()));
+        return p;
     }
 
     private static List<String> tooltipKeys(ItemStack stack) {
