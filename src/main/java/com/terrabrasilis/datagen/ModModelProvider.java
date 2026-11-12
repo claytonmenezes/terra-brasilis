@@ -1,6 +1,9 @@
 package com.terrabrasilis.datagen;
 
 import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.elemento.Element;
+import com.terrabrasilis.registry.ModDataComponents;
+import net.minecraft.client.renderer.item.properties.select.ComponentContents;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -9,6 +12,7 @@ import net.minecraft.client.data.models.ModelProvider;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.data.PackOutput;
@@ -27,23 +31,56 @@ public class ModModelProvider extends ModelProvider {
      * e ícone 2D no inventário/chão/moldura (mesmo esquema da luneta vanilla).
      */
     private static void generate3dInHand(ItemModelGenerators items, Item item) {
-        ItemModel.Unbaked flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
-        ItemModel.Unbaked inHand = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_in_hand"));
-        items.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), inHand,
+        items.itemModelOutput.accept(item, inHandModel(items, item, ""));
+    }
+
+    /** 3D na mão + ícone 2D, na variante {@code suffix} ("" = nióbio, "_fire" = fogo). */
+    private static ItemModel.Unbaked inHandModel(ItemModelGenerators items, Item item, String suffix) {
+        ItemModel.Unbaked flat = ItemModelUtils.plainModel(items.createFlatItemModel(item, suffix, ModelTemplates.FLAT_ITEM));
+        ItemModel.Unbaked inHand = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_in_hand" + suffix));
+        return ItemModelUtils.select(new DisplayContext(), inHand,
                 ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
-                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat)));
+                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), flat));
+    }
+
+    /** Ferramenta com elemento: o visual troca conforme o componente {@code terrabrasilis:element}. */
+    private static void generateElementalTool(ItemModelGenerators items, Item item) {
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
+                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire"))));
+    }
+
+    /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
+    private static void generateElementalArmorIcon(ItemModelGenerators items, Item item) {
+        items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
+                ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
+                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM)))));
     }
 
     @Override
     protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
         ModBlocks.all().forEach(b -> blocks.createTrivialCube(b.get()));
+        blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
+        blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
+        blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
+        // ícone do cristal: plano, com a própria textura do bloco (como o cristal de ametista vanilla)
+        items.itemModelOutput.accept(ModItems.TOPAZ_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
+                ModelLocationUtils.getModelLocation(ModItems.TOPAZ_CLUSTER.get()),
+                TextureMapping.layer0(ModBlocks.TOPAZ_CLUSTER.get()), items.modelOutput)));
         items.generateFlatItem(ModItems.RAW_NIOBIUM.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
-        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generate3dInHand(items, i.get()));
+        items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.BOITATA_EYE.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
-        items.generateFlatItem(ModItems.SIEVE.get(), ModelTemplates.FLAT_ITEM);
-        ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
+        // peneira: 3D na mão, no chão e voando (o arremesso usa o contexto GROUND); ícone 2D só no inventário/moldura
+        Item sieve = ModItems.SIEVE.get();
+        items.itemModelOutput.accept(sieve, ItemModelUtils.select(new DisplayContext(),
+                ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(sieve, "_in_hand")),
+                ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF),
+                        ItemModelUtils.plainModel(items.createFlatItemModel(sieve, "", ModelTemplates.FLAT_ITEM)))));
+        ModItems.NIOBIUM_STEEL_ARMOR.forEach(i -> generateElementalArmorIcon(items, i.get()));
     }
 }

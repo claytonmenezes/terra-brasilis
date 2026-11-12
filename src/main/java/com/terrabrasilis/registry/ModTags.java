@@ -19,6 +19,8 @@ public final class ModTags {
         public static final TagKey<Block> STORAGE_BLOCKS_RAW_NIOBIUM = common("storage_blocks/raw_niobium");
         public static final TagKey<Block> STORAGE_BLOCKS_NIOBIUM = common("storage_blocks/niobium");
         public static final TagKey<Block> STORAGE_BLOCKS_NIOBIUM_STEEL = common("storage_blocks/niobium_steel");
+        public static final TagKey<Block> ORES_TOPAZ = common("ores/topaz");
+        public static final TagKey<Block> STORAGE_BLOCKS_TOPAZ = common("storage_blocks/topaz");
 
         private Blocks() {}
 
@@ -40,6 +42,9 @@ public final class ModTags {
         public static final TagKey<Item> STORAGE_BLOCKS_RAW_NIOBIUM = common("storage_blocks/raw_niobium");
         public static final TagKey<Item> STORAGE_BLOCKS_NIOBIUM = common("storage_blocks/niobium");
         public static final TagKey<Item> STORAGE_BLOCKS_NIOBIUM_STEEL = common("storage_blocks/niobium_steel");
+        public static final TagKey<Item> GEMS_TOPAZ = common("gems/topaz");
+        public static final TagKey<Item> ORES_TOPAZ = common("ores/topaz");
+        public static final TagKey<Item> STORAGE_BLOCKS_TOPAZ = common("storage_blocks/topaz");
 
         private Items() {}
 

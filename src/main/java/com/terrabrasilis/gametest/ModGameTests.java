@@ -49,6 +49,12 @@ public final class ModGameTests {
         SieveTests.register();
         HatTests.register();
         DashTests.register();
+        ElementTests.register();
+        TopazTests.register();
+        InfusionTests.register();
+        FirePowerTests.register();
+        WrathTests.register();
+        BoitataTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

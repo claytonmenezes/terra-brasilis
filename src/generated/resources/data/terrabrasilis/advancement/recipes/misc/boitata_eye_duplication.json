@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_boitata_eye": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terrabrasilis:boitata_eye"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terrabrasilis:boitata_eye_duplication"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_boitata_eye"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terrabrasilis:boitata_eye_duplication"
+    ]
+  }
+}

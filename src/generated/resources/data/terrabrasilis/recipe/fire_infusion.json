@@ -1,0 +1,7 @@
+{
+  "type": "terrabrasilis:element_infusion",
+  "addition": "terrabrasilis:topaz",
+  "base": "#terrabrasilis:upgradeable/niobium_steel",
+  "element": "fire",
+  "template": "terrabrasilis:boitata_eye"
+}

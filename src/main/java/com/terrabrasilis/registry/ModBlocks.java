@@ -1,5 +1,9 @@
 package com.terrabrasilis.registry;
 
+import net.minecraft.world.level.material.PushReaction;
+
+import com.terrabrasilis.topazio.TopazClusterBlock;
+
 import com.terrabrasilis.TerraBrasilis;
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -27,6 +31,17 @@ public final class ModBlocks {
             metal(MapColor.METAL));
     public static final DeferredBlock<Block> NIOBIUM_STEEL_BLOCK = BLOCKS.registerSimpleBlock("niobium_steel_block",
             metal(MapColor.COLOR_BLUE));
+
+    /** Rocha com Topázio: veio na pedra das montanhas; exige picareta de ferro. */
+    public static final DeferredBlock<Block> TOPAZ_ORE = BLOCKS.registerSimpleBlock("topaz_ore",
+            p -> p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(3.0f, 3.0f));
+    /** Cristal de Topázio: brota da rocha, brilha (luz 4). */
+    public static final DeferredBlock<TopazClusterBlock> TOPAZ_CLUSTER = BLOCKS.registerBlock("topaz_cluster", TopazClusterBlock::new,
+            p -> p.mapColor(MapColor.COLOR_ORANGE).forceSolidOn().noOcclusion().sound(SoundType.AMETHYST_CLUSTER)
+                    .strength(1.5f).lightLevel(s -> 4).pushReaction(PushReaction.POPPED));
+    public static final DeferredBlock<Block> TOPAZ_BLOCK = BLOCKS.registerSimpleBlock("topaz_block",
+            p -> p.mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
 
     private ModBlocks() {}
 

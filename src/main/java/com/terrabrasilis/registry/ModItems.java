@@ -17,6 +17,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,6 +34,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> RAW_NIOBIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.RAW_NIOBIUM_BLOCK);
     public static final DeferredItem<BlockItem> NIOBIUM_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.NIOBIUM_BLOCK);
     public static final DeferredItem<BlockItem> NIOBIUM_STEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.NIOBIUM_STEEL_BLOCK);
+    public static final DeferredItem<Item> TOPAZ = ITEMS.registerSimpleItem("topaz");
+    public static final DeferredItem<BlockItem> TOPAZ_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_ORE);
+    public static final DeferredItem<BlockItem> TOPAZ_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_CLUSTER);
+    public static final DeferredItem<BlockItem> TOPAZ_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_BLOCK);
+    /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
+    public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
     // Equipamento de Aço de Nióbio. Modificadores por tipo = os do ferro vanilla.
     public static final DeferredItem<Item> NIOBIUM_STEEL_SWORD = ITEMS.registerItem("niobium_steel_sword",
@@ -82,6 +90,9 @@ public final class ModItems {
 
     public static final DeferredItem<SpawnEggItem> SACI_SPAWN_EGG = ITEMS.registerItem("saci_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.SACI.get()));
+
+    public static final DeferredItem<SpawnEggItem> BOITATA_SPAWN_EGG = ITEMS.registerItem("boitata_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BOITATA.get()));
 
     private ModItems() {}
 

@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -65,6 +66,9 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.INT);
+    /** Ainda está de gorro? Some da cabeça (no cliente também) quando o gorro é tomado. */
+    private static final EntityDataAccessor<Boolean> DATA_HAS_HAT =
+            SynchedEntityData.defineId(SaciEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private int arrivalTicks;
@@ -89,6 +93,11 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_STATE, SaciState.APPROACH.ordinal());
+        builder.define(DATA_HAS_HAT, true);
+    }
+
+    public boolean hasHat() {
+        return entityData.get(DATA_HAS_HAT);
     }
 
     public SaciState getState() {
@@ -158,7 +167,10 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         lootReleased = true;
         if (!stolen.isEmpty()) spawnAtLocation(level, stolen);
         stolen = ItemStack.EMPTY;
-        spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()));
+        entityData.set(DATA_HAS_HAT, false);
+        // o gorro salta da cabeça, bem à vista
+        ItemEntity hat = spawnAtLocation(level, new ItemStack(ModItems.SACI_HAT.get()), (float) getBbHeight());
+        if (hat != null) hat.setDeltaMovement((getRandom().nextDouble() - 0.5) * 0.2, 0.35, (getRandom().nextDouble() - 0.5) * 0.2);
     }
 
     /** Cronômetro dos estados; roda no tick do servidor (funciona mesmo sem IA, ex.: capturado). */

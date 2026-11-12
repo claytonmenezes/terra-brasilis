@@ -1,8 +1,10 @@
 package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.terrabrasilis.client.BoitataRenderer;
 import com.terrabrasilis.client.ModKeyMappings;
 import com.terrabrasilis.client.SaciHatCurioRenderer;
+import com.terrabrasilis.client.SaciRenderer;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModEntities;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -29,7 +31,9 @@ public class TerraBrasilisClient {
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // modelo em proporção de jogador (30 px de altura) desenhado a 75% → cabe na caixa de 1,4 bloco
-        event.registerEntityRenderer(ModEntities.SACI.get(), ctx -> new GeoEntityRenderer<>(ctx, ModEntities.SACI.get()).withScale(0.75f));
+        event.registerEntityRenderer(ModEntities.SACI.get(), SaciRenderer::new);
         event.registerEntityRenderer(ModEntities.SIEVE.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOITATA.get(), BoitataRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOITATA_FIREBALL.get(), ThrownItemRenderer::new);
     }
 }

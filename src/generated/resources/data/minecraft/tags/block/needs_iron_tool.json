@@ -4,6 +4,8 @@
     "terrabrasilis:deepslate_niobium_ore",
     "terrabrasilis:raw_niobium_block",
     "terrabrasilis:niobium_block",
-    "terrabrasilis:niobium_steel_block"
+    "terrabrasilis:niobium_steel_block",
+    "terrabrasilis:topaz_ore",
+    "terrabrasilis:topaz_block"
   ]
 }

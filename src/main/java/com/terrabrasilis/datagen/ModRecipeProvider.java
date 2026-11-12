@@ -1,5 +1,10 @@
 package com.terrabrasilis.datagen;
 
+import com.terrabrasilis.elemento.Element;
+import com.terrabrasilis.elemento.ElementInfusionRecipe;
+import com.terrabrasilis.registry.ModTags;
+import net.minecraft.world.item.crafting.Ingredient;
+
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModItems;
 import java.util.List;
@@ -33,6 +38,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .save(output);
 
         niobiumSteelEquipment();
+        elements();
 
         shaped(RecipeCategory.TOOLS, ModItems.SIEVE.get())
                 .define('S', Items.STICK).define('T', Items.STRING)
@@ -43,6 +49,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(ModItems.RAW_NIOBIUM.get(), ModItems.RAW_NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_INGOT.get(), ModItems.NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
+        storage(ModItems.TOPAZ.get(), ModItems.TOPAZ_BLOCK.get());
     }
 
     /** Equipamento no formato vanilla, trocando o material por lingote de aço de nióbio. */
@@ -70,6 +77,18 @@ public class ModRecipeProvider extends RecipeProvider {
         var b = shaped(RecipeCategory.COMBAT, result).define('X', material);
         for (String row : pattern) b.pattern(row);
         b.unlockedBy(getHasName(material), has(material)).save(output);
+    }
+
+    /** Infusão de fogo (mesa de ferraria) e duplicação do Olho do Boitatá. */
+    private void elements() {
+        output.accept(key("fire_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
+                Ingredient.of(ModItems.BOITATA_EYE.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
+                Ingredient.of(ModItems.TOPAZ.get()), Element.FIRE), null);
+        shaped(RecipeCategory.MISC, ModItems.BOITATA_EYE.get(), 2)
+                .define('T', ModItems.TOPAZ.get()).define('E', ModItems.BOITATA_EYE.get()).define('M', Items.MAGMA_BLOCK)
+                .pattern("TET").pattern("TMT").pattern("TTT")
+                .unlockedBy("has_boitata_eye", has(ModItems.BOITATA_EYE.get()))
+                .save(output, key("boitata_eye_duplication"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

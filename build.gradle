@@ -122,12 +122,10 @@ configurations {
 dependencies {
     implementation "maven.modrinth:geckolib:${geckolib_modrinth_id}" // GeckoLib ${geckolib_version} (Cloudsmith não publica 26.3)
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
-    // Example optional mod dependency with JEI
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
-    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
-    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
-    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+    // JEI: compila o plugin (compat/jei) contra a API, roda só no ambiente de dev (localRuntime não é publicado);
+    // o mod funciona sem JEI — o plugin só é carregado pelo próprio JEI (@JeiPlugin)
+    compileOnly "maven.modrinth:jei:${jei_version}"
+    localRuntime "maven.modrinth:jei:${jei_version}"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

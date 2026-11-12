@@ -24,6 +24,25 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Bloco de Nióbio Bruto");
             addItem(ModItems.NIOBIUM_BLOCK, "Bloco de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Bloco de Aço de Nióbio");
+            addItem(ModItems.TOPAZ, "Topázio");
+            addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
+            addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
+            addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
+            addItem(ModItems.BOITATA_EYE, "Olho do Boitatá");
+            add("element.terrabrasilis.fire", "Ígneo");
+            add("message.terrabrasilis.forest_wrath", "A mata está furiosa…");
+            add("entity.terrabrasilis.boitata", "Boitatá");
+            addItem(ModItems.BOITATA_SPAWN_EGG, "Ovo Gerador de Boitatá");
+            add("item.terrabrasilis.niobium_steel_sword.fire", "Espada de Aço de Nióbio Ígnea");
+            add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Picareta de Aço de Nióbio Ígnea");
+            add("item.terrabrasilis.niobium_steel_axe.fire", "Machado de Aço de Nióbio Ígneo");
+            add("item.terrabrasilis.niobium_steel_shovel.fire", "Pá de Aço de Nióbio Ígnea");
+            add("item.terrabrasilis.niobium_steel_hoe.fire", "Enxada de Aço de Nióbio Ígnea");
+            add("item.terrabrasilis.niobium_steel_machete.fire", "Facão de Aço de Nióbio Ígneo");
+            add("item.terrabrasilis.niobium_steel_helmet.fire", "Capacete de Aço de Nióbio Ígneo");
+            add("item.terrabrasilis.niobium_steel_chestplate.fire", "Peitoral de Aço de Nióbio Ígneo");
+            add("item.terrabrasilis.niobium_steel_leggings.fire", "Calças de Aço de Nióbio Ígneas");
+            add("item.terrabrasilis.niobium_steel_boots.fire", "Botas de Aço de Nióbio Ígneas");
             addItem(ModItems.RAW_NIOBIUM, "Nióbio Bruto");
             addItem(ModItems.NIOBIUM_INGOT, "Lingote de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Lingote de Aço de Nióbio");
@@ -40,6 +59,17 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
             add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
             add("subtitles.terrabrasilis.saci.vanish", "Saci some num redemoinho");
+            // páginas de informação do JEI (como conseguir o que não tem receita)
+            add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
+                    + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
+                    + "Ao amanhecer ele afunda na terra e não deixa nada. É o molde da infusão de fogo na mesa de ferraria.");
+            add("jei.terrabrasilis.info.saci_hat", "Tome o gorro do Saci: acerte-o com uma Peneira arremessada (ele devolve o que "
+                    + "roubou, larga o gorro e some) ou derrote-o. O Saci aparece em florestas, savanas e planícies. "
+                    + "Com o gorro na cabeça ou no slot de Curios, o Saci não rouba você e você ganha o dash do redemoinho.");
+            add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
+                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta.");
+            add("jei.terrabrasilis.info.topaz", "Encontrado nas montanhas: cristais de topázio nas encostas de pedra e geodos de "
+                    + "rocha com topázio um pouco abaixo da superfície. É a gema da infusão de fogo.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
@@ -63,6 +93,25 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Block of Raw Niobium");
             addItem(ModItems.NIOBIUM_BLOCK, "Block of Niobium");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Block of Niobium Steel");
+            addItem(ModItems.TOPAZ, "Topaz");
+            addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
+            addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
+            addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
+            addItem(ModItems.BOITATA_EYE, "Boitatá Eye");
+            add("element.terrabrasilis.fire", "Fiery");
+            add("message.terrabrasilis.forest_wrath", "The forest is furious…");
+            add("entity.terrabrasilis.boitata", "Boitatá");
+            addItem(ModItems.BOITATA_SPAWN_EGG, "Boitatá Spawn Egg");
+            add("item.terrabrasilis.niobium_steel_sword.fire", "Fiery Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.fire", "Fiery Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.fire", "Fiery Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.fire", "Fiery Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.fire", "Fiery Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.fire", "Fiery Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.fire", "Fiery Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.fire", "Fiery Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.fire", "Fiery Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.fire", "Fiery Niobium Steel Boots");
             addItem(ModItems.RAW_NIOBIUM, "Raw Niobium");
             addItem(ModItems.NIOBIUM_INGOT, "Niobium Ingot");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Niobium Steel Ingot");
@@ -79,6 +128,17 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
             add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
             add("subtitles.terrabrasilis.saci.vanish", "Saci vanishes in a whirlwind");
+            // JEI info pages (how to get items that have no recipe)
+            add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
+                    + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "
+                    + "At dawn it burrows away and drops nothing. It is the template for fire infusion at the smithing table.");
+            add("jei.terrabrasilis.info.saci_hat", "Take the Saci's cap: hit him with a thrown Sieve (he returns what he stole, "
+                    + "drops the cap and vanishes) or defeat him. The Saci shows up in forests, savannas and plains. "
+                    + "Wearing the cap (head or Curios slot), the Saci won't steal from you and you get the whirlwind dash.");
+            add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
+                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again.");
+            add("jei.terrabrasilis.info.topaz", "Found in mountains: topaz crystals on stony slopes and geodes of topaz rock a "
+                    + "little below the surface. It is the gem for fire infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");
