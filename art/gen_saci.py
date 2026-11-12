@@ -189,8 +189,9 @@ bones.append({"name": "body", "parent": "root", "pivot": [0, 8, 0], "cubes": [
     cube((-3.5, 12, -2), (7, 10, 4), torso),      # tronco de moleque, mais estreito que a cabeça
 ]})
 
-for side, x0, px_ in (("arm_right", 3.8, 5), ("arm_left", -6.3, -5)):
-    bones.append({"name": side, "parent": "body", "pivot": [px_, 21, 0], "cubes": [
+# braços abertos no ombro (~12°; no GeckoLib o Z é o inverso do preview do Blockbench) para a mão não grudar no bermudão; as animações somam em cima dessa pose
+for side, x0, px_, roll in (("arm_right", 3.8, 5, -12), ("arm_left", -6.3, -5, 12)):
+    bones.append({"name": side, "parent": "body", "pivot": [px_, 21, 0], "rotation": [0, 0, roll], "cubes": [
         cube((x0, 11.5, -1.25), (2.5, 10, 2.5), skin),
     ]})
 
