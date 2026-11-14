@@ -1,5 +1,6 @@
 package com.terrabrasilis.registry;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import com.mojang.serialization.Codec;
 import com.terrabrasilis.TerraBrasilis;
 import net.neoforged.bus.api.IEventBus;
@@ -19,6 +20,11 @@ public final class ModAttachments {
     /** Game time a partir do qual o jogador pode garimpar de novo com a Peneira (não salvo). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> PAN_READY_AT = ATTACHMENTS.register(
             "pan_ready_at", () -> AttachmentType.builder(() -> 0L).build());
+
+    /** Barra de encantamento da Iara (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> IARA_CHARM = ATTACHMENTS.register(
+            "iara_charm", () -> AttachmentType.builder(() -> 0f)
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.FLOAT).build());
 
     /** Ira da mata do jogador (Boitatá); sobrevive à morte. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> FOREST_WRATH = ATTACHMENTS.register(

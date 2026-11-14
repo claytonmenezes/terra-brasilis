@@ -2,6 +2,7 @@ package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.terrabrasilis.client.BoitataRenderer;
+import com.terrabrasilis.client.IaraCharmHud;
 import com.terrabrasilis.client.IaraRenderer;
 import com.terrabrasilis.client.ModKeyMappings;
 import com.terrabrasilis.client.SaciHatCurioRenderer;
@@ -22,6 +23,7 @@ public class TerraBrasilisClient {
     public TerraBrasilisClient(IEventBus modBus, ModContainer container) {
         modBus.addListener(TerraBrasilisClient::onRegisterRenderers);
         modBus.addListener(TerraBrasilisClient::onClientSetup);
+        modBus.addListener(IaraCharmHud::register);
         ModKeyMappings.register(modBus);
     }
 

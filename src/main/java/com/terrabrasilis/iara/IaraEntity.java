@@ -17,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -64,6 +66,8 @@ public class IaraEntity extends Monster implements GeoEntity {
     private @Nullable BlockPos home;
     private int songPause;
     private int diveTicks;
+    private @Nullable ServerPlayer grabbed;
+    private int grabHits;
 
     public IaraEntity(EntityType<? extends IaraEntity> type, Level level) {
         super(type, level);
@@ -151,9 +155,58 @@ public class IaraEntity extends Monster implements GeoEntity {
         updateSinging();
     }
 
+    public @Nullable ServerPlayer getGrabbed() {
+        return grabbed;
+    }
+
+    /** Agarra o jogador encantado: para de cantar e afunda com ele. */
+    public void grab(ServerPlayer player) {
+        if (grabbed != null) return;
+        grabbed = player;
+        grabHits = 0;
+        IaraCharm.registerGrab(player, this);
+        IaraCharm.set(player, 0f);
+        setState(IaraState.GRABBING);
+        triggerAnim("main", "attack");
+    }
+
+    /** Solta o agarrado; {@code stun}: escapou sem matá-la, fica atordoado. */
+    public void release(boolean stun) {
+        ServerPlayer p = grabbed;
+        if (p == null) return;
+        grabbed = null;
+        IaraCharm.unregisterGrab(p, this);
+        if (stun && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, IaraCharm.NAUSEA_TICKS));
+    }
+
+    /** Um tick do agarrão: segura o jogador e desce; solta quem morreu, saiu ou não pode mais ser encantado. */
+    public void tickGrab() {
+        ServerPlayer p = grabbed;
+        if (p == null) return;
+        if (p.isRemoved() || !IaraCharm.canBeCharmed(p) || p.level() != level()) {
+            release(false);
+            setState(IaraState.RETURNING);
+            return;
+        }
+        if (p.distanceTo(this) > 8) { // teleportou ou foi arremessado para longe
+            release(true);
+            setState(IaraState.FIGHTING);
+            return;
+        }
+        if (isInWater() && !onGround()) setDeltaMovement(getDeltaMovement().add(0, -0.03, 0));
+        IaraCharm.hold(p, this);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide()) release(reason != RemovalReason.KILLED);
+        super.remove(reason);
+    }
+
     /** Mergulha e some sem drop. */
     public void diveAndLeave() {
         if (getState() == IaraState.LEAVING) return;
+        release(true);
         setState(IaraState.LEAVING);
         diveTicks = DIVE_TICKS;
         getNavigation().stop();
@@ -169,6 +222,10 @@ public class IaraEntity extends Monster implements GeoEntity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive()) {
+            if (getState() == IaraState.GRABBING && source.getEntity() instanceof Player && ++grabHits >= IaraCharm.RELEASE_HITS) {
+                release(true);
+                setState(IaraState.FIGHTING);
+            }
             pauseSong();
             if (getState() == IaraState.SEATED && source.getEntity() instanceof LivingEntity) setState(IaraState.FIGHTING);
         }
@@ -182,6 +239,10 @@ public class IaraEntity extends Monster implements GeoEntity {
             bossEvent.setProgress(getHealth() / getMaxHealth());
             if (songPause > 0 && --songPause == 0) updateSinging();
             checkMidnight(server.getOverworldClockTime());
+            if (getState() != IaraState.LEAVING) {
+                IaraCharm.tickSong(this, server.getPlayers(p -> p.distanceToSqr(this) < (IaraCharm.RANGE + 8) * (IaraCharm.RANGE + 8)));
+            }
+            tickGrab();
             if (getState() == IaraState.LEAVING) {
                 setDeltaMovement(getDeltaMovement().add(0, -0.05, 0));
                 if (--diveTicks <= 0) discard();
