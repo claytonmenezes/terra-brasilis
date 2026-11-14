@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import com.terrabrasilis.iara.IaraCharm;
+import com.terrabrasilis.iara.IaraSpawner;
+import net.minecraft.world.Difficulty;
 import com.terrabrasilis.registry.ModAttachments;
 import com.terrabrasilis.registry.ModDataComponents;
 import com.terrabrasilis.elemento.Element;
@@ -277,6 +279,58 @@ final class IaraTests {
                 h.succeed();
             });
         });
+        ModGameTests.test("iara_spawn_conditions", h -> {
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            h.assertTrue(IaraSpawner.conditionsMet(p, true, 13000, Difficulty.NORMAL), "rio ao entardecer: pode surgir");
+            h.assertFalse(IaraSpawner.conditionsMet(p, true, 6000, Difficulty.NORMAL), "de dia não surge");
+            h.assertFalse(IaraSpawner.conditionsMet(p, true, 19000, Difficulty.NORMAL), "depois da meia-noite não surge");
+            h.assertTrue(IaraSpawner.conditionsMet(p, true, 24000 + 12500, Difficulty.NORMAL), "entardecer do dia seguinte");
+            h.assertFalse(IaraSpawner.conditionsMet(p, true, 13000, Difficulty.PEACEFUL), "no Pacífico não surge");
+            h.assertFalse(IaraSpawner.conditionsMet(p, false, 13000, Difficulty.NORMAL), "fora do rio não surge");
+            ServerPlayer creative = TestUtil.player(h, GameType.CREATIVE, new BlockPos(2, 1, 2));
+            h.assertFalse(IaraSpawner.conditionsMet(creative, true, 13000, Difficulty.NORMAL), "criativo não chama a Iara");
+            h.succeed();
+        });
+        ModGameTests.test("iara_bank_detection", h -> {
+            riverBank(h);
+            h.assertTrue(IaraSpawner.isBank(h.getLevel(), h.absolutePos(new BlockPos(3, 2, 3))), "pedra com água ao lado é margem");
+            h.assertFalse(IaraSpawner.isBank(h.getLevel(), h.absolutePos(new BlockPos(1, 2, 3))), "pedra longe da água não é margem");
+            h.assertFalse(IaraSpawner.isBank(h.getLevel(), h.absolutePos(new BlockPos(5, 2, 3))), "em cima da água não é margem");
+            h.succeed();
+        });
+        ModGameTests.test("iara_finds_bank_in_ring", h -> {
+            riverBank(h);
+            BlockPos bank = h.absolutePos(new BlockPos(3, 2, 3));
+            BlockPos center = bank.offset(-25, 0, 0);
+            BlockPos found = IaraSpawner.findBank(h.getLevel(), center, null, net.minecraft.util.RandomSource.create(3));
+            h.assertTrue(found != null, "achou uma margem");
+            double d = Math.sqrt(found.distSqr(center.atY(found.getY())));
+            h.assertTrue(d >= IaraSpawner.MIN_DIST && d <= IaraSpawner.MAX_DIST, "a 20–40 blocos: " + d);
+            h.assertTrue(IaraSpawner.isBank(h.getLevel(), found), "o lugar achado é margem");
+            h.succeed();
+        });
+        ModGameTests.test("iara_spawn_excluded_near_other", h -> {
+            IaraEntity other = seated(h, new BlockPos(3, 1, 3));
+            h.assertTrue(IaraSpawner.otherIaraNear(h.getLevel(), other.blockPosition().offset(30, 0, 0)), "já tem Iara a 30 blocos");
+            h.succeed();
+        });
+        ModGameTests.test("iara_spawn_at_bank", h -> {
+            dusk(h);
+            riverBank(h);
+            BlockPos bank = h.absolutePos(new BlockPos(3, 2, 3));
+            IaraEntity iara = IaraSpawner.spawnAt(h.getLevel(), bank);
+            h.assertTrue(iara != null && iara.getState() == IaraState.SEATED, "surge sentada");
+            h.assertValueEqual(iara.getHome(), bank, "a pedra é a casa dela");
+            h.assertTrue(iara.blockPosition().equals(bank), "em cima da pedra");
+            h.succeed();
+        });
+    }
+
+    /** Faixa de água em x 4–6 (y 1) ao lado de pedra em x 0–3: a pedra em (3,1,3) é margem; (3,2,3) é onde ela senta. */
+    static void riverBank(GameTestHelper h) {
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 1, 6))) {
+            h.setBlock(p, p.getX() <= 3 ? Blocks.STONE : Blocks.WATER);
+        }
     }
 
     static IaraEntity seated(GameTestHelper h, BlockPos rel) {
