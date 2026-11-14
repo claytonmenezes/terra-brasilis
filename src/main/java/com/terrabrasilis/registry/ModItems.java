@@ -39,6 +39,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TOPAZ_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_ORE);
     public static final DeferredItem<BlockItem> TOPAZ_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_CLUSTER);
     public static final DeferredItem<BlockItem> TOPAZ_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_BLOCK);
+    public static final DeferredItem<Item> TOURMALINE = ITEMS.registerSimpleItem("tourmaline");
+    public static final DeferredItem<BlockItem> TOURMALINE_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_CLUSTER);
+    public static final DeferredItem<BlockItem> TOURMALINE_GRAVEL = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_GRAVEL);
+    public static final DeferredItem<BlockItem> TOURMALINE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_BLOCK);
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));

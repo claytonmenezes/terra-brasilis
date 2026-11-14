@@ -62,6 +62,13 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
+        blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());
+        blocks.createTrivialCube(ModBlocks.TOURMALINE_GRAVEL.get());
+        blocks.createAmethystCluster(ModBlocks.TOURMALINE_CLUSTER.get());
+        items.itemModelOutput.accept(ModItems.TOURMALINE_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
+                ModelLocationUtils.getModelLocation(ModItems.TOURMALINE_CLUSTER.get()),
+                TextureMapping.layer0(ModBlocks.TOURMALINE_CLUSTER.get()), items.modelOutput)));
+        items.generateFlatItem(ModItems.TOURMALINE.get(), ModelTemplates.FLAT_ITEM);
         // ícone do cristal: plano, com a própria textura do bloco (como o cristal de ametista vanilla)
         items.itemModelOutput.accept(ModItems.TOPAZ_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
                 ModelLocationUtils.getModelLocation(ModItems.TOPAZ_CLUSTER.get()),

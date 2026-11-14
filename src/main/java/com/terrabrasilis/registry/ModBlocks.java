@@ -3,6 +3,9 @@ package com.terrabrasilis.registry;
 import net.minecraft.world.level.material.PushReaction;
 
 import com.terrabrasilis.topazio.TopazClusterBlock;
+import com.terrabrasilis.turmalina.TourmalineClusterBlock;
+import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 
 import com.terrabrasilis.TerraBrasilis;
 import java.util.List;
@@ -42,6 +45,17 @@ public final class ModBlocks {
                     .strength(1.5f).lightLevel(s -> 4).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<Block> TOPAZ_BLOCK = BLOCKS.registerSimpleBlock("topaz_block",
             p -> p.mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
+
+    /** Cristal de Turmalina: brota no fundo dos rios, pode ficar submerso, brilha (luz 4). */
+    public static final DeferredBlock<TourmalineClusterBlock> TOURMALINE_CLUSTER = BLOCKS.registerBlock("tourmaline_cluster",
+            TourmalineClusterBlock::new, p -> p.mapColor(MapColor.COLOR_CYAN).forceSolidOn().noOcclusion()
+                    .sound(SoundType.AMETHYST_CLUSTER).strength(1.5f).lightLevel(s -> 4).pushReaction(PushReaction.POPPED));
+    /** Cascalho com Turmalina: cai como cascalho; dropa uma turmalina. */
+    public static final DeferredBlock<ColoredFallingBlock> TOURMALINE_GRAVEL = BLOCKS.registerBlock("tourmaline_gravel",
+            p -> new ColoredFallingBlock(new ColorRGBA(-8356741), p), p -> p.mapColor(MapColor.STONE)
+                    .instrument(NoteBlockInstrument.SNARE).strength(0.6f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> TOURMALINE_BLOCK = BLOCKS.registerSimpleBlock("tourmaline_block",
+            p -> p.mapColor(MapColor.COLOR_CYAN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
 
     private ModBlocks() {}
 

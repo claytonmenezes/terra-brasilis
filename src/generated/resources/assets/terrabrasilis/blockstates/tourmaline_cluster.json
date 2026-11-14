@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "terrabrasilis:block/tourmaline_cluster",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "terrabrasilis:block/tourmaline_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terrabrasilis:block/tourmaline_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "terrabrasilis:block/tourmaline_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "terrabrasilis:block/tourmaline_cluster"
+    },
+    "facing=west": {
+      "model": "terrabrasilis:block/tourmaline_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

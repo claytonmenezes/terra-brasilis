@@ -29,6 +29,10 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
             addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
+            addItem(ModItems.TOURMALINE, "Turmalina");
+            addItem(ModItems.TOURMALINE_CLUSTER, "Cristal de Turmalina");
+            addItem(ModItems.TOURMALINE_GRAVEL, "Cascalho com Turmalina");
+            addItem(ModItems.TOURMALINE_BLOCK, "Bloco de Turmalina");
             addItem(ModItems.BOITATA_EYE, "Olho do Boitatá");
             add("element.terrabrasilis.fire", "Ígneo");
             add("message.terrabrasilis.forest_wrath", "A mata está furiosa…");
@@ -121,6 +125,10 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
             addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
+            addItem(ModItems.TOURMALINE, "Tourmaline");
+            addItem(ModItems.TOURMALINE_CLUSTER, "Tourmaline Cluster");
+            addItem(ModItems.TOURMALINE_GRAVEL, "Tourmaline Gravel");
+            addItem(ModItems.TOURMALINE_BLOCK, "Block of Tourmaline");
             addItem(ModItems.BOITATA_EYE, "Boitatá Eye");
             add("element.terrabrasilis.fire", "Fiery");
             add("message.terrabrasilis.forest_wrath", "The forest is furious…");

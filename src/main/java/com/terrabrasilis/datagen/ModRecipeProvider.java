@@ -50,6 +50,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(ModItems.NIOBIUM_INGOT.get(), ModItems.NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
         storage(ModItems.TOPAZ.get(), ModItems.TOPAZ_BLOCK.get());
+        storage(ModItems.TOURMALINE.get(), ModItems.TOURMALINE_BLOCK.get());
     }
 
     /** Equipamento no formato vanilla, trocando o material por lingote de aço de nióbio. */
