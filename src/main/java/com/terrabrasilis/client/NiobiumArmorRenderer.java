@@ -20,6 +20,7 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
     /** Elemento da peça sendo desenhada (ausente = sem elemento). */
     private static final DataTicket<Element> ELEMENT = DataTicket.create("terrabrasilis_element", Element.class);
     private static final Identifier FIRE_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_fire.png");
+    private static final Identifier WATER_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_water.png");
 
     public NiobiumArmorRenderer() {
         super(new DefaultedGeoModel<NiobiumArmorItem>(TerraBrasilis.id("niobium_steel_armor")) {
@@ -31,7 +32,11 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
             @Override
             public Identifier getTextureResource(GeoRenderState state) {
                 Element element = state.getOrDefaultGeckolibData(ELEMENT, (Element) null);
-                return element == Element.FIRE ? FIRE_TEXTURE : super.getTextureResource(state);
+                if (element == null) return super.getTextureResource(state);
+                return switch (element) {
+                    case FIRE -> FIRE_TEXTURE;
+                    case WATER -> WATER_TEXTURE;
+                };
             }
         });
     }

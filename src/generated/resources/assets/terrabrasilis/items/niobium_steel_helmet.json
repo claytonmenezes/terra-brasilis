@@ -8,6 +8,13 @@
           "model": "terrabrasilis:item/niobium_steel_helmet_fire"
         },
         "when": "fire"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/niobium_steel_helmet_water"
+        },
+        "when": "water"
       }
     ],
     "component": "terrabrasilis:element",

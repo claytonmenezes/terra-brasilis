@@ -8,6 +8,13 @@
           "model": "terrabrasilis:item/niobium_steel_leggings_fire"
         },
         "when": "fire"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/niobium_steel_leggings_water"
+        },
+        "when": "water"
       }
     ],
     "component": "terrabrasilis:element",

@@ -46,14 +46,16 @@ public class ModModelProvider extends ModelProvider {
     /** Ferramenta com elemento: o visual troca conforme o componente {@code terrabrasilis:element}. */
     private static void generateElementalTool(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
-                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire"))));
+                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire")),
+                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water"))));
     }
 
     /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
     private static void generateElementalArmorIcon(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
-                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM)))));
+                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM))),
+                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM)))));
     }
 
     @Override
