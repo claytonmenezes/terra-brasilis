@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.util.RandomSource;
+import com.terrabrasilis.turmalina.TourmalineRiverbedFeature;
 
 final class TourmalineTests {
     private TourmalineTests() {}
@@ -69,6 +71,42 @@ final class TourmalineTests {
             h.assertTrue(back.is(t) && back.getCount() == 9, "bloco → 9 turmalinas");
             h.succeed();
         });
+        ModGameTests.test("riverbed_feature_places", h -> {
+            riverbed(h, true);
+            boolean placed = new TourmalineRiverbedFeature().place(h.getLevel(), h.getLevel().getChunkSource().getGenerator(),
+                    RandomSource.create(42), h.absolutePos(new BlockPos(3, 2, 3)));
+            h.assertTrue(placed, "deveria colocar turmalina no fundo do rio");
+            int gravel = 0, clusters = 0;
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 4, 6))) {
+                BlockState st = h.getBlockState(p);
+                if (st.is(ModBlocks.TOURMALINE_GRAVEL.get())) gravel++;
+                if (st.is(ModBlocks.TOURMALINE_CLUSTER.get())) {
+                    clusters++;
+                    h.assertTrue(st.getValue(BlockStateProperties.WATERLOGGED), "cristal submerso");
+                    h.assertTrue(st.getValue(AmethystClusterBlock.FACING) == Direction.UP, "cristal virado para cima");
+                    h.assertTrue(h.getBlockState(p.below()).is(ModBlocks.TOURMALINE_GRAVEL.get()), "cristal sobre a mancha");
+                }
+            }
+            h.assertTrue(gravel >= 1 && clusters >= 1, "mancha (" + gravel + ") e cristais (" + clusters + ")");
+            h.succeed();
+        });
+        ModGameTests.test("riverbed_feature_needs_water", h -> {
+            riverbed(h, false);
+            boolean placed = new TourmalineRiverbedFeature().place(h.getLevel(), h.getLevel().getChunkSource().getGenerator(),
+                    RandomSource.create(42), h.absolutePos(new BlockPos(3, 2, 3)));
+            h.assertFalse(placed, "piso seco: não coloca nada");
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 1, 6)))
+                h.assertTrue(h.getBlockState(p).is(Blocks.GRAVEL), "nada mudou");
+            h.succeed();
+        });
+    }
+
+    /** Piso 7x7 de cascalho em y=1, com 3 blocos de água em cima (ou seco). */
+    private static void riverbed(GameTestHelper h, boolean water) {
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 1, 6))) {
+            h.setBlock(p, Blocks.GRAVEL);
+            if (water) for (int y = 2; y <= 4; y++) h.setBlock(p.atY(y), Blocks.WATER);
+        }
     }
 
     static BlockState cluster() {

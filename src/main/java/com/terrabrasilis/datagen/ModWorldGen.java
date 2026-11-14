@@ -8,6 +8,7 @@ import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.topazio.TopazCrystalFeature;
 import com.terrabrasilis.topazio.TopazGeodeFeature;
+import com.terrabrasilis.turmalina.TourmalineRiverbedFeature;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
@@ -54,6 +55,11 @@ public final class ModWorldGen {
     public static final ResourceKey<PlacedFeature> TOPAZ_CRYSTALS_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("topaz_crystals"));
     public static final ResourceKey<PlacedFeature> TOPAZ_GEODE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("topaz_geode"));
     public static final ResourceKey<BiomeModifier> ADD_TOPAZ = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_topaz"));
+    public static final ResourceKey<Feature> TOURMALINE_RIVERBED_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("tourmaline_riverbed"));
+    public static final ResourceKey<PlacedFeature> TOURMALINE_RIVERBED_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("tourmaline_riverbed"));
+    public static final ResourceKey<BiomeModifier> ADD_TOURMALINE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_tourmaline"));
+    /** Turmalina: em média 1 mancha a cada N chunks de rio (medido e ajustado na Task 15). */
+    static final int TOURMALINE_RARITY = 3;
     /** Tentativas de cristais por chunk de montanha (medido e ajustado na Task 15). */
     static final int TOPAZ_CRYSTAL_TRIES_PER_CHUNK = 8;
     /** Tentativas de drusa: 1 a cada N chunks de montanha (nem toda tentativa acha pedra maciça; medido ~1 drusa a cada 8–10 chunks). */
@@ -78,6 +84,7 @@ public final class ModWorldGen {
                 VEIN_SIZE));
         ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
         ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
+        ctx.register(TOURMALINE_RIVERBED_FEATURE, new TourmalineRiverbedFeature());
     }
 
     static void placedFeatures(BootstrapContext<PlacedFeature> ctx) {
@@ -98,6 +105,10 @@ public final class ModWorldGen {
                 InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.WORLD_SURFACE_WG),
                 OffsetPlacement.of(0, -TOPAZ_GEODE_MIN_DEPTH, 0), // o deslocamento aleatório aceita no máximo ±16
                 OffsetPlacement.vertical(UniformInt.of(TOPAZ_GEODE_MIN_DEPTH - TOPAZ_GEODE_MAX_DEPTH, 0)), BiomeFilter.biome())));
+        var riverbed = ctx.lookup(Registries.FEATURE).getOrThrow(TOURMALINE_RIVERBED_FEATURE);
+        // fundo do rio: o heightmap OCEAN_FLOOR_WG dá o primeiro bloco acima do leito (dentro da água)
+        ctx.register(TOURMALINE_RIVERBED_PLACED, new PlacedFeature(riverbed, List.of(RarityFilter.onAverageOnceEvery(TOURMALINE_RARITY),
+                InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
     }
 
     static void biomeModifiers(BootstrapContext<BiomeModifier> ctx) {
@@ -112,6 +123,9 @@ public final class ModWorldGen {
         ctx.register(ADD_TOPAZ, new BiomeModifiers.AddFeaturesBiomeModifier(mountains,
                 HolderSet.direct(placed.getOrThrow(TOPAZ_CRYSTALS_PLACED), placed.getOrThrow(TOPAZ_GEODE_PLACED)),
                 GenerationStep.Decoration.UNDERGROUND_DECORATION));
+        // Turmalina: fundo dos rios (garimpo da Paraíba)
+        ctx.register(ADD_TOURMALINE, new BiomeModifiers.AddFeaturesBiomeModifier(biomes.getOrThrow(BiomeTags.IS_RIVER),
+                HolderSet.direct(placed.getOrThrow(TOURMALINE_RIVERBED_PLACED)), GenerationStep.Decoration.VEGETAL_DECORATION));
         // Saci: savanas, planícies e florestas, sozinho, raro.
         HolderSet<Biome> saciBiomes = new OrHolderSet<>(List.of(
                 biomes.getOrThrow(BiomeTags.IS_SAVANNA), biomes.getOrThrow(BiomeTags.IS_FOREST),
