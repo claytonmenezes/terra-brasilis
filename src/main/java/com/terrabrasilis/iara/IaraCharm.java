@@ -3,10 +3,14 @@ package com.terrabrasilis.iara;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.elemento.WaterPowers;
 import com.terrabrasilis.registry.ModAttachments;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
@@ -36,7 +40,35 @@ public final class IaraCharm {
     /** Quem está agarrado por qual Iara (só no servidor; o agarrão não é salvo). */
     private static final Map<UUID, IaraEntity> GRABS = new HashMap<>();
 
+    /**
+     * Jogadores de teste (fora da lista do servidor), visíveis só para a Iara em que foram registrados — os testes
+     * rodam lado a lado, a ~13 blocos, e não podem enxergar os jogadores uns dos outros.
+     */
+    private static final Map<IaraEntity, Set<ServerPlayer>> EXTRA_PLAYERS = new WeakHashMap<>();
+
     private IaraCharm() {}
+
+    public static void registerExtraPlayer(IaraEntity iara, ServerPlayer player) {
+        EXTRA_PLAYERS.computeIfAbsent(iara, k -> Collections.newSetFromMap(new WeakHashMap<>())).add(player);
+    }
+
+    /** Jogadores do nível a até {@code radius} da Iara (inclui os de teste). */
+    public static List<ServerPlayer> playersNear(IaraEntity iara, double radius) {
+        double r2 = radius * radius;
+        List<ServerPlayer> out = new ArrayList<>();
+        if (!(iara.level() instanceof net.minecraft.server.level.ServerLevel level)) return out;
+        for (ServerPlayer p : level.players()) if (p.distanceToSqr(iara) <= r2) out.add(p);
+        for (ServerPlayer p : new ArrayList<>(EXTRA_PLAYERS.getOrDefault(iara, Set.of()))) {
+            if (!p.isRemoved() && p.level() == level && p.distanceToSqr(iara) <= r2 && !out.contains(p)) out.add(p);
+        }
+        return out;
+    }
+
+    /** Pés ou cabeça dentro da água (direto no mundo; não depende do tick do jogador). */
+    public static boolean inWater(Player p) {
+        return p.level().getFluidState(p.blockPosition()).is(FluidTags.WATER)
+                || p.level().getFluidState(BlockPos.containing(p.getEyePosition())).is(FluidTags.WATER);
+    }
 
     public static float get(Player player) {
         return player.getData(ModAttachments.IARA_CHARM);

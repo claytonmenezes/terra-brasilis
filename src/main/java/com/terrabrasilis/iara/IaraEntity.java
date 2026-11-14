@@ -6,6 +6,8 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.iara.goal.IaraAttackGoal;
+import com.terrabrasilis.iara.goal.IaraReturnHomeGoal;
 import com.terrabrasilis.registry.ModItems;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
@@ -92,6 +94,8 @@ public class IaraEntity extends Monster implements GeoEntity {
 
     @Override
     protected void registerGoals() {
+        goalSelector.addGoal(1, new IaraAttackGoal(this));
+        goalSelector.addGoal(2, new IaraReturnHomeGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 16f));
     }
 
@@ -227,7 +231,8 @@ public class IaraEntity extends Monster implements GeoEntity {
                 setState(IaraState.FIGHTING);
             }
             pauseSong();
-            if (getState() == IaraState.SEATED && source.getEntity() instanceof LivingEntity) setState(IaraState.FIGHTING);
+            boolean byLiving = source.getEntity() instanceof LivingEntity;
+            if (byLiving && (getState() == IaraState.SEATED || getState() == IaraState.RETURNING)) setState(IaraState.FIGHTING);
         }
         return hurt;
     }
@@ -240,9 +245,13 @@ public class IaraEntity extends Monster implements GeoEntity {
             if (songPause > 0 && --songPause == 0) updateSinging();
             checkMidnight(server.getOverworldClockTime());
             if (getState() != IaraState.LEAVING) {
-                IaraCharm.tickSong(this, server.getPlayers(p -> p.distanceToSqr(this) < (IaraCharm.RANGE + 8) * (IaraCharm.RANGE + 8)));
+                IaraCharm.tickSong(this, IaraCharm.playersNear(this, IaraCharm.RANGE + 8));
             }
             tickGrab();
+            if (getState() == IaraState.SEATED) {
+                getNavigation().stop();
+                if (isSinging()) IaraSong.tick(server, this);
+            }
             if (getState() == IaraState.LEAVING) {
                 setDeltaMovement(getDeltaMovement().add(0, -0.05, 0));
                 if (--diveTicks <= 0) discard();

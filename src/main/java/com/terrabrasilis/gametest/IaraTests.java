@@ -229,6 +229,54 @@ final class IaraTests {
             h.assertTrue(iara.getGrabbed() == a, "continua segurando só A");
             h.succeed();
         });
+        ModGameTests.test("iara_fights_swimmer", h -> {
+            dusk(h);
+            pool(h);
+            IaraEntity iara = h.spawn(ModEntities.IARA.get(), new BlockPos(2, 1, 2));
+            iara.setHome(h.absolutePos(new BlockPos(2, 1, 2)));
+            iara.setState(IaraState.FIGHTING);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(5, 1, 2));
+            IaraCharm.registerExtraPlayer(iara, p);
+            float start = p.getHealth();
+            h.succeedWhen(() -> h.assertTrue(p.getHealth() < start, "a Iara ataca quem está na água"));
+        });
+        ModGameTests.test("iara_returns_when_alone", 220, h -> {
+            dusk(h);
+            IaraEntity iara = h.spawn(ModEntities.IARA.get(), new BlockPos(2, 1, 2));
+            BlockPos home = h.absolutePos(new BlockPos(5, 1, 5));
+            iara.setHome(home);
+            iara.setState(IaraState.FIGHTING);
+            h.runAfterDelay(5, () -> h.assertTrue(iara.getState() != IaraState.FIGHTING, "ninguém na água: deixa de lutar"));
+            h.succeedWhen(() -> {
+                h.assertValueEqual(iara.getState(), IaraState.SEATED, "voltou a sentar");
+                h.assertTrue(iara.position().distanceTo(Vec3.atBottomCenterOf(home)) <= 1.5, "na pedra");
+            });
+        });
+        ModGameTests.test("iara_returning_hurt_fights", h -> {
+            dusk(h);
+            IaraEntity iara = h.spawnWithNoFreeWill(ModEntities.IARA.get(), new BlockPos(2, 1, 2));
+            iara.setHome(h.absolutePos(new BlockPos(5, 1, 5)));
+            iara.setState(IaraState.RETURNING);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            iara.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1f);
+            h.assertValueEqual(iara.getState(), IaraState.FIGHTING, "ferida voltando, volta a lutar");
+            h.succeed();
+        });
+        ModGameTests.test("iara_seated_doesnt_attack", 70, h -> {
+            dusk(h);
+            pool(h);
+            IaraEntity iara = h.spawn(ModEntities.IARA.get(), new BlockPos(2, 1, 2));
+            iara.setHome(h.absolutePos(new BlockPos(2, 1, 2)));
+            iara.setState(IaraState.SEATED);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(5, 1, 2));
+            IaraCharm.registerExtraPlayer(iara, p);
+            float start = p.getHealth();
+            h.runAfterDelay(60, () -> {
+                h.assertValueEqual(p.getHealth(), start, "sentada, só canta");
+                h.assertValueEqual(iara.getState(), IaraState.SEATED, "continua na pedra");
+                h.succeed();
+            });
+        });
     }
 
     static IaraEntity seated(GameTestHelper h, BlockPos rel) {
