@@ -63,6 +63,7 @@ public final class ModGameTests {
         BoitataTests.register();
         SaciServantTests.register();
         TourmalineTests.register();
+        WaterPowerTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

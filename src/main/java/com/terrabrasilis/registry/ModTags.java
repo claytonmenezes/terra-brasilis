@@ -4,6 +4,7 @@ import com.terrabrasilis.TerraBrasilis;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
@@ -54,5 +55,12 @@ public final class ModTags {
         private static TagKey<Item> common(String path) {
             return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", path));
         }
+    }
+
+    public static final class Entities {
+        /** Criaturas de fogo: a arma de água causa +50% de dano nelas. */
+        public static final TagKey<EntityType<?>> FIRE_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("fire_creatures"));
+
+        private Entities() {}
     }
 }
