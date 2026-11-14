@@ -293,8 +293,9 @@ final class SaciServantTests {
             SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
             saci.becomeServant();
             ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 31));
-            h.succeedWhen(() -> h.assertTrue(saci.distanceTo(p) <= 4,
-                    "saci deveria ter teleportado para <= 4 do dono, está a " + saci.distanceTo(p)));
+            // o teleporte cai a até ±3 em x e z (diagonal 3√2 ≈ 4,24) e o Saci ainda se mexe um pouco
+            h.succeedWhen(() -> h.assertTrue(saci.distanceTo(p) <= 4.5,
+                    "saci deveria ter teleportado para perto do dono, está a " + saci.distanceTo(p)));
         });
         ModGameTests.test("servant_stays", 160, h -> {
             SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
