@@ -16,6 +16,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> DASH_READY_AT = ATTACHMENTS.register(
             "dash_ready_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("ready_at")).build());
 
+    /** Game time a partir do qual o jogador pode garimpar de novo com a Peneira (não salvo). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> PAN_READY_AT = ATTACHMENTS.register(
+            "pan_ready_at", () -> AttachmentType.builder(() -> 0L).build());
+
     /** Ira da mata do jogador (Boitatá); sobrevive à morte. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> FOREST_WRATH = ATTACHMENTS.register(
             "forest_wrath", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("wrath")).copyOnDeath().build());

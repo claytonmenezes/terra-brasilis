@@ -17,6 +17,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import com.terrabrasilis.turmalina.Panning;
+import com.terrabrasilis.registry.ModAttachments;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.util.RandomSource;
 import com.terrabrasilis.turmalina.TourmalineRiverbedFeature;
 
@@ -97,6 +107,68 @@ final class TourmalineTests {
             h.assertFalse(placed, "piso seco: não coloca nada");
             for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 1, 6)))
                 h.assertTrue(h.getBlockState(p).is(Blocks.GRAVEL), "nada mudou");
+            h.succeed();
+        });
+        ModGameTests.test("pan_gravel_underwater", h -> {
+            BlockPos pos = new BlockPos(3, 1, 3);
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            ItemStack sieve = new ItemStack(ModItems.SIEVE.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, sieve);
+            RandomSource rng = RandomSource.create(42);
+            int tourmaline = 0, flint = 0;
+            for (int i = 0; i < 100; i++) {
+                h.setBlock(pos, Blocks.GRAVEL);
+                h.setBlock(pos.above(), Blocks.WATER);
+                h.assertTrue(Panning.tryPan(p, sieve, h.absolutePos(pos), true, rng), "garimpo " + i + " deveria funcionar");
+                h.assertTrue(h.getBlockState(pos).is(Blocks.WATER), "o cascalho vira água");
+                for (ItemEntity e : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(pos)).inflate(2))) {
+                    if (e.getItem().is(ModItems.TOURMALINE.get())) tourmaline += e.getItem().getCount();
+                    if (e.getItem().is(Items.FLINT)) flint += e.getItem().getCount();
+                    e.discard();
+                }
+                p.setData(ModAttachments.PAN_READY_AT, 0L); // sem esperar a recarga entre as 100 rodadas
+            }
+            h.assertValueEqual(tourmaline + flint, 100, "um item por garimpo");
+            h.assertTrue(tourmaline >= 1 && flint >= 1, "turmalina (" + tourmaline + ") e pederneira (" + flint + ")");
+            h.assertValueEqual(sieve.getCount(), 1, "a Peneira não se gasta");
+            h.succeed();
+        });
+        ModGameTests.test("pan_requires_conditions", h -> {
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            ItemStack sieve = new ItemStack(ModItems.SIEVE.get());
+            RandomSource rng = RandomSource.create(1);
+            h.setBlock(new BlockPos(2, 1, 2), Blocks.GRAVEL); // sem água em cima
+            h.assertFalse(Panning.tryPan(p, sieve, h.absolutePos(new BlockPos(2, 1, 2)), true, rng), "cascalho seco não garimpa");
+            h.setBlock(new BlockPos(4, 1, 4), Blocks.GRAVEL);
+            h.setBlock(new BlockPos(4, 2, 4), Blocks.WATER);
+            h.assertFalse(Panning.tryPan(p, sieve, h.absolutePos(new BlockPos(4, 1, 4)), false, rng), "fora do rio não garimpa");
+            h.setBlock(new BlockPos(6, 1, 6), Blocks.SAND);
+            h.setBlock(new BlockPos(6, 2, 6), Blocks.WATER);
+            h.assertFalse(Panning.tryPan(p, sieve, h.absolutePos(new BlockPos(6, 1, 6)), true, rng), "areia não garimpa");
+            h.assertTrue(h.getBlockState(new BlockPos(2, 1, 2)).is(Blocks.GRAVEL) && h.getBlockState(new BlockPos(4, 1, 4)).is(Blocks.GRAVEL)
+                    && h.getBlockState(new BlockPos(6, 1, 6)).is(Blocks.SAND), "nada mudou");
+            h.succeed();
+        });
+        ModGameTests.test("pan_cooldown", h -> {
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            ItemStack sieve = new ItemStack(ModItems.SIEVE.get());
+            RandomSource rng = RandomSource.create(1);
+            for (int x : new int[] {3, 5}) {
+                h.setBlock(new BlockPos(x, 1, 3), Blocks.GRAVEL);
+                h.setBlock(new BlockPos(x, 2, 3), Blocks.WATER);
+            }
+            h.assertTrue(Panning.tryPan(p, sieve, h.absolutePos(new BlockPos(3, 1, 3)), true, rng), "primeiro garimpo");
+            h.assertFalse(Panning.tryPan(p, sieve, h.absolutePos(new BlockPos(5, 1, 3)), true, rng), "segundo no mesmo tick: recarga");
+            h.succeed();
+        });
+        ModGameTests.test("sieve_still_throws", h -> {
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SIEVE.get()));
+            BlockPos stone = new BlockPos(3, 1, 3);
+            h.setBlock(stone, Blocks.STONE);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(h.absolutePos(stone)), Direction.UP, h.absolutePos(stone), false);
+            InteractionResult r = p.getMainHandItem().useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, hit));
+            h.assertTrue(r == InteractionResult.PASS, "em bloco que não garimpa a Peneira deixa o arremesso acontecer, deu " + r);
             h.succeed();
         });
     }
