@@ -10,7 +10,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.equipment.Equippable;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.effect.MobEffects;
@@ -32,7 +42,51 @@ public final class WaterPowers {
     /** Arma de água contra criatura de fogo: +50% de dano. */
     public static final float FIRE_CREATURE_BONUS = 1.5f;
 
+    /** Armadura: +25% de nado por peça. */
+    public static final double SWIM_PER_PIECE = 0.25;
+    /** Armadura: +1 de bônus de oxigênio por peça (o fôlego dura (1 + n) vezes: +15 s por peça). */
+    public static final double OXYGEN_PER_PIECE = 1.0;
+    /** Visão noturna do set completo debaixo d'água (renovada a cada segundo). */
+    public static final int NIGHT_VISION_TICKS = 260;
+
     private WaterPowers() {}
+
+    /** Peça de armadura de água: nado e fôlego no slot dela. */
+    @SubscribeEvent
+    public static void onItemAttributes(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!Elements.is(stack, Element.WATER)) return;
+        Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR) return;
+        String slot = equippable.slot().getName();
+        EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(equippable.slot());
+        event.addModifier(NeoForgeMod.SWIM_SPEED, new AttributeModifier(TerraBrasilis.id("water_swim_" + slot), SWIM_PER_PIECE,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE), group);
+        event.addModifier(Attributes.OXYGEN_BONUS, new AttributeModifier(TerraBrasilis.id("water_oxygen_" + slot), OXYGEN_PER_PIECE,
+                AttributeModifier.Operation.ADD_VALUE), group);
+    }
+
+    /** Set completo de água: não se afoga. */
+    @SubscribeEvent
+    public static void onDrown(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypes.DROWN) && hasFullWaterSet(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity().tickCount % 20 == 0) tickArmor(event.getEntity());
+    }
+
+    /** Set completo com a cabeça na água: visão noturna (sem ícone). */
+    public static void tickArmor(LivingEntity entity) {
+        if (hasFullWaterSet(entity) && entity.isEyeInFluid(FluidTags.WATER)) {
+            entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, NIGHT_VISION_TICKS, 0, true, false, false));
+        }
+    }
+
+    public static boolean hasFullWaterSet(LivingEntity entity) {
+        return Elements.countWorn(entity, Element.WATER) >= 4;
+    }
 
     /** Espada, machado e Facão de água: +50% de dano em criaturas de fogo. */
     @SubscribeEvent

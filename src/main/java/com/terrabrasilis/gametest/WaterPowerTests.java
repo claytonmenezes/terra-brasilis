@@ -19,6 +19,11 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import com.terrabrasilis.elemento.WaterPowers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,6 +87,56 @@ final class WaterPowerTests {
             h.assertTrue(plainUnder < land, "picareta sem elemento submersa é mais lenta: " + plainUnder + " vs " + land);
             h.succeed();
         });
+        ModGameTests.test("water_armor_attributes", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+            double swimBase = z.getAttributeBaseValue(NeoForgeMod.SWIM_SPEED);
+            z.setItemSlot(EquipmentSlot.HEAD, water(ModItems.NIOBIUM_STEEL_HELMET.get()));
+            z.setItemSlot(EquipmentSlot.FEET, water(ModItems.NIOBIUM_STEEL_BOOTS.get()));
+            h.runAfterDelay(2, () -> {
+                h.assertTrue(Math.abs(z.getAttributeValue(NeoForgeMod.SWIM_SPEED) - swimBase * 1.5) < 0.001,
+                        "2 peças: nado ×1,5, está " + z.getAttributeValue(NeoForgeMod.SWIM_SPEED));
+                h.assertTrue(Math.abs(z.getAttributeValue(Attributes.OXYGEN_BONUS) - 2.0) < 0.001,
+                        "2 peças: fôlego +2, está " + z.getAttributeValue(Attributes.OXYGEN_BONUS));
+                z.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+                z.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+                h.runAfterDelay(2, () -> {
+                    h.assertTrue(Math.abs(z.getAttributeValue(NeoForgeMod.SWIM_SPEED) - swimBase) < 0.001, "sem peças: nado normal");
+                    h.assertTrue(z.getAttributeValue(Attributes.OXYGEN_BONUS) < 0.001, "sem peças: fôlego normal");
+                    h.succeed();
+                });
+            });
+        });
+        ModGameTests.test("water_set_no_drowning", h -> {
+            Zombie full = armored(h, 1, 4);
+            Zombie three = armored(h, 5, 3);
+            full.hurtServer(h.getLevel(), h.getLevel().damageSources().drown(), 4f);
+            three.hurtServer(h.getLevel(), h.getLevel().damageSources().drown(), 4f);
+            h.assertValueEqual(full.getHealth(), full.getMaxHealth(), "set completo não se afoga");
+            h.assertTrue(three.getHealth() < three.getMaxHealth(), "3 peças ainda se afogam");
+            h.succeed();
+        });
+        ModGameTests.test("water_set_night_vision", h -> {
+            for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(2, y, 2), Blocks.WATER);
+            Zombie under = armored(h, 2, 4);
+            under.baseTick();
+            Zombie dry = armored(h, 6, 4);
+            dry.baseTick();
+            WaterPowers.tickArmor(under);
+            WaterPowers.tickArmor(dry);
+            h.assertTrue(under.hasEffect(MobEffects.NIGHT_VISION), "set completo com a cabeça na água enxerga (visão noturna)");
+            h.assertFalse(dry.hasEffect(MobEffects.NIGHT_VISION), "fora d'água não ganha visão noturna");
+            h.succeed();
+        });
+    }
+
+    /** Zumbi parado com {@code pieces} peças de água (cabeça, peito, pernas, pés); o jogador falso não leva dano nem efeito. */
+    private static Zombie armored(GameTestHelper h, int x, int pieces) {
+        Zombie p = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(x, 1, 2));
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
+                ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
+        for (int i = 0; i < pieces; i++) p.setItemSlot(slots[i], water(items[i]));
+        return p;
     }
 
     /** Pedra em (2,2,2) com a lava em (3,2,2); o jogador quebra a pedra e devolve o bloco onde estava a lava. */
