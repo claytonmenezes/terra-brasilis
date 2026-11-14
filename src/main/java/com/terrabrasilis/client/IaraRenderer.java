@@ -11,5 +11,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 public class IaraRenderer<R extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<IaraEntity, R> {
     public IaraRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, ModEntities.IARA.get());
+        // modelo de ~33 px de altura desenhado a 80% → ~1,65 bloco, próximo da caixa de 1,4
+        withScale(0.8f);
     }
 }
