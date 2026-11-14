@@ -105,7 +105,9 @@ public final class ModLangProviders {
                     + "Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na "
                     + "cabeça, o Saci não rouba você e você ganha o dash do redemoinho.");
             add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
-                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta.");
+                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com cascalho na mão esquerda e os "
+                    + "pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro "
+                    + "e de ouro, areia, argila, nióbio bruto e, nos rios, turmalina.");
             add("jei.terrabrasilis.info.saci_bottle", "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na "
                     + "cabeça) ou use o comando Pra garrafa para guardá-lo. Use a garrafa num bloco para soltá-lo: é o mesmo Saci, "
                     + "e o gorro continua ligado a ele. Dentro da garrafa ele não faz nada.");
@@ -115,7 +117,8 @@ public final class ModLangProviders {
                     + "sentada numa pedra, e canta até a meia-noite: quem escuta é encantado e levado para o fundo. "
                     + "Acerte-a 3 vezes para se soltar. É o molde da infusão de água.");
             add("jei.terrabrasilis.info.tourmaline", "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. "
-                    + "Também dá para garimpar: use a Peneira num cascalho debaixo d'água num rio. É a gema da infusão de água.");
+                    + "Também dá para garimpar: num rio, com cascalho na mão esquerda e a Peneira na direita, segure o botão de usar "
+                    + "com os pés na água. É a gema da infusão de água.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
@@ -220,7 +223,9 @@ public final class ModLangProviders {
                     + "is free. A defeated Saci drops a plain cap. He shows up in forests, savannas and plains. Wearing the cap, "
                     + "the Saci won't steal from you and you get the whirlwind dash.");
             add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
-                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again.");
+                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again. Panning: with gravel in your "
+                    + "off hand and your feet in water, hold use to shake it — each gravel may give flint, iron and gold nuggets, "
+                    + "sand, clay, raw niobium and, in rivers, tourmaline.");
             add("jei.terrabrasilis.info.saci_bottle", "Click your Saci with an empty glass bottle (while wearing his bound cap) "
                     + "or use the Into the bottle command to store him. Use the bottle on a block to release him: same Saci, "
                     + "and the cap stays bound to him. He does nothing inside the bottle.");
@@ -230,7 +235,8 @@ public final class ModLangProviders {
                     + "sitting on a rock, and sings until midnight: whoever hears her is charmed and dragged to the bottom. "
                     + "Hit her 3 times to break free. It is the template for water infusion.");
             add("jei.terrabrasilis.info.tourmaline", "Found on river beds: tourmaline gravel and underwater clusters. "
-                    + "You can also pan for it: use the Sieve on gravel under water in a river. It is the gem for water infusion.");
+                    + "You can also pan for it: in a river, with gravel in your off hand and the Sieve in your main hand, hold use "
+                    + "with your feet in water. It is the gem for water infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");

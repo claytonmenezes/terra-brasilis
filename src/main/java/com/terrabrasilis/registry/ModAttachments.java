@@ -17,10 +17,6 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> DASH_READY_AT = ATTACHMENTS.register(
             "dash_ready_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("ready_at")).build());
 
-    /** Game time a partir do qual o jogador pode garimpar de novo com a Peneira (não salvo). */
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> PAN_READY_AT = ATTACHMENTS.register(
-            "pan_ready_at", () -> AttachmentType.builder(() -> 0L).build());
-
     /** Barra de encantamento da Iara (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> IARA_CHARM = ATTACHMENTS.register(
             "iara_charm", () -> AttachmentType.builder(() -> 0f)

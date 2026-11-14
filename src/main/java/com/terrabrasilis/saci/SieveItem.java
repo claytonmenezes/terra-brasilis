@@ -1,7 +1,6 @@
 package com.terrabrasilis.saci;
 
 import com.terrabrasilis.turmalina.Panning;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -12,11 +11,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
-/** Peneira: arremessável como bola de neve (consome 1, exceto no criativo); usada num cascalho submerso de rio, garimpa. */
+/** Peneira: arremessável como bola de neve (consome 1, exceto no criativo); com cascalho na outra mão, na água, garimpa. */
 public class SieveItem extends Item {
     public SieveItem(Properties properties) {
         super(properties);
@@ -25,6 +25,11 @@ public class SieveItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // garimpo: cascalho na mão esquerda, peneira na direita, de pés na água → segura e chacoalha
+        if (hand == InteractionHand.MAIN_HAND && Panning.canPan(player)) {
+            player.startUsingItem(hand);
+            return InteractionResult.CONSUME;
+        }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
                 0.5f, 0.4f / (level.getRandom().nextFloat() * 0.4f + 0.8f));
         if (level instanceof ServerLevel server) {
@@ -34,15 +39,28 @@ public class SieveItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Garimpo: num cascalho debaixo d'água, num rio. Em qualquer outro bloco, PASS deixa o arremesso acontecer. */
     @Override
-    public InteractionResult useOn(UseOnContext context) {
-        if (!(context.getLevel() instanceof ServerLevel level) || !(context.getPlayer() instanceof ServerPlayer player)) {
-            return InteractionResult.PASS;
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return 72000;
+    }
+
+    @Override
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BRUSH;
+    }
+
+    /** Chacoalhando: a cada 2 s um cascalho da mão esquerda é lavado; sem cascalho ou fora d'água, para. */
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        if (!(level instanceof ServerLevel server) || !(entity instanceof ServerPlayer player)) return;
+        if (!Panning.canPan(player)) {
+            player.stopUsingItem();
+            return;
         }
-        BlockPos pos = context.getClickedPos();
-        boolean inRiver = level.getBiome(pos).is(BiomeTags.IS_RIVER);
-        return Panning.tryPan(player, context.getItemInHand(), pos, inRiver, level.getRandom())
-                ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        int used = getUseDuration(stack, entity) - remainingUseDuration;
+        Panning.shakeEffects(player, used);
+        if (used > 0 && used % Panning.PAN_TICKS == 0) {
+            Panning.panOnce(player, server.getBiome(player.blockPosition()).is(BiomeTags.IS_RIVER), server.getRandom());
+        }
     }
 }
