@@ -48,6 +48,18 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.fire", "Peitoral de Aço de Nióbio Ígneo");
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Calças de Aço de Nióbio Ígneas");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Botas de Aço de Nióbio Ígneas");
+            addItem(ModItems.IARA_COMB, "Pente da Iara");
+            add("element.terrabrasilis.water", "Aquático");
+            add("item.terrabrasilis.niobium_steel_sword.water", "Espada de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_pickaxe.water", "Picareta de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_axe.water", "Machado de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_shovel.water", "Pá de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_hoe.water", "Enxada de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_machete.water", "Facão de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_helmet.water", "Capacete de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_chestplate.water", "Peitoral de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_leggings.water", "Calças de Aço de Nióbio Aquáticas");
+            add("item.terrabrasilis.niobium_steel_boots.water", "Botas de Aço de Nióbio Aquáticas");
             addItem(ModItems.RAW_NIOBIUM, "Nióbio Bruto");
             addItem(ModItems.NIOBIUM_INGOT, "Lingote de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Lingote de Aço de Nióbio");
@@ -97,6 +109,11 @@ public final class ModLangProviders {
                     + "e o gorro continua ligado a ele. Dentro da garrafa ele não faz nada.");
             add("jei.terrabrasilis.info.topaz", "Encontrado nas montanhas: cristais de topázio nas encostas de pedra e geodos de "
                     + "rocha com topázio um pouco abaixo da superfície. É a gema da infusão de fogo.");
+            add("jei.terrabrasilis.info.iara_comb", "Cai da Iara derrotada. A Iara aparece ao entardecer na beira dos rios, "
+                    + "sentada numa pedra, e canta até a meia-noite: quem escuta é encantado e levado para o fundo. "
+                    + "Acerte-a 3 vezes para se soltar. É o molde da infusão de água.");
+            add("jei.terrabrasilis.info.tourmaline", "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. "
+                    + "Também dá para garimpar: use a Peneira num cascalho debaixo d'água num rio. É a gema da infusão de água.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
@@ -144,6 +161,18 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.fire", "Fiery Niobium Steel Chestplate");
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Fiery Niobium Steel Leggings");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Fiery Niobium Steel Boots");
+            addItem(ModItems.IARA_COMB, "Iara's Comb");
+            add("element.terrabrasilis.water", "Aquatic");
+            add("item.terrabrasilis.niobium_steel_sword.water", "Aquatic Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.water", "Aquatic Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.water", "Aquatic Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.water", "Aquatic Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.water", "Aquatic Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.water", "Aquatic Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.water", "Aquatic Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.water", "Aquatic Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.water", "Aquatic Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.water", "Aquatic Niobium Steel Boots");
             addItem(ModItems.RAW_NIOBIUM, "Raw Niobium");
             addItem(ModItems.NIOBIUM_INGOT, "Niobium Ingot");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Niobium Steel Ingot");
@@ -193,6 +222,11 @@ public final class ModLangProviders {
                     + "and the cap stays bound to him. He does nothing inside the bottle.");
             add("jei.terrabrasilis.info.topaz", "Found in mountains: topaz crystals on stony slopes and geodes of topaz rock a "
                     + "little below the surface. It is the gem for fire infusion.");
+            add("jei.terrabrasilis.info.iara_comb", "Dropped by a defeated Iara. The Iara appears at dusk on river banks, "
+                    + "sitting on a rock, and sings until midnight: whoever hears her is charmed and dragged to the bottom. "
+                    + "Hit her 3 times to break free. It is the template for water infusion.");
+            add("jei.terrabrasilis.info.tourmaline", "Found on river beds: tourmaline gravel and underwater clusters. "
+                    + "You can also pan for it: use the Sieve on gravel under water in a river. It is the gem for water infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");

@@ -80,7 +80,7 @@ public class ModRecipeProvider extends RecipeProvider {
         b.unlockedBy(getHasName(material), has(material)).save(output);
     }
 
-    /** Infusão de fogo (mesa de ferraria) e duplicação do Olho do Boitatá. */
+    /** Infusões de fogo e de água (mesa de ferraria) e duplicação dos moldes. */
     private void elements() {
         output.accept(key("fire_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
                 Ingredient.of(ModItems.BOITATA_EYE.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
@@ -90,6 +90,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("TET").pattern("TMT").pattern("TTT")
                 .unlockedBy("has_boitata_eye", has(ModItems.BOITATA_EYE.get()))
                 .save(output, key("boitata_eye_duplication"));
+        output.accept(key("water_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
+                Ingredient.of(ModItems.IARA_COMB.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
+                Ingredient.of(ModItems.TOURMALINE.get()), Element.WATER), null);
+        shaped(RecipeCategory.MISC, ModItems.IARA_COMB.get(), 2)
+                .define('T', ModItems.TOURMALINE.get()).define('C', ModItems.IARA_COMB.get()).define('P', Items.PRISMARINE)
+                .pattern("TCT").pattern("TPT").pattern("TTT")
+                .unlockedBy("has_iara_comb", has(ModItems.IARA_COMB.get()))
+                .save(output, key("iara_comb_duplication"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

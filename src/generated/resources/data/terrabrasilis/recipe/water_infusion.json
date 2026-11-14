@@ -1,0 +1,7 @@
+{
+  "type": "terrabrasilis:element_infusion",
+  "addition": "terrabrasilis:tourmaline",
+  "base": "#terrabrasilis:upgradeable/niobium_steel",
+  "element": "water",
+  "template": "terrabrasilis:iara_comb"
+}

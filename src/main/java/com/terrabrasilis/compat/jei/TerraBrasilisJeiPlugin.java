@@ -34,5 +34,7 @@ public class TerraBrasilisJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(ModItems.SACI_BOTTLE.get(), Component.translatable("jei.terrabrasilis.info.saci_bottle"));
         registration.addIngredientInfo(ModItems.SIEVE.get(), Component.translatable("jei.terrabrasilis.info.sieve"));
         registration.addIngredientInfo(ModItems.TOPAZ.get(), Component.translatable("jei.terrabrasilis.info.topaz"));
+        registration.addIngredientInfo(ModItems.IARA_COMB.get(), Component.translatable("jei.terrabrasilis.info.iara_comb"));
+        registration.addIngredientInfo(ModItems.TOURMALINE.get(), Component.translatable("jei.terrabrasilis.info.tourmaline"));
     }
 }
