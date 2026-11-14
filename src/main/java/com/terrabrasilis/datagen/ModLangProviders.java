@@ -49,6 +49,8 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Calças de Aço de Nióbio Ígneas");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Botas de Aço de Nióbio Ígneas");
             addItem(ModItems.IARA_COMB, "Pente da Iara");
+            add("entity.terrabrasilis.iara", "Iara");
+            addItem(ModItems.IARA_SPAWN_EGG, "Ovo Gerador da Iara");
             add("element.terrabrasilis.water", "Aquático");
             add("item.terrabrasilis.niobium_steel_sword.water", "Espada de Aço de Nióbio Aquática");
             add("item.terrabrasilis.niobium_steel_pickaxe.water", "Picareta de Aço de Nióbio Aquática");
@@ -162,6 +164,8 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Fiery Niobium Steel Leggings");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Fiery Niobium Steel Boots");
             addItem(ModItems.IARA_COMB, "Iara's Comb");
+            add("entity.terrabrasilis.iara", "Iara");
+            addItem(ModItems.IARA_SPAWN_EGG, "Iara Spawn Egg");
             add("element.terrabrasilis.water", "Aquatic");
             add("item.terrabrasilis.niobium_steel_sword.water", "Aquatic Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.water", "Aquatic Niobium Steel Pickaxe");
