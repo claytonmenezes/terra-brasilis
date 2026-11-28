@@ -18,7 +18,7 @@ import snownee.jade.api.WailaPlugin;
 public class TerraBrasilisJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerEntityDataProvider(SaciJadeProvider.INSTANCE, SaciEntity.class);
+        registration.registerEntityDataProvider(SaciJadeServerData.INSTANCE, SaciEntity.class);
     }
 
     @Override
