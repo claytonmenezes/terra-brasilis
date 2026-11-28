@@ -29,6 +29,10 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
             addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
+            add("jade.terrabrasilis.saci.owner", "Dono: %s");
+            add("jade.terrabrasilis.saci.owner_offline", "Dono: (fora do jogo)");
+            add("jade.terrabrasilis.saci.command", "Comando: %s");
+            add("jade.terrabrasilis.saci.stolen", "Roubou: %s× %s");
             addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Crosta de Lava");
             addItem(ModItems.TOURMALINE, "Turmalina");
             addItem(ModItems.TOURMALINE_CLUSTER, "Cristal de Turmalina");
@@ -148,6 +152,10 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
             addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
+            add("jade.terrabrasilis.saci.owner", "Owner: %s");
+            add("jade.terrabrasilis.saci.owner_offline", "Owner: (offline)");
+            add("jade.terrabrasilis.saci.command", "Command: %s");
+            add("jade.terrabrasilis.saci.stolen", "Stole: %s× %s");
             addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Lava Crust");
             addItem(ModItems.TOURMALINE, "Tourmaline");
             addItem(ModItems.TOURMALINE_CLUSTER, "Tourmaline Cluster");

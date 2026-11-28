@@ -1,5 +1,6 @@
 package com.terrabrasilis.compat.jade;
 
+import com.terrabrasilis.saci.SaciEntity;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
@@ -13,9 +14,11 @@ import snownee.jade.api.WailaPlugin;
 public class TerraBrasilisJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
+        registration.registerEntityDataProvider(SaciJadeProvider.INSTANCE, SaciEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
+        registration.registerEntityComponent(SaciJadeProvider.INSTANCE, SaciEntity.class);
     }
 }
