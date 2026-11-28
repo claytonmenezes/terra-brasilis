@@ -5,6 +5,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.terrabrasilis.iara.goal.IaraAttackGoal;
 import com.terrabrasilis.iara.goal.IaraReturnHomeGoal;
@@ -60,6 +61,9 @@ public class IaraEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_DIVE = RawAnimation.begin().thenPlayAndHold("dive");
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(IaraEntity.class, EntityDataSerializers.INT);
+    /** ID de entidade do jogador agarrado (para a câmera em terceira pessoa no cliente); {@link #NO_GRAB} = ninguém. */
+    private static final EntityDataAccessor<Integer> GRABBED_ID = SynchedEntityData.defineId(IaraEntity.class, EntityDataSerializers.INT);
+    public static final int NO_GRAB = -1;
     private static final EntityDataAccessor<Boolean> SINGING = SynchedEntityData.defineId(IaraEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -70,6 +74,10 @@ public class IaraEntity extends Monster implements GeoEntity {
     private int diveTicks;
     private @Nullable ServerPlayer grabbed;
     private int grabHits;
+    /** Só no cliente: 0 = em pé, 1 = deitada de bruços nadando. */
+    private float swimAmount, swimAmountO;
+    /** Velocidade guiada pela perseguição neste tick (só servidor). */
+    private boolean steering;
 
     public IaraEntity(EntityType<? extends IaraEntity> type, Level level) {
         super(type, level);
@@ -104,6 +112,7 @@ public class IaraEntity extends Monster implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(STATE, IaraState.SEATED.ordinal());
         builder.define(SINGING, false);
+        builder.define(GRABBED_ID, NO_GRAB);
     }
 
     @Override
@@ -116,9 +125,20 @@ public class IaraEntity extends Monster implements GeoEntity {
         return false;
     }
 
+    /** O IaraAttackGoal guiou a velocidade neste tick: o travel só aplica o movimento, sem acelerar nem frear. */
+    public void steerThisTick() {
+        steering = true;
+    }
+
     /** Na água nada rápido (como o axolote); em terra anda devagar. */
     @Override
     public void travel(Vec3 input) {
+        if (isInWater() && steering) {
+            steering = false;
+            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+            return;
+        }
+        steering = false;
         if (isInWater()) {
             moveRelative(getSpeed() * 4.0f, input);
             move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
@@ -126,6 +146,10 @@ public class IaraEntity extends Monster implements GeoEntity {
         } else {
             super.travel(input);
         }
+    }
+
+    public float getSwimAmount(float partialTick) {
+        return net.minecraft.util.Mth.lerp(partialTick, swimAmountO, swimAmount);
     }
 
     public IaraState getState() {
@@ -159,6 +183,10 @@ public class IaraEntity extends Monster implements GeoEntity {
         updateSinging();
     }
 
+    public int getGrabbedId() {
+        return entityData.get(GRABBED_ID);
+    }
+
     public @Nullable ServerPlayer getGrabbed() {
         return grabbed;
     }
@@ -167,11 +195,12 @@ public class IaraEntity extends Monster implements GeoEntity {
     public void grab(ServerPlayer player) {
         if (grabbed != null) return;
         grabbed = player;
+        entityData.set(GRABBED_ID, player.getId());
         grabHits = 0;
         IaraCharm.registerGrab(player, this);
         IaraCharm.set(player, 0f);
         setState(IaraState.GRABBING);
-        triggerAnim("main", "attack");
+        triggerAnim("strike", "attack");
     }
 
     /** Solta o agarrado; {@code stun}: escapou sem matá-la, fica atordoado. */
@@ -179,6 +208,7 @@ public class IaraEntity extends Monster implements GeoEntity {
         ServerPlayer p = grabbed;
         if (p == null) return;
         grabbed = null;
+        entityData.set(GRABBED_ID, NO_GRAB);
         IaraCharm.unregisterGrab(p, this);
         if (stun && p.isAlive()) p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, IaraCharm.NAUSEA_TICKS));
     }
@@ -240,6 +270,13 @@ public class IaraEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide()) {
+            // de bruços quando nada (luta, volta para a pedra, mergulho de ida); o renderer inclina o corpo
+            swimAmountO = swimAmount;
+            IaraState s = getState();
+            boolean swimming = isInWater() && (s == IaraState.FIGHTING || s == IaraState.RETURNING || s == IaraState.LEAVING);
+            swimAmount = swimming ? Math.min(1f, swimAmount + 0.1f) : Math.max(0f, swimAmount - 0.1f);
+        }
         if (level() instanceof ServerLevel server) {
             bossEvent.setProgress(getHealth() / getMaxHealth());
             if (songPause > 0 && --songPause == 0) updateSinging();
@@ -307,7 +344,10 @@ public class IaraEntity extends Monster implements GeoEntity {
                 case FIGHTING, RETURNING -> ANIM_SWIM;
                 case LEAVING -> ANIM_DIVE;
             });
-        }).triggerableAnim("attack", ANIM_ATTACK));
+        }));
+        // golpe num controlador próprio: o nado (cauda, cabeça) continua enquanto ela arranha
+        controllers.add(new AnimationController<IaraEntity>("strike", 0, test -> PlayState.STOP)
+                .triggerableAnim("attack", ANIM_ATTACK));
     }
 
     @Override

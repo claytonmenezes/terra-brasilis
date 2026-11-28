@@ -25,6 +25,8 @@ public class TerraBrasilisClient {
         modBus.addListener(TerraBrasilisClient::onClientSetup);
         modBus.addListener(IaraCharmHud::register);
         ModKeyMappings.register(modBus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.terrabrasilis.client.SmithingArmorPreview::onScreenRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.terrabrasilis.client.IaraGrabCamera::onClientTick);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {

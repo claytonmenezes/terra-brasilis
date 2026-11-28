@@ -1,5 +1,7 @@
 package com.terrabrasilis.gametest;
 
+import com.terrabrasilis.iara.goal.IaraAttackGoal;
+
 import com.terrabrasilis.iara.IaraEntity;
 import com.terrabrasilis.iara.IaraState;
 import com.terrabrasilis.registry.ModEntities;
@@ -178,6 +180,17 @@ final class IaraTests {
             h.assertTrue(iara.getGrabbed() == p, "dano no agarrado não solta");
             h.succeed();
         });
+        ModGameTests.test("grabbed_id_synced", h -> {
+            dusk(h);
+            IaraEntity iara = seated(h, new BlockPos(3, 1, 3));
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(4, 1, 3));
+            h.assertValueEqual(iara.getGrabbedId(), IaraEntity.NO_GRAB, "sem agarrado");
+            iara.grab(p);
+            h.assertValueEqual(iara.getGrabbedId(), p.getId(), "o cliente sabe quem está agarrado (câmera em terceira pessoa)");
+            iara.release(true);
+            h.assertValueEqual(iara.getGrabbedId(), IaraEntity.NO_GRAB, "solto: limpa");
+            h.succeed();
+        });
         ModGameTests.test("three_hits_release", h -> {
             dusk(h);
             IaraEntity iara = seated(h, new BlockPos(3, 1, 3));
@@ -241,6 +254,31 @@ final class IaraTests {
             IaraCharm.registerExtraPlayer(iara, p);
             float start = p.getHealth();
             h.succeedWhen(() -> h.assertTrue(p.getHealth() < start, "a Iara ataca quem está na água"));
+        });
+        ModGameTests.test("iara_chase_speed", h -> {
+            h.assertValueEqual(IaraAttackGoal.chaseSpeed(0), IaraAttackGoal.BASE_SWIM_SPEED, "parado: velocidade base");
+            h.assertTrue(Math.abs(IaraAttackGoal.chaseSpeed(0.5) - 0.6) < 1e-6, "nadando a 0,5 b/t: ela a 0,6 (20% a mais)");
+            h.assertTrue(IaraAttackGoal.BASE_SWIM_SPEED >= 1.2 * IaraAttackGoal.PLAYER_SPRINT_SWIM, "base: 20% acima do nado em sprint");
+            var tracker = new IaraAttackGoal.SpeedTracker();
+            Vec3 pos = Vec3.ZERO;
+            for (int i = 0; i < 40; i++) tracker.update(pos = pos.add(0.5, 0, 0));
+            h.assertTrue(Math.abs(tracker.speed() - 0.5) < 0.02, "mede a velocidade do alvo: " + tracker.speed());
+            h.succeed();
+        });
+        ModGameTests.test("iara_swims_fast_to_swimmer", h -> {
+            dusk(h);
+            pool(h);
+            IaraEntity iara = h.spawn(ModEntities.IARA.get(), new BlockPos(0, 1, 0));
+            iara.setHome(h.absolutePos(new BlockPos(0, 1, 0)));
+            iara.setState(IaraState.FIGHTING);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(7, 1, 7));
+            IaraCharm.registerExtraPlayer(iara, p);
+            Vec3 start = iara.position();
+            h.runAfterDelay(10, () -> {
+                double moved = iara.position().subtract(start).horizontalDistance();
+                h.assertTrue(moved >= 2.0, "em 10 ticks nada pelo menos 2 blocos rumo ao jogador: " + moved);
+                h.succeed();
+            });
         });
         ModGameTests.test("iara_returns_when_alone", 220, h -> {
             dusk(h);

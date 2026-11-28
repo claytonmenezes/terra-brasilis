@@ -269,28 +269,31 @@ anims = {
     "animations": {
         "sit_comb": {"loop": True, "animation_length": 3.0, "bones": seated(COMB)},
         "sing": {"loop": True, "animation_length": 4.0, "bones": seated(SING)},
+        # deitada de bruços no nado: quem inclina o corpo inteiro é o IaraRenderer (rotação no osso raiz não
+        # aparece no jogo); aqui só cauda, braços e a cabeça erguida olhando para a frente
         "swim": {"loop": True, "animation_length": 1.0, "bones": {
-            "root": {"rotation": {"0.0": [-80, 0, 0]}},
             "tail_1": {"rotation": {"0.0": [sway(360, 12), 0, 0]}},
             "tail_2": {"rotation": {"0.0": [sway(360, 18, -60), 0, 0]}},
             "tail_3": {"rotation": {"0.0": [sway(360, 22, -120), 0, 0]}},
             "fin": {"rotation": {"0.0": [sway(360, 25, -180), 0, 0]}},
             "arm_right": {"rotation": {"0.0": [10, 0, 15]}},
             "arm_left": {"rotation": {"0.0": [10, 0, -15]}},
-            "head": {"rotation": {"0.0": [60, 0, 0]}},
+            "head": {"rotation": {"0.0": [-60, 0, 0]}},
         }},
         "grab": {"loop": True, "animation_length": 1.0, "bones": {
-            "arm_right": {"rotation": {"0.0": [90, 0, 10]}},
-            "arm_left": {"rotation": {"0.0": [90, 0, -10]}},
+            "arm_right": {"rotation": {"0.0": [-90, 0, 10]}},
+            "arm_left": {"rotation": {"0.0": [-90, 0, -10]}},
             "tail_1": {"rotation": {"0.0": [sway(360, 15), 0, 0]}},
             "tail_2": {"rotation": {"0.0": [sway(360, 20, -60), 0, 0]}},
             "fin": {"rotation": {"0.0": [sway(360, 25, -120), 0, 0]}},
         }},
-        "attack": {"animation_length": 0.4, "bones": {
-            "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.15": [120, 0, -20], "0.4": [0, 0, 0]}}}},
+        # arranhão com as duas mãos (X negativo = braço para a frente, como no jogo; controlador próprio "strike")
+        "attack": {"animation_length": 0.5, "bones": {
+            "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.15": [-160, 0, 20], "0.3": [-30, 0, -10], "0.5": [0, 0, 0]}},
+            "arm_left": {"rotation": {"0.0": [0, 0, 0], "0.1": [0, 0, 0], "0.25": [-160, 0, -20], "0.4": [-30, 0, 10],
+                                      "0.5": [0, 0, 0]}}}},
         "dive": {"loop": "hold_on_last_frame", "animation_length": 1.5, "bones": {
-            "root": {"rotation": {"0.0": [0, 0, 0], "0.6": [-90, 0, 0]},
-                     "position": {"0.0": [0, 0, 0], "1.5": [0, -24, 0]}}}},
+            "root": {"position": {"0.0": [0, 0, 0], "1.5": [0, -24, 0]}}}},
     },
 }
 
