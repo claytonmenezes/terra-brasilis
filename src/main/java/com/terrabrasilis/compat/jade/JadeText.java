@@ -1,6 +1,11 @@
 package com.terrabrasilis.compat.jade;
 
+import com.terrabrasilis.elemento.Element;
+import com.terrabrasilis.elemento.Elements;
+import com.terrabrasilis.elemento.LavaCrustBlock;
 import com.terrabrasilis.iara.IaraState;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.HolderLookup;
@@ -37,6 +42,28 @@ public final class JadeText {
     /** Boitatá: "Voltando para a terra" quando está indo embora; nulo senão. */
     public static @Nullable Component boitataLeaving(boolean leaving) {
         return leaving ? Component.translatable(P + "boitata.leaving") : null;
+    }
+
+    /** Crosta de Lava: estágio (idade + 1) de 4; no último, o aviso de que vai virar lava. */
+    public static List<Component> crustLines(int age) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable(P + "crust.stage", age + 1));
+        if (age >= LavaCrustBlock.MAX_AGE) lines.add(Component.translatable(P + "crust.melting"));
+        return lines;
+    }
+
+    /** Armadura infusionada: uma linha por elemento vestido ("Fogo 2/4", "Água 4/4 (set completo)"). */
+    public static List<Component> armorLines(LivingEntity entity) {
+        List<Component> lines = new ArrayList<>();
+        for (Element element : Element.values()) {
+            int pieces = Elements.countWorn(entity, element);
+            if (pieces <= 0) continue;
+            Component name = Component.translatable(P + "element." + element.getSerializedName())
+                    .withStyle(element == Element.FIRE ? ChatFormatting.GOLD : ChatFormatting.AQUA);
+            lines.add(pieces >= 4 ? Component.translatable(P + "armor.full", name)
+                    : Component.translatable(P + "armor.pieces", name, pieces));
+        }
+        return lines;
     }
 
     /** Saci: dono (ou "fora do jogo"), comando e item roubado, a partir de {@link SaciJadeData}. */

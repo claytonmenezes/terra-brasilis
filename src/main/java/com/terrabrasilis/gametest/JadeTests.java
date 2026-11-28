@@ -2,7 +2,15 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.compat.jade.JadeText;
 import com.terrabrasilis.compat.jade.SaciJadeData;
+import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.iara.IaraState;
+import com.terrabrasilis.registry.ModDataComponents;
+import com.terrabrasilis.registry.ModItems;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Item;
+import org.jspecify.annotations.Nullable;
 import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.saci.SaciCommand;
 import com.terrabrasilis.saci.SaciEntity;
@@ -80,6 +88,57 @@ final class JadeTests {
             assertKey(h, JadeText.boitataLeaving(true), "jade.terrabrasilis.boitata.leaving");
             h.succeed();
         });
+        ModGameTests.test("jade_crust_stage", h -> {
+            List<Component> fresh = JadeText.crustLines(0);
+            h.assertValueEqual(fresh.size(), 1, "estágio 1: uma linha");
+            assertKey(h, fresh.get(0), "jade.terrabrasilis.crust.stage");
+            h.assertValueEqual(arg(fresh.get(0), 0), 1, "estágio 1/4");
+            List<Component> last = JadeText.crustLines(3);
+            h.assertValueEqual(last.size(), 2, "estágio 4: estágio + aviso");
+            h.assertValueEqual(arg(last.get(0), 0), 4, "estágio 4/4");
+            assertKey(h, last.get(1), "jade.terrabrasilis.crust.melting");
+            h.succeed();
+        });
+        ModGameTests.test("jade_armor_lines", h -> {
+            Zombie fire = dressed(h, 1, Element.FIRE, Element.FIRE, null, null);
+            List<Component> f = JadeText.armorLines(fire);
+            h.assertValueEqual(f.size(), 1, "2 peças de fogo: " + f);
+            assertKey(h, f.get(0), "jade.terrabrasilis.armor.pieces");
+            assertKey(h, (Component) arg(f.get(0), 0), "jade.terrabrasilis.element.fire");
+            h.assertValueEqual(arg(f.get(0), 1), 2, "2/4");
+            Zombie water = dressed(h, 3, Element.WATER, Element.WATER, Element.WATER, Element.WATER);
+            List<Component> w = JadeText.armorLines(water);
+            assertKey(h, w.get(0), "jade.terrabrasilis.armor.full");
+            assertKey(h, (Component) arg(w.get(0), 0), "jade.terrabrasilis.element.water");
+            Zombie plain = dressed(h, 5, null, null, null, null);
+            h.assertValueEqual(JadeText.armorLines(plain).size(), 0, "sem elemento: sem linhas");
+            h.succeed();
+        });
+        ModGameTests.test("jade_armor_mixed_elements", h -> {
+            Zombie z = dressed(h, 1, Element.FIRE, Element.FIRE, Element.WATER, Element.WATER);
+            List<Component> lines = JadeText.armorLines(z);
+            h.assertValueEqual(lines.size(), 2, "uma linha por elemento: " + lines);
+            assertKey(h, (Component) arg(lines.get(0), 0), "jade.terrabrasilis.element.fire");
+            assertKey(h, (Component) arg(lines.get(1), 0), "jade.terrabrasilis.element.water");
+            h.assertValueEqual(arg(lines.get(1), 1), 2, "água 2/4");
+            h.succeed();
+        });
+    }
+
+    /** Zumbi parado com as peças de nióbio (cabeça, peito, pernas, pés) do elemento dado; nulo = sem a peça. */
+    private static Zombie dressed(GameTestHelper h, int x, @Nullable Element head, @Nullable Element chest,
+                                  @Nullable Element legs, @Nullable Element feet) {
+        Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(x, 1, 2));
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
+                ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
+        Element[] elements = {head, chest, legs, feet};
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = new ItemStack(items[i]);
+            if (elements[i] != null) stack.set(ModDataComponents.ELEMENT.get(), elements[i]);
+            z.setItemSlot(slots[i], stack);
+        }
+        return z;
     }
 
     private static List<Component> saciLines(GameTestHelper h, SaciEntity saci) {

@@ -37,6 +37,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.iara.leaving", "Indo embora");
             add("jade.terrabrasilis.iara.charm", "Seu encantamento: %s%%");
             add("jade.terrabrasilis.boitata.leaving", "Voltando para a terra");
+            add("jade.terrabrasilis.crust.stage", "Esfriada — estágio %s/4");
+            add("jade.terrabrasilis.crust.melting", "Volta a ser lava em breve");
+            add("jade.terrabrasilis.armor.pieces", "%s %s/4");
+            add("jade.terrabrasilis.armor.full", "%s 4/4 (set completo)");
+            add("jade.terrabrasilis.element.fire", "Fogo");
+            add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.saci.owner", "Dono: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Dono: (fora do jogo)");
             add("jade.terrabrasilis.saci.command", "Comando: %s");
@@ -168,6 +174,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.iara.leaving", "Leaving");
             add("jade.terrabrasilis.iara.charm", "Your charm: %s%%");
             add("jade.terrabrasilis.boitata.leaving", "Returning to the earth");
+            add("jade.terrabrasilis.crust.stage", "Cooled — stage %s/4");
+            add("jade.terrabrasilis.crust.melting", "Turning back into lava soon");
+            add("jade.terrabrasilis.armor.pieces", "%s %s/4");
+            add("jade.terrabrasilis.armor.full", "%s 4/4 (full set)");
+            add("jade.terrabrasilis.element.fire", "Fire");
+            add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.saci.owner", "Owner: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Owner: (offline)");
             add("jade.terrabrasilis.saci.command", "Command: %s");

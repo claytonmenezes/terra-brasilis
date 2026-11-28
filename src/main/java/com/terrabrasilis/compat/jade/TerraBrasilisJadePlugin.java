@@ -1,6 +1,8 @@
 package com.terrabrasilis.compat.jade;
 
 import com.terrabrasilis.boitata.BoitataEntity;
+import com.terrabrasilis.elemento.LavaCrustBlock;
+import net.minecraft.world.entity.LivingEntity;
 import com.terrabrasilis.iara.IaraEntity;
 import com.terrabrasilis.saci.SaciEntity;
 import snownee.jade.api.IWailaClientRegistration;
@@ -24,5 +26,7 @@ public class TerraBrasilisJadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(SaciJadeProvider.INSTANCE, SaciEntity.class);
         registration.registerEntityComponent(IaraJadeProvider.INSTANCE, IaraEntity.class);
         registration.registerEntityComponent(BoitataJadeProvider.INSTANCE, BoitataEntity.class);
+        registration.registerEntityComponent(ElementArmorJadeProvider.INSTANCE, LivingEntity.class);
+        registration.registerBlockComponent(LavaCrustJadeProvider.INSTANCE, LavaCrustBlock.class);
     }
 }
