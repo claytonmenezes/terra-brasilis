@@ -2,6 +2,7 @@ package com.terrabrasilis.registry;
 
 import net.minecraft.world.level.material.PushReaction;
 
+import com.terrabrasilis.elemento.LavaCrustBlock;
 import com.terrabrasilis.topazio.TopazClusterBlock;
 import com.terrabrasilis.turmalina.TourmalineClusterBlock;
 import net.minecraft.util.ColorRGBA;
@@ -56,6 +57,11 @@ public final class ModBlocks {
                     .instrument(NoteBlockInstrument.SNARE).strength(0.6f).sound(SoundType.GRAVEL));
     public static final DeferredBlock<Block> TOURMALINE_BLOCK = BLOCKS.registerSimpleBlock("tourmaline_block",
             p -> p.mapColor(MapColor.COLOR_CYAN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
+
+    /** Crosta de Lava: a lava parada esfriada pelas botas de água; racha e volta a ser lava. Sem item, sem drop. */
+    public static final DeferredBlock<LavaCrustBlock> LAVA_CRUST = BLOCKS.registerBlock("lava_crust", LavaCrustBlock::new,
+            p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.5f).sound(SoundType.BASALT).lightLevel(s -> 3)
+                    .noLootTable().pushReaction(PushReaction.IMMOVEABLE).isValidSpawn((s, l, pos, t) -> false));
 
     private ModBlocks() {}
 

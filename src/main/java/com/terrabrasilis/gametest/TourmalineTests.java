@@ -107,11 +107,15 @@ final class TourmalineTests {
             h.setBlock(new BlockPos(2, 1, 2), Blocks.WATER);
             ServerPlayer wet = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
             ServerPlayer dry = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(5, 1, 5));
-            h.assertFalse(Panning.canPan(wet), "sem cascalho na mão esquerda não garimpa");
-            wet.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.GRAVEL, 4));
-            dry.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.GRAVEL, 4));
-            h.assertTrue(Panning.canPan(wet), "cascalho na esquerda e pés na água: garimpa");
+            wet.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get()));
+            dry.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get()));
+            h.assertFalse(Panning.canPan(wet), "sem cascalho na mão direita não garimpa");
+            wet.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GRAVEL, 4));
+            dry.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GRAVEL, 4));
+            h.assertTrue(Panning.canPan(wet), "peneira na esquerda, cascalho na direita e pés na água: garimpa");
             h.assertFalse(Panning.canPan(dry), "fora d'água não garimpa");
+            wet.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+            h.assertFalse(Panning.canPan(wet), "sem a peneira na mão esquerda não garimpa");
             h.succeed();
         });
         ModGameTests.test("pan_roll_table", h -> {
@@ -137,31 +141,49 @@ final class TourmalineTests {
         ModGameTests.test("pan_once_consumes_gravel", h -> {
             h.setBlock(new BlockPos(2, 1, 2), Blocks.WATER);
             ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
-            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.GRAVEL, 3));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GRAVEL, 3));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get()));
             Panning.panOnce(p, true, RandomSource.create(1));
-            h.assertValueEqual(p.getOffhandItem().getCount(), 2, "um cascalho a menos");
+            h.assertValueEqual(p.getMainHandItem().getCount(), 2, "um cascalho a menos");
             h.succeed();
         });
         ModGameTests.test("sieve_use_starts_panning", h -> {
             h.setBlock(new BlockPos(2, 1, 2), Blocks.WATER);
             ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SIEVE.get()));
-            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.GRAVEL, 2));
-            ItemStack sieve = p.getMainHandItem();
-            sieve.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GRAVEL, 2));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get()));
+            ItemStack sieve = p.getOffhandItem();
+            sieve.use(h.getLevel(), p, InteractionHand.OFF_HAND);
             h.assertTrue(p.isUsingItem(), "segura a peneira chacoalhando");
             h.assertValueEqual(sieve.getCount(), 1, "a peneira não foi arremessada");
             int duration = sieve.getUseDuration(p);
             for (int t = 1; t <= Panning.PAN_TICKS; t++) sieve.onUseTick(h.getLevel(), p, duration - t);
-            h.assertValueEqual(p.getOffhandItem().getCount(), 1, "a cada 2 s um cascalho vira achado");
+            h.assertValueEqual(p.getMainHandItem().getCount(), 1, "a cada 2 s um cascalho vira achado");
             h.succeed();
         });
-        ModGameTests.test("sieve_without_gravel_throws", h -> {
+        ModGameTests.test("sieve_offhand_never_throws", h -> {
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get(), 2));
+            var result = p.getOffhandItem().use(h.getLevel(), p, InteractionHand.OFF_HAND);
+            h.assertFalse(result.consumesAction(), "na mão esquerda, sem garimpo, a peneira não faz nada: " + result);
+            h.assertFalse(p.isUsingItem(), "sem cascalho não garimpa");
+            h.assertValueEqual(p.getOffhandItem().getCount(), 2, "a peneira não foi arremessada");
+            h.succeed();
+        });
+        ModGameTests.test("sieve_mainhand_throws", h -> {
             ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SIEVE.get(), 2));
             p.getMainHandItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
-            h.assertFalse(p.isUsingItem(), "sem cascalho não garimpa");
+            h.assertFalse(p.isUsingItem(), "na mão direita não garimpa");
             h.assertValueEqual(p.getMainHandItem().getCount(), 1, "a peneira foi arremessada (captura do Saci)");
+            h.succeed();
+        });
+        ModGameTests.test("gravel_not_placed_with_sieve_offhand", h -> {
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GRAVEL, 2));
+            h.assertFalse(Panning.holdsPanningGear(p), "sem a peneira, o cascalho é colocado normalmente");
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.SIEVE.get()));
+            h.assertTrue(Panning.holdsPanningGear(p), "com a peneira na esquerda o cascalho não vai pro chão");
             h.succeed();
         });
     }

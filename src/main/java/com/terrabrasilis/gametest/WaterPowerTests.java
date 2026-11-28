@@ -1,5 +1,8 @@
 package com.terrabrasilis.gametest;
 
+import com.terrabrasilis.elemento.LavaCrustBlock;
+import com.terrabrasilis.registry.ModBlocks;
+
 import com.terrabrasilis.boitata.BoitataEntity;
 import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.registry.ModDataComponents;
@@ -62,20 +65,72 @@ final class WaterPowerTests {
             h.assertTrue(plain > 0 && Math.abs(water - plain * 1.5f) < 0.05f, "gomo do Boitatá: " + water + " deveria ser 1,5× " + plain);
             h.succeed();
         });
-        ModGameTests.test("water_tool_cools_source_lava", h -> {
+        ModGameTests.test("water_tool_leaves_lava", h -> {
             h.assertTrue(breakNextToLava(h, water(ModItems.NIOBIUM_STEEL_PICKAXE.get()), Blocks.LAVA.defaultBlockState())
-                    .is(Blocks.OBSIDIAN), "lava parada encostada vira obsidiana");
+                    .is(Blocks.LAVA), "ferramenta de água não esfria a lava (quem esfria são as botas)");
             h.succeed();
         });
-        ModGameTests.test("water_tool_cools_flowing_lava", h -> {
-            BlockState flowing = Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 2);
-            h.assertTrue(breakNextToLava(h, water(ModItems.NIOBIUM_STEEL_PICKAXE.get()), flowing).is(Blocks.COBBLESTONE),
-                    "lava corrente encostada vira pedregulho");
+        ModGameTests.test("water_boots_crust_lava", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+            z.setItemSlot(EquipmentSlot.FEET, water(ModItems.NIOBIUM_STEEL_BOOTS.get()));
+            BlockPos near = new BlockPos(3, 0, 3), covered = new BlockPos(1, 0, 6), flowing = new BlockPos(1, 0, 1),
+                    far = new BlockPos(5, 0, 3);
+            for (BlockPos p : new BlockPos[] {near, covered, far}) h.setBlock(p, Blocks.LAVA);
+            h.setBlock(flowing, Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 2));
+            h.setBlock(covered.above(), Blocks.STONE);
+            z.setOnGround(true);
+            WaterPowers.tickBoots(z);
+            h.assertTrue(h.getBlockState(near).is(ModBlocks.LAVA_CRUST.get()), "lava parada a 2 blocos, com ar em cima, vira crosta");
+            h.assertTrue(h.getBlockState(covered).is(Blocks.LAVA), "lava coberta fica");
+            h.assertTrue(h.getBlockState(flowing).getBlock() == Blocks.LAVA, "lava corrente fica");
+            h.assertTrue(h.getBlockState(far).is(Blocks.LAVA), "lava a 4 blocos fica (raio 3)");
             h.succeed();
         });
-        ModGameTests.test("plain_tool_leaves_lava", h -> {
-            h.assertTrue(breakNextToLava(h, new ItemStack(ModItems.NIOBIUM_STEEL_PICKAXE.get()), Blocks.LAVA.defaultBlockState())
-                    .is(Blocks.LAVA), "picareta sem elemento não mexe na lava");
+        ModGameTests.test("plain_boots_leave_lava", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+            z.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.NIOBIUM_STEEL_BOOTS.get()));
+            h.setBlock(new BlockPos(3, 0, 3), Blocks.LAVA);
+            z.setOnGround(true);
+            WaterPowers.tickBoots(z);
+            h.assertTrue(h.getBlockState(new BlockPos(3, 0, 3)).is(Blocks.LAVA), "botas sem elemento não mexem na lava");
+            h.succeed();
+        });
+        ModGameTests.test("water_boots_keep_crust", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+            z.setItemSlot(EquipmentSlot.FEET, water(ModItems.NIOBIUM_STEEL_BOOTS.get()));
+            h.setBlock(new BlockPos(2, 0, 3), ModBlocks.LAVA_CRUST.get().defaultBlockState().setValue(LavaCrustBlock.AGE, 3));
+            z.setOnGround(true);
+            WaterPowers.tickBoots(z);
+            h.assertValueEqual(h.getBlockState(new BlockPos(2, 0, 3)).getValue(LavaCrustBlock.AGE), 0,
+                    "com as botas perto a crosta não racha");
+            h.succeed();
+        });
+        ModGameTests.test("lava_crust_melts_back", 1200, h -> {
+            BlockPos pos = new BlockPos(2, 0, 2);
+            h.setBlock(pos, ModBlocks.LAVA_CRUST.get());
+            h.succeedWhen(() -> h.assertTrue(h.getBlockState(pos).is(Blocks.LAVA), "a crosta racha e volta a ser lava"));
+        });
+        ModGameTests.test("lava_crust_breaks_to_lava", h -> {
+            BlockPos pos = new BlockPos(2, 0, 2);
+            h.setBlock(pos, ModBlocks.LAVA_CRUST.get());
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(1, 1, 2));
+            p.gameMode.destroyBlock(h.absolutePos(pos));
+            h.assertTrue(h.getBlockState(pos).is(Blocks.LAVA), "quebrada, a crosta volta a ser lava");
+            h.assertValueEqual(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(h.absolutePos(BlockPos.ZERO)).inflate(8)).size(), 0, "não dropa nada");
+            h.succeed();
+        });
+        ModGameTests.test("water_set_keeps_air", h -> {
+            for (int x : new int[] {1, 5}) for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(x, y, 2), Blocks.WATER);
+            // porco: se afoga de verdade (o zumbi debaixo d'água vira afogado e não perde fôlego)
+            Pig full = armoredPig(h, 1, 4);
+            Pig plain = armoredPig(h, 5, 0);
+            for (int i = 0; i < 20; i++) {
+                full.baseTick();
+                plain.baseTick();
+            }
+            h.assertValueEqual(full.getAirSupply(), full.getMaxAirSupply(), "set completo: o fôlego não cai");
+            h.assertTrue(plain.getAirSupply() < plain.getMaxAirSupply(), "sem o set o fôlego cai; ar=" + plain.getAirSupply());
             h.succeed();
         });
         ModGameTests.test("water_tool_no_submerged_penalty", h -> {
@@ -127,6 +182,16 @@ final class WaterPowerTests {
             h.assertFalse(dry.hasEffect(MobEffects.NIGHT_VISION), "fora d'água não ganha visão noturna");
             h.succeed();
         });
+    }
+
+    /** Porco parado com {@code pieces} peças de água (cabeça, peito, pernas, pés). */
+    private static Pig armoredPig(GameTestHelper h, int x, int pieces) {
+        Pig p = h.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(x, 1, 2));
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
+                ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
+        for (int i = 0; i < pieces; i++) p.setItemSlot(slots[i], water(items[i]));
+        return p;
     }
 
     /** Zumbi parado com {@code pieces} peças de água (cabeça, peito, pernas, pés); o jogador falso não leva dano nem efeito. */

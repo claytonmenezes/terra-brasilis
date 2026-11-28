@@ -16,7 +16,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
-/** Peneira: arremessável como bola de neve (consome 1, exceto no criativo); com cascalho na outra mão, na água, garimpa. */
+/**
+ * Peneira: na mão direita é arremessável como bola de neve (consome 1, exceto no criativo); na mão esquerda (slot do
+ * escudo), com cascalho na direita e pés na água, garimpa — e na esquerda nunca é arremessada.
+ */
 public class SieveItem extends Item {
     public SieveItem(Properties properties) {
         super(properties);
@@ -25,8 +28,9 @@ public class SieveItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        // garimpo: cascalho na mão esquerda, peneira na direita, de pés na água → segura e chacoalha
-        if (hand == InteractionHand.MAIN_HAND && Panning.canPan(player)) {
+        // garimpo: peneira na mão esquerda, cascalho na direita, de pés na água → segura e chacoalha
+        if (hand == InteractionHand.OFF_HAND) {
+            if (!Panning.canPan(player)) return InteractionResult.PASS;
             player.startUsingItem(hand);
             return InteractionResult.CONSUME;
         }
@@ -49,7 +53,7 @@ public class SieveItem extends Item {
         return ItemUseAnimation.BRUSH;
     }
 
-    /** Chacoalhando: a cada 2 s um cascalho da mão esquerda é lavado; sem cascalho ou fora d'água, para. */
+    /** Chacoalhando: a cada 2 s um cascalho da mão direita é lavado; sem cascalho ou fora d'água, para. */
     @Override
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
         if (!(level instanceof ServerLevel server) || !(entity instanceof ServerPlayer player)) return;

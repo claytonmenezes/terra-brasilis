@@ -1,5 +1,6 @@
 {
   "block.terrabrasilis.deepslate_niobium_ore": "Minério de Nióbio de Ardósia",
+  "block.terrabrasilis.lava_crust": "Crosta de Lava",
   "block.terrabrasilis.niobium_block": "Bloco de Nióbio",
   "block.terrabrasilis.niobium_ore": "Minério de Nióbio",
   "block.terrabrasilis.niobium_steel_block": "Bloco de Aço de Nióbio",
@@ -65,9 +66,9 @@
   "jei.terrabrasilis.info.iara_comb": "Cai da Iara derrotada. A Iara aparece ao entardecer na beira dos rios, sentada numa pedra, e canta até a meia-noite: quem escuta é encantado e levado para o fundo. Acerte-a 3 vezes para se soltar. É o molde da infusão de água.",
   "jei.terrabrasilis.info.saci_bottle": "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na cabeça) ou use o comando Pra garrafa para guardá-lo. Use a garrafa num bloco para soltá-lo: é o mesmo Saci, e o gorro continua ligado a ele. Dentro da garrafa ele não faz nada.",
   "jei.terrabrasilis.info.saci_hat": "Acerte o Saci com uma Peneira arremessada: ele devolve o que roubou, larga o gorro e fica preso a ele. Quem usar esse gorro na cabeça (ou no slot de Curios) vira o dono do Saci e dá ordens na tecla G. Se o gorro sair da cabeça, o Saci vai atrás dele; sem gorro por perto, fica livre. Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na cabeça, o Saci não rouba você e você ganha o dash do redemoinho.",
-  "jei.terrabrasilis.info.sieve": "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com cascalho na mão esquerda e os pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro e de ouro, areia, argila, nióbio bruto e, nos rios, turmalina.",
+  "jei.terrabrasilis.info.sieve": "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com a Peneira na mão esquerda (slot do escudo), cascalho na direita e os pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro e de ouro, areia, argila, nióbio bruto e, nos rios, turmalina.",
   "jei.terrabrasilis.info.topaz": "Encontrado nas montanhas: cristais de topázio nas encostas de pedra e geodos de rocha com topázio um pouco abaixo da superfície. É a gema da infusão de fogo.",
-  "jei.terrabrasilis.info.tourmaline": "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. Também dá para garimpar: num rio, com cascalho na mão esquerda e a Peneira na direita, segure o botão de usar com os pés na água. É a gema da infusão de água.",
+  "jei.terrabrasilis.info.tourmaline": "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. Também dá para garimpar: num rio, com a Peneira na mão esquerda e cascalho na direita, segure o botão de usar com os pés na água. É a gema da infusão de água.",
   "key.category.terrabrasilis.main": "Terra Brasilis",
   "key.terrabrasilis.dash": "Dash do redemoinho (Gorro do Saci)",
   "key.terrabrasilis.saci_commands": "Comandos do Saci",

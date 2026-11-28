@@ -4,7 +4,6 @@ import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModTags;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,7 +31,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import com.terrabrasilis.registry.ModBlocks;
 
 /** Poderes do elemento água (lógica de servidor). */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
@@ -46,6 +48,8 @@ public final class WaterPowers {
     public static final double SWIM_PER_PIECE = 0.25;
     /** Armadura: +1 de bônus de oxigênio por peça (o fôlego dura (1 + n) vezes: +15 s por peça). */
     public static final double OXYGEN_PER_PIECE = 1.0;
+    /** Pés frios: raio da crosta de lava em volta das botas de água. */
+    public static final int CRUST_RADIUS = 3;
     /** Visão noturna do set completo debaixo d'água (renovada a cada segundo). */
     public static final int NIGHT_VISION_TICKS = 260;
 
@@ -74,7 +78,10 @@ public final class WaterPowers {
 
     @SubscribeEvent
     static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!event.getEntity().level().isClientSide() && event.getEntity().tickCount % 20 == 0) tickArmor(event.getEntity());
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (!player.isSpectator()) tickBoots(player);
+        if (player.tickCount % 20 == 0) tickArmor(player);
     }
 
     /** Set completo com a cabeça na água: visão noturna (sem ícone). */
@@ -120,23 +127,40 @@ public final class WaterPowers {
         event.setNewSpeed(speed);
     }
 
-    /** Mineiro das águas: a lava encostada no bloco quebrado esfria. */
-    @SubscribeEvent
-    public static void onBlockBroken(BreakBlockEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && isWaterTool(event.getPlayer().getMainHandItem())) {
-            coolLava(level, event.getPos());
+    /**
+     * Pés frios: com as botas de água, no chão, a lava parada num raio de {@link #CRUST_RADIUS} blocos logo abaixo
+     * dos pés (com ar em cima) vira Crosta de Lava; a crosta que já está ali para de rachar.
+     */
+    public static void tickBoots(LivingEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level) || !entity.onGround() || entity.isInLava()
+                || !Elements.is(entity.getItemBySlot(EquipmentSlot.FEET), Element.WATER)) return;
+        BlockPos below = entity.blockPosition().below();
+        BlockState crust = ModBlocks.LAVA_CRUST.get().defaultBlockState();
+        boolean cooled = false;
+        for (BlockPos pos : BlockPos.betweenClosed(below.offset(-CRUST_RADIUS, 0, -CRUST_RADIUS), below.offset(CRUST_RADIUS, 0, CRUST_RADIUS))) {
+            int dx = pos.getX() - below.getX(), dz = pos.getZ() - below.getZ();
+            if (dx * dx + dz * dz > CRUST_RADIUS * CRUST_RADIUS) continue;
+            BlockState state = level.getBlockState(pos);
+            if (state.is(ModBlocks.LAVA_CRUST.get())) {
+                if (state.getValue(LavaCrustBlock.AGE) > 0) level.setBlock(pos, crust, Block.UPDATE_CLIENTS);
+                continue;
+            }
+            FluidState fluid = level.getFluidState(pos);
+            if (state.is(Blocks.LAVA) && fluid.isSource() && level.getBlockState(pos.above()).isAir()) {
+                level.setBlockAndUpdate(pos, crust);
+                cooled = true;
+            }
+        }
+        if (cooled) {
+            level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS,
+                    0.3f, 2.6f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8f);
         }
     }
 
-    /** Nas 6 faces do bloco quebrado: lava parada → obsidiana, lava corrente → pedregulho. */
-    public static void coolLava(ServerLevel level, BlockPos broken) {
-        for (Direction d : Direction.values()) {
-            BlockPos pos = broken.relative(d);
-            FluidState fluid = level.getFluidState(pos);
-            if (!fluid.is(FluidTags.LAVA) || !level.getBlockState(pos).is(Blocks.LAVA)) continue;
-            level.setBlockAndUpdate(pos, fluid.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
-            level.playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 2.6f + (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.8f);
-        }
+    /** Set completo de água: o fôlego não cai. */
+    @SubscribeEvent
+    public static void onBreathe(LivingBreatheEvent event) {
+        if (hasFullWaterSet(event.getEntity())) event.setCanBreathe(true);
     }
 
     public static boolean isWaterTool(ItemStack stack) {

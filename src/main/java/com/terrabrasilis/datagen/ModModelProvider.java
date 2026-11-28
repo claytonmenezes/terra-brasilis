@@ -67,6 +67,12 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());
         blocks.createTrivialCube(ModBlocks.TOURMALINE_GRAVEL.get());
         blocks.createAmethystCluster(ModBlocks.TOURMALINE_CLUSTER.get());
+        // crosta de lava: um cubo por estágio de rachadura (como o gelo do Passos Gelados)
+        var crust = ModBlocks.LAVA_CRUST.get();
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(crust).with(
+                net.minecraft.client.data.models.blockstates.PropertyDispatch.initial(com.terrabrasilis.elemento.LavaCrustBlock.AGE)
+                        .generate(age -> BlockModelGenerators.plainVariant(
+                                blocks.createSuffixedVariant(crust, "_" + age, ModelTemplates.CUBE_ALL, TextureMapping::cube)))));
         items.itemModelOutput.accept(ModItems.TOURMALINE_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
                 ModelLocationUtils.getModelLocation(ModItems.TOURMALINE_CLUSTER.get()),
                 TextureMapping.layer0(ModBlocks.TOURMALINE_CLUSTER.get()), items.modelOutput)));

@@ -29,6 +29,7 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
             addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
+            addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Crosta de Lava");
             addItem(ModItems.TOURMALINE, "Turmalina");
             addItem(ModItems.TOURMALINE_CLUSTER, "Cristal de Turmalina");
             addItem(ModItems.TOURMALINE_GRAVEL, "Cascalho com Turmalina");
@@ -105,8 +106,8 @@ public final class ModLangProviders {
                     + "Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na "
                     + "cabeça, o Saci não rouba você e você ganha o dash do redemoinho.");
             add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
-                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com cascalho na mão esquerda e os "
-                    + "pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro "
+                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com a Peneira na mão esquerda (slot do "
+                    + "escudo), cascalho na direita e os pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro "
                     + "e de ouro, areia, argila, nióbio bruto e, nos rios, turmalina.");
             add("jei.terrabrasilis.info.saci_bottle", "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na "
                     + "cabeça) ou use o comando Pra garrafa para guardá-lo. Use a garrafa num bloco para soltá-lo: é o mesmo Saci, "
@@ -117,7 +118,7 @@ public final class ModLangProviders {
                     + "sentada numa pedra, e canta até a meia-noite: quem escuta é encantado e levado para o fundo. "
                     + "Acerte-a 3 vezes para se soltar. É o molde da infusão de água.");
             add("jei.terrabrasilis.info.tourmaline", "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. "
-                    + "Também dá para garimpar: num rio, com cascalho na mão esquerda e a Peneira na direita, segure o botão de usar "
+                    + "Também dá para garimpar: num rio, com a Peneira na mão esquerda e cascalho na direita, segure o botão de usar "
                     + "com os pés na água. É a gema da infusão de água.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
@@ -147,6 +148,7 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
             addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
+            addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Lava Crust");
             addItem(ModItems.TOURMALINE, "Tourmaline");
             addItem(ModItems.TOURMALINE_CLUSTER, "Tourmaline Cluster");
             addItem(ModItems.TOURMALINE_GRAVEL, "Tourmaline Gravel");
@@ -223,8 +225,8 @@ public final class ModLangProviders {
                     + "is free. A defeated Saci drops a plain cap. He shows up in forests, savannas and plains. Wearing the cap, "
                     + "the Saci won't steal from you and you get the whirlwind dash.");
             add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
-                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again. Panning: with gravel in your "
-                    + "off hand and your feet in water, hold use to shake it — each gravel may give flint, iron and gold nuggets, "
+                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again. Panning: with the Sieve in "
+                    + "your off hand (shield slot), gravel in your main hand and your feet in water, hold use to shake it — each gravel may give flint, iron and gold nuggets, "
                     + "sand, clay, raw niobium and, in rivers, tourmaline.");
             add("jei.terrabrasilis.info.saci_bottle", "Click your Saci with an empty glass bottle (while wearing his bound cap) "
                     + "or use the Into the bottle command to store him. Use the bottle on a block to release him: same Saci, "
@@ -235,7 +237,7 @@ public final class ModLangProviders {
                     + "sitting on a rock, and sings until midnight: whoever hears her is charmed and dragged to the bottom. "
                     + "Hit her 3 times to break free. It is the template for water infusion.");
             add("jei.terrabrasilis.info.tourmaline", "Found on river beds: tourmaline gravel and underwater clusters. "
-                    + "You can also pan for it: in a river, with gravel in your off hand and the Sieve in your main hand, hold use "
+                    + "You can also pan for it: in a river, with the Sieve in your off hand and gravel in your main hand, hold use "
                     + "with your feet in water. It is the gem for water infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
