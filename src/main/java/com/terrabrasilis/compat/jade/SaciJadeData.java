@@ -5,7 +5,8 @@ import java.util.Locale;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import com.terrabrasilis.saci.SaciBinding;
+import java.util.UUID;
 import net.minecraft.world.item.ItemStack;
 
 /** Dados do Saci que só o servidor sabe, enviados ao balão do Jade (sem a API do Jade — testável por GameTest). */
@@ -23,10 +24,13 @@ public final class SaciJadeData {
 
     public static void write(CompoundTag tag, SaciEntity saci, ServerLevel level) {
         if (saci.isServant()) {
-            ServerPlayer owner = saci.servant().cachedOwner();
-            boolean known = owner != null || saci.servant().lastOwner() != null;
-            if (known) tag.putBoolean(OWNER_KNOWN, true);
-            if (owner != null) tag.putString(OWNER, owner.getName().getString());
+            // o dono é o último a usar o gorro ligado (lastOwner), mesmo que agora esteja sem ele na cabeça
+            UUID ownerId = saci.servant().lastOwner();
+            if (ownerId != null) {
+                tag.putBoolean(OWNER_KNOWN, true);
+                SaciBinding.onlinePlayer(level.getServer(), ownerId)
+                        .ifPresent(owner -> tag.putString(OWNER, owner.getName().getString()));
+            }
             tag.putString(COMMAND, saci.servant().command().name().toLowerCase(Locale.ROOT));
         }
         ItemStack stolen = saci.getStolenItem();

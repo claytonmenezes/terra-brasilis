@@ -201,11 +201,6 @@ public final class SaciServant {
         lastCheck = Integer.MIN_VALUE / 2;
     }
 
-    /** O dono da última reavaliação, sem reavaliar (para leitura: balão do Jade). */
-    public @Nullable ServerPlayer cachedOwner() {
-        return owner != null && !owner.isRemoved() ? owner : null;
-    }
-
     /** O dono, reavaliado a cada {@link #OWNER_CHECK_TICKS} ticks. Um dono diferente do anterior volta o comando a FOLLOW. */
     public Optional<ServerPlayer> owner(ServerLevel level) {
         if (saci.tickCount - lastCheck >= OWNER_CHECK_TICKS) {

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 import com.terrabrasilis.registry.ModEntities;
+import com.terrabrasilis.saci.SaciBinding;
 import com.terrabrasilis.saci.SaciCommand;
 import com.terrabrasilis.saci.SaciEntity;
 import java.util.List;
@@ -34,6 +35,7 @@ final class JadeTests {
             SaciEntity saci = h.spawnWithNoFreeWill(ModEntities.SACI.get(), new BlockPos(2, 1, 2));
             saci.becomeServant();
             ServerPlayer owner = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(4, 1, 4));
+            SaciBinding.registerExtraPlayer(owner); // jogador falso conta como online
             saci.servant().recordOwner(owner);
             saci.servant().setCommand(SaciCommand.STAY);
             List<Component> lines = saciLines(h, saci);
@@ -50,6 +52,28 @@ final class JadeTests {
             tag.putString(SaciJadeData.COMMAND, "follow");
             List<Component> lines = JadeText.saciLines(tag, h.getLevel().registryAccess());
             assertKey(h, lines.get(0), "jade.terrabrasilis.saci.owner_offline");
+            h.succeed();
+        });
+        ModGameTests.test("jade_saci_owner_online_without_hat", h -> {
+            // dono online que tirou o gorro: o Saci continua servo dele, o balão mostra o nome (não "fora do jogo")
+            SaciEntity saci = h.spawnWithNoFreeWill(ModEntities.SACI.get(), new BlockPos(2, 1, 2));
+            saci.becomeServant();
+            ServerPlayer owner = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(4, 1, 4));
+            SaciBinding.registerExtraPlayer(owner);
+            saci.servant().setLastOwner(owner.getUUID());
+            CompoundTag tag = new CompoundTag();
+            SaciJadeData.write(tag, saci, h.getLevel());
+            h.assertValueEqual(tag.getStringOr(SaciJadeData.OWNER, "<nada>"), owner.getName().getString(), "nome do dono online");
+            h.succeed();
+        });
+        ModGameTests.test("jade_saci_owner_offline_write", h -> {
+            SaciEntity saci = h.spawnWithNoFreeWill(ModEntities.SACI.get(), new BlockPos(2, 1, 2));
+            saci.becomeServant();
+            saci.servant().setLastOwner(java.util.UUID.randomUUID());
+            CompoundTag tag = new CompoundTag();
+            SaciJadeData.write(tag, saci, h.getLevel());
+            h.assertTrue(tag.getBooleanOr(SaciJadeData.OWNER_KNOWN, false), "tem dono");
+            h.assertFalse(tag.contains(SaciJadeData.OWNER), "dono fora do jogo: sem nome");
             h.succeed();
         });
         ModGameTests.test("jade_saci_stolen_item", h -> {
