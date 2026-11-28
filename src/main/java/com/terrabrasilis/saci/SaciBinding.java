@@ -52,12 +52,17 @@ public final class SaciBinding {
 
     /** O jogador está online (lista do servidor ou jogador extra de teste) e vivo? Morto, esperando renascer, conta como offline. */
     public static boolean isOnline(MinecraftServer server, UUID playerId) {
+        return onlinePlayer(server, playerId).isPresent();
+    }
+
+    /** O jogador, se está no jogo e vivo (sem olhar o gorro). */
+    public static Optional<ServerPlayer> onlinePlayer(MinecraftServer server, UUID playerId) {
         ServerPlayer listed = server.getPlayerList().getPlayer(playerId);
-        if (listed != null) return isAlive(listed);
+        if (listed != null) return isAlive(listed) ? Optional.of(listed) : Optional.empty();
         for (ServerPlayer p : new ArrayList<>(EXTRA_PLAYERS)) {
-            if (p.getUUID().equals(playerId) && isAlive(p)) return true;
+            if (p.getUUID().equals(playerId) && isAlive(p)) return Optional.of(p);
         }
-        return false;
+        return Optional.empty();
     }
 
     private static boolean isAlive(ServerPlayer p) {
