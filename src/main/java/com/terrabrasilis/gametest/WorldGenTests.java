@@ -34,5 +34,16 @@ final class WorldGenTests {
             h.assertFalse(add.biomes().contains(biomes.getOrThrow(Biomes.PLAINS)), "sem topázio na planície");
             h.succeed();
         });
+        ModGameTests.test("tourmaline_only_in_rivers", h -> {
+            var access = h.getLevel().registryAccess();
+            h.assertTrue(access.lookupOrThrow(Registries.PLACED_FEATURE).get(ModWorldGen.TOURMALINE_RIVERBED_PLACED).isPresent(),
+                    "placed da turmalina ausente");
+            var add = (BiomeModifiers.AddFeaturesBiomeModifier) access.lookupOrThrow(NeoForgeRegistries.Keys.BIOME_MODIFIERS)
+                    .getOrThrow(ModWorldGen.ADD_TOURMALINE).value();
+            var biomes = access.lookupOrThrow(Registries.BIOME);
+            h.assertTrue(add.biomes().contains(biomes.getOrThrow(Biomes.RIVER)), "turmalina nos rios");
+            h.assertFalse(add.biomes().contains(biomes.getOrThrow(Biomes.PLAINS)), "sem turmalina na planície");
+            h.succeed();
+        });
     }
 }

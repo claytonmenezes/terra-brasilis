@@ -29,6 +29,11 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
             addItem(ModItems.TOPAZ_BLOCK, "Bloco de Topázio");
+            addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Crosta de Lava");
+            addItem(ModItems.TOURMALINE, "Turmalina");
+            addItem(ModItems.TOURMALINE_CLUSTER, "Cristal de Turmalina");
+            addItem(ModItems.TOURMALINE_GRAVEL, "Cascalho com Turmalina");
+            addItem(ModItems.TOURMALINE_BLOCK, "Bloco de Turmalina");
             addItem(ModItems.BOITATA_EYE, "Olho do Boitatá");
             add("element.terrabrasilis.fire", "Ígneo");
             add("message.terrabrasilis.forest_wrath", "A mata está furiosa…");
@@ -44,6 +49,20 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.fire", "Peitoral de Aço de Nióbio Ígneo");
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Calças de Aço de Nióbio Ígneas");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Botas de Aço de Nióbio Ígneas");
+            addItem(ModItems.IARA_COMB, "Pente da Iara");
+            add("entity.terrabrasilis.iara", "Iara");
+            addItem(ModItems.IARA_SPAWN_EGG, "Ovo Gerador da Iara");
+            add("element.terrabrasilis.water", "Aquático");
+            add("item.terrabrasilis.niobium_steel_sword.water", "Espada de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_pickaxe.water", "Picareta de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_axe.water", "Machado de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_shovel.water", "Pá de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_hoe.water", "Enxada de Aço de Nióbio Aquática");
+            add("item.terrabrasilis.niobium_steel_machete.water", "Facão de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_helmet.water", "Capacete de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_chestplate.water", "Peitoral de Aço de Nióbio Aquático");
+            add("item.terrabrasilis.niobium_steel_leggings.water", "Calças de Aço de Nióbio Aquáticas");
+            add("item.terrabrasilis.niobium_steel_boots.water", "Botas de Aço de Nióbio Aquáticas");
             addItem(ModItems.RAW_NIOBIUM, "Nióbio Bruto");
             addItem(ModItems.NIOBIUM_INGOT, "Lingote de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Lingote de Aço de Nióbio");
@@ -87,12 +106,20 @@ public final class ModLangProviders {
                     + "Derrotado, o Saci larga um gorro comum. Ele aparece em florestas, savanas e planícies. Com o gorro na "
                     + "cabeça, o Saci não rouba você e você ganha o dash do redemoinho.");
             add("jei.terrabrasilis.info.sieve", "Arremesse a Peneira no Saci para capturá-lo: ele devolve o item roubado e larga "
-                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta.");
+                    + "o gorro. Se errar, a peneira cai no chão e dá para pegar de volta. Garimpo: com a Peneira na mão esquerda (slot do "
+                    + "escudo), cascalho na direita e os pés na água, segure o botão de usar para chacoalhar — cada cascalho pode dar pederneira, pepitas de ferro "
+                    + "e de ouro, areia, argila, nióbio bruto e, nos rios, turmalina.");
             add("jei.terrabrasilis.info.saci_bottle", "Clique no seu Saci com uma garrafa de vidro vazia (com o gorro dele na "
                     + "cabeça) ou use o comando Pra garrafa para guardá-lo. Use a garrafa num bloco para soltá-lo: é o mesmo Saci, "
                     + "e o gorro continua ligado a ele. Dentro da garrafa ele não faz nada.");
             add("jei.terrabrasilis.info.topaz", "Encontrado nas montanhas: cristais de topázio nas encostas de pedra e geodos de "
                     + "rocha com topázio um pouco abaixo da superfície. É a gema da infusão de fogo.");
+            add("jei.terrabrasilis.info.iara_comb", "Cai da Iara derrotada. A Iara aparece ao entardecer na beira dos rios, "
+                    + "sentada numa pedra, e canta até a meia-noite: quem escuta é encantado e levado para o fundo. "
+                    + "Acerte-a 3 vezes para se soltar. É o molde da infusão de água.");
+            add("jei.terrabrasilis.info.tourmaline", "Encontrada no fundo dos rios: cascalho com turmalina e cristais submersos. "
+                    + "Também dá para garimpar: num rio, com a Peneira na mão esquerda e cascalho na direita, segure o botão de usar "
+                    + "com os pés na água. É a gema da infusão de água.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Facão de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Capacete de Aço de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Peitoral de Aço de Nióbio");
@@ -121,6 +148,11 @@ public final class ModLangProviders {
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
             addItem(ModItems.TOPAZ_BLOCK, "Block of Topaz");
+            addBlock(com.terrabrasilis.registry.ModBlocks.LAVA_CRUST, "Lava Crust");
+            addItem(ModItems.TOURMALINE, "Tourmaline");
+            addItem(ModItems.TOURMALINE_CLUSTER, "Tourmaline Cluster");
+            addItem(ModItems.TOURMALINE_GRAVEL, "Tourmaline Gravel");
+            addItem(ModItems.TOURMALINE_BLOCK, "Block of Tourmaline");
             addItem(ModItems.BOITATA_EYE, "Boitatá Eye");
             add("element.terrabrasilis.fire", "Fiery");
             add("message.terrabrasilis.forest_wrath", "The forest is furious…");
@@ -136,6 +168,20 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.fire", "Fiery Niobium Steel Chestplate");
             add("item.terrabrasilis.niobium_steel_leggings.fire", "Fiery Niobium Steel Leggings");
             add("item.terrabrasilis.niobium_steel_boots.fire", "Fiery Niobium Steel Boots");
+            addItem(ModItems.IARA_COMB, "Iara's Comb");
+            add("entity.terrabrasilis.iara", "Iara");
+            addItem(ModItems.IARA_SPAWN_EGG, "Iara Spawn Egg");
+            add("element.terrabrasilis.water", "Aquatic");
+            add("item.terrabrasilis.niobium_steel_sword.water", "Aquatic Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.water", "Aquatic Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.water", "Aquatic Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.water", "Aquatic Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.water", "Aquatic Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.water", "Aquatic Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.water", "Aquatic Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.water", "Aquatic Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.water", "Aquatic Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.water", "Aquatic Niobium Steel Boots");
             addItem(ModItems.RAW_NIOBIUM, "Raw Niobium");
             addItem(ModItems.NIOBIUM_INGOT, "Niobium Ingot");
             addItem(ModItems.NIOBIUM_STEEL_INGOT, "Niobium Steel Ingot");
@@ -179,12 +225,20 @@ public final class ModLangProviders {
                     + "is free. A defeated Saci drops a plain cap. He shows up in forests, savannas and plains. Wearing the cap, "
                     + "the Saci won't steal from you and you get the whirlwind dash.");
             add("jei.terrabrasilis.info.sieve", "Throw the Sieve at the Saci to capture him: he returns the stolen item and drops "
-                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again.");
+                    + "his cap. If you miss, the sieve falls to the ground and can be picked up again. Panning: with the Sieve in "
+                    + "your off hand (shield slot), gravel in your main hand and your feet in water, hold use to shake it — each gravel may give flint, iron and gold nuggets, "
+                    + "sand, clay, raw niobium and, in rivers, tourmaline.");
             add("jei.terrabrasilis.info.saci_bottle", "Click your Saci with an empty glass bottle (while wearing his bound cap) "
                     + "or use the Into the bottle command to store him. Use the bottle on a block to release him: same Saci, "
                     + "and the cap stays bound to him. He does nothing inside the bottle.");
             add("jei.terrabrasilis.info.topaz", "Found in mountains: topaz crystals on stony slopes and geodes of topaz rock a "
                     + "little below the surface. It is the gem for fire infusion.");
+            add("jei.terrabrasilis.info.iara_comb", "Dropped by a defeated Iara. The Iara appears at dusk on river banks, "
+                    + "sitting on a rock, and sings until midnight: whoever hears her is charmed and dragged to the bottom. "
+                    + "Hit her 3 times to break free. It is the template for water infusion.");
+            add("jei.terrabrasilis.info.tourmaline", "Found on river beds: tourmaline gravel and underwater clusters. "
+                    + "You can also pan for it: in a river, with the Sieve in your off hand and gravel in your main hand, hold use "
+                    + "with your feet in water. It is the gem for water infusion.");
             addItem(ModItems.NIOBIUM_STEEL_MACHETE, "Niobium Steel Machete");
             addItem(ModItems.NIOBIUM_STEEL_HELMET, "Niobium Steel Helmet");
             addItem(ModItems.NIOBIUM_STEEL_CHESTPLATE, "Niobium Steel Chestplate");

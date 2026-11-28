@@ -1,0 +1,350 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "sit_comb": {
+      "loop": true,
+      "animation_length": 3.0,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": [
+              0,
+              -11,
+              0
+            ]
+          }
+        },
+        "tail_1": {
+          "rotation": {
+            "0.0": [
+              75,
+              0,
+              0
+            ]
+          }
+        },
+        "tail_2": {
+          "rotation": {
+            "0.0": [
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        "tail_3": {
+          "rotation": {
+            "0.0": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              "150 + math.sin(query.anim_time*240 + 0)*12",
+              0,
+              "-20 + math.sin(query.anim_time*240 + 90)*6"
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              20,
+              0,
+              10
+            ]
+          }
+        },
+        "fin": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*120 + 0)*10",
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "sing": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": [
+              0,
+              -11,
+              0
+            ]
+          }
+        },
+        "tail_1": {
+          "rotation": {
+            "0.0": [
+              75,
+              0,
+              0
+            ]
+          }
+        },
+        "tail_2": {
+          "rotation": {
+            "0.0": [
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        "tail_3": {
+          "rotation": {
+            "0.0": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              "150 + math.sin(query.anim_time*240 + 0)*12",
+              0,
+              "-20 + math.sin(query.anim_time*240 + 90)*6"
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              20,
+              0,
+              10
+            ]
+          }
+        },
+        "fin": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*120 + 0)*10",
+              0,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              "-12 + math.sin(query.anim_time*180 + 0)*4",
+              "math.sin(query.anim_time*90 + 0)*8",
+              0
+            ]
+          }
+        }
+      }
+    },
+    "swim": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "tail_1": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + 0)*12",
+              0,
+              0
+            ]
+          }
+        },
+        "tail_2": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + -60)*18",
+              0,
+              0
+            ]
+          }
+        },
+        "tail_3": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + -120)*22",
+              0,
+              0
+            ]
+          }
+        },
+        "fin": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + -180)*25",
+              0,
+              0
+            ]
+          }
+        },
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              10,
+              0,
+              15
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              10,
+              0,
+              -15
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              -60,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "grab": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              -90,
+              0,
+              10
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              -90,
+              0,
+              -10
+            ]
+          }
+        },
+        "tail_1": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + 0)*15",
+              0,
+              0
+            ]
+          }
+        },
+        "tail_2": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + -60)*20",
+              0,
+              0
+            ]
+          }
+        },
+        "fin": {
+          "rotation": {
+            "0.0": [
+              "math.sin(query.anim_time*360 + -120)*25",
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "attack": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -160,
+              0,
+              20
+            ],
+            "0.3": [
+              -30,
+              0,
+              -10
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0,
+              0
+            ],
+            "0.25": [
+              -160,
+              0,
+              -20
+            ],
+            "0.4": [
+              -30,
+              0,
+              10
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "dive": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 1.5,
+      "bones": {
+        "root": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.5": [
+              0,
+              -24,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

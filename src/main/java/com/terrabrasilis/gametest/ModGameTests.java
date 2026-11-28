@@ -23,7 +23,7 @@ public final class ModGameTests {
     public static final int DEFAULT_MAX_TICKS = 100;
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, TerraBrasilis.MOD_ID);
-    private record Entry(String name, int maxTicks) {}
+    private record Entry(String name, int maxTicks, boolean required) {}
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
     private ModGameTests() {}
@@ -34,7 +34,13 @@ public final class ModGameTests {
 
     public static void test(String name, int maxTicks, Consumer<GameTestHelper> fn) {
         FUNCTIONS.register(name, () -> fn);
-        ENTRIES.add(new Entry(name, maxTicks));
+        ENTRIES.add(new Entry(name, maxTicks, true));
+    }
+
+    /** Teste que roda e aparece no relatório, mas não reprova a suíte (comportamento aleatório que a arena 8x8 não mede bem). */
+    public static void optionalTest(String name, int maxTicks, Consumer<GameTestHelper> fn) {
+        FUNCTIONS.register(name, () -> fn);
+        ENTRIES.add(new Entry(name, maxTicks, false));
     }
 
     public static void register(IEventBus modBus) {
@@ -56,6 +62,9 @@ public final class ModGameTests {
         WrathTests.register();
         BoitataTests.register();
         SaciServantTests.register();
+        TourmalineTests.register();
+        WaterPowerTests.register();
+        IaraTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
@@ -64,7 +73,7 @@ public final class ModGameTests {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(TerraBrasilis.id("default"));
         for (Entry e : ENTRIES) {
             var key = ResourceKey.create(Registries.TEST_FUNCTION, TerraBrasilis.id(e.name()));
-            var data = new TestData<>(env, TerraBrasilis.id("empty_8x8"), e.maxTicks(), 0, true);
+            var data = new TestData<>(env, TerraBrasilis.id("empty_8x8"), e.maxTicks(), 0, e.required());
             event.registerTest(TerraBrasilis.id(e.name()), new FunctionGameTestInstance(key, data));
         }
     }

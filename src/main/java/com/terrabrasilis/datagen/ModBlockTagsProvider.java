@@ -45,6 +45,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(ModTags.Blocks.ORES_IN_GROUND_STONE).add(key(ModBlocks.TOPAZ_ORE));
         tag(ModTags.Blocks.STORAGE_BLOCKS_TOPAZ).add(key(ModBlocks.TOPAZ_BLOCK));
         tag(ModTags.Blocks.C_STORAGE_BLOCKS).addTag(ModTags.Blocks.STORAGE_BLOCKS_TOPAZ);
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(key(ModBlocks.TOURMALINE_CLUSTER), key(ModBlocks.TOURMALINE_BLOCK));
+        tag(BlockTags.NEEDS_IRON_TOOL).add(key(ModBlocks.TOURMALINE_BLOCK));
+        tag(BlockTags.MINEABLE_WITH_SHOVEL).add(key(ModBlocks.TOURMALINE_GRAVEL));
+        tag(ModTags.Blocks.STORAGE_BLOCKS_TOURMALINE).add(key(ModBlocks.TOURMALINE_BLOCK));
+        tag(ModTags.Blocks.C_STORAGE_BLOCKS).addTag(ModTags.Blocks.STORAGE_BLOCKS_TOURMALINE);
     }
 
     private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> key(net.minecraft.world.level.block.Block block) {

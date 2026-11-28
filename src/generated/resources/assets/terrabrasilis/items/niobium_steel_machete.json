@@ -26,6 +26,31 @@
           "property": "minecraft:display_context"
         },
         "when": "fire"
+      },
+      {
+        "model": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "terrabrasilis:item/niobium_steel_machete_water"
+              },
+              "when": [
+                "gui",
+                "ground",
+                "fixed",
+                "on_shelf"
+              ]
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "terrabrasilis:item/niobium_steel_machete_in_hand_water"
+          },
+          "property": "minecraft:display_context"
+        },
+        "when": "water"
       }
     ],
     "component": "terrabrasilis:element",

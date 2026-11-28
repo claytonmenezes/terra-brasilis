@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "terrabrasilis:iara_comb",
+    "P": "minecraft:prismarine",
+    "T": "terrabrasilis:tourmaline"
+  },
+  "pattern": [
+    "TCT",
+    "TPT",
+    "TTT"
+  ],
+  "result": {
+    "count": 2,
+    "id": "terrabrasilis:iara_comb"
+  }
+}

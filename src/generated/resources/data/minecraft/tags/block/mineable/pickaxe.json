@@ -7,6 +7,8 @@
     "terrabrasilis:niobium_steel_block",
     "terrabrasilis:topaz_ore",
     "terrabrasilis:topaz_cluster",
-    "terrabrasilis:topaz_block"
+    "terrabrasilis:topaz_block",
+    "terrabrasilis:tourmaline_cluster",
+    "terrabrasilis:tourmaline_block"
   ]
 }

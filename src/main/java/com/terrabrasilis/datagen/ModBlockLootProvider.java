@@ -41,17 +41,28 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         // cristal: Toque Suave → o cristal; picareta → 2 a 4 (+ Fortuna); outra coisa → 1
         HolderGetter<Enchantment> enchantments = output.lookup(Registries.ENCHANTMENT);
         HolderGetter<Item> items = output.lookup(Registries.ITEM);
-        add(ModBlocks.TOPAZ_CLUSTER.get(), b -> createSilkTouchDispatchTable(b,
-                LootItem.lootTableItem(ModItems.TOPAZ.get())
-                        .apply(SetItemCountFunction.setCount(Holder.direct(
-                                new UniformGenerator(ContextIntProviders.exactly(2), ContextIntProviders.exactly(4)))))
-                        .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
-                        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.CLUSTER_MAX_HARVESTABLES)))
-                        .otherwise(applyExplosionDecay(b, LootItem.lootTableItem(ModItems.TOPAZ.get())))));
+        cluster(ModBlocks.TOPAZ_CLUSTER.get(), ModItems.TOPAZ.get(), enchantments, items);
+        cluster(ModBlocks.TOURMALINE_CLUSTER.get(), ModItems.TOURMALINE.get(), enchantments, items);
+        dropSelf(ModBlocks.TOURMALINE_BLOCK.get());
+        // cascalho com turmalina: Toque Suave → o bloco; senão 1 turmalina (+ Fortuna)
+        add(ModBlocks.TOURMALINE_GRAVEL.get(), b -> createSilkTouchDispatchTable(b, applyExplosionDecay(b,
+                LootItem.lootTableItem(ModItems.TOURMALINE.get())
+                        .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE))))));
     }
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return ModBlocks.BLOCKS.getEntries().stream().<Block>map(DeferredHolder::get).toList();
+    }
+
+    /** Cristal: Toque Suave → o cristal; picareta → 2 a 4 (+ Fortuna); outra coisa → 1. */
+    private void cluster(Block block, Item gem, HolderGetter<Enchantment> enchantments, HolderGetter<Item> items) {
+        add(block, b -> createSilkTouchDispatchTable(b,
+                LootItem.lootTableItem(gem)
+                        .apply(SetItemCountFunction.setCount(Holder.direct(
+                                new UniformGenerator(ContextIntProviders.exactly(2), ContextIntProviders.exactly(4)))))
+                        .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE)))
+                        .when(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.CLUSTER_MAX_HARVESTABLES)))
+                        .otherwise(applyExplosionDecay(b, LootItem.lootTableItem(gem)))));
     }
 }

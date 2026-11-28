@@ -39,8 +39,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TOPAZ_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_ORE);
     public static final DeferredItem<BlockItem> TOPAZ_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_CLUSTER);
     public static final DeferredItem<BlockItem> TOPAZ_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOPAZ_BLOCK);
+    public static final DeferredItem<Item> TOURMALINE = ITEMS.registerSimpleItem("tourmaline");
+    public static final DeferredItem<BlockItem> TOURMALINE_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_CLUSTER);
+    public static final DeferredItem<BlockItem> TOURMALINE_GRAVEL = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_GRAVEL);
+    public static final DeferredItem<BlockItem> TOURMALINE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_BLOCK);
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    /** Pente da Iara: molde da infusão de água na mesa de ferraria. */
+    public static final DeferredItem<Item> IARA_COMB = ITEMS.registerItem("iara_comb", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
     // Equipamento de Aço de Nióbio. Modificadores por tipo = os do ferro vanilla.
@@ -98,6 +105,8 @@ public final class ModItems {
 
     public static final DeferredItem<SpawnEggItem> BOITATA_SPAWN_EGG = ITEMS.registerItem("boitata_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BOITATA.get()));
+    public static final DeferredItem<SpawnEggItem> IARA_SPAWN_EGG = ITEMS.registerItem("iara_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.IARA.get()));
 
     private ModItems() {}
 

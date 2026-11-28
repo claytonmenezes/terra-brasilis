@@ -46,14 +46,16 @@ public class ModModelProvider extends ModelProvider {
     /** Ferramenta com elemento: o visual troca conforme o componente {@code terrabrasilis:element}. */
     private static void generateElementalTool(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
-                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire"))));
+                inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire")),
+                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water"))));
     }
 
     /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
     private static void generateElementalArmorIcon(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
-                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM)))));
+                ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM))),
+                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM)))));
     }
 
     @Override
@@ -62,6 +64,19 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
+        blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());
+        blocks.createTrivialCube(ModBlocks.TOURMALINE_GRAVEL.get());
+        blocks.createAmethystCluster(ModBlocks.TOURMALINE_CLUSTER.get());
+        // crosta de lava: um cubo por estágio de rachadura (como o gelo do Passos Gelados)
+        var crust = ModBlocks.LAVA_CRUST.get();
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(crust).with(
+                net.minecraft.client.data.models.blockstates.PropertyDispatch.initial(com.terrabrasilis.elemento.LavaCrustBlock.AGE)
+                        .generate(age -> BlockModelGenerators.plainVariant(
+                                blocks.createSuffixedVariant(crust, "_" + age, ModelTemplates.CUBE_ALL, TextureMapping::cube)))));
+        items.itemModelOutput.accept(ModItems.TOURMALINE_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
+                ModelLocationUtils.getModelLocation(ModItems.TOURMALINE_CLUSTER.get()),
+                TextureMapping.layer0(ModBlocks.TOURMALINE_CLUSTER.get()), items.modelOutput)));
+        items.generateFlatItem(ModItems.TOURMALINE.get(), ModelTemplates.FLAT_ITEM);
         // ícone do cristal: plano, com a própria textura do bloco (como o cristal de ametista vanilla)
         items.itemModelOutput.accept(ModItems.TOPAZ_CLUSTER.get(), ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
                 ModelLocationUtils.getModelLocation(ModItems.TOPAZ_CLUSTER.get()),
@@ -71,9 +86,11 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.NIOBIUM_STEEL_INGOT.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_EYE.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.IARA_COMB.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.IARA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SACI_BOTTLE.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
         // peneira: 3D na mão, no chão e voando (o arremesso usa o contexto GROUND); ícone 2D só no inventário/moldura

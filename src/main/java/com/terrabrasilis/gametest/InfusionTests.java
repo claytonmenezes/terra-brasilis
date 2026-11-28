@@ -62,6 +62,48 @@ final class InfusionTests {
             h.assertTrue(out.is(ModItems.BOITATA_EYE.get()) && out.getCount() == 2, "1 olho + 7 topázio + magma → 2 olhos");
             h.succeed();
         });
+        ModGameTests.test("water_infusion_applies", h -> {
+            ItemStack base = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            base.enchant(h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
+            ItemStack out = infuseWater(h, base).orElseThrow(() -> new IllegalStateException("infusão de água não casou"));
+            h.assertTrue(out.get(ModDataComponents.ELEMENT.get()) == Element.WATER, "resultado deveria ser de água");
+            h.assertValueEqual(out.getEnchantments().size(), 1, "mantém o encantamento");
+            h.assertValueEqual(out.get(DataComponents.ITEM_NAME), Component.translatable("item.terrabrasilis.niobium_steel_sword.water"),
+                    "nome com o elemento água");
+            h.succeed();
+        });
+        ModGameTests.test("water_infusion_rejects_fire_base", h -> {
+            ItemStack base = ElementTests.fire(new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get()));
+            h.assertTrue(infuseWater(h, base).isEmpty(), "peça de fogo não aceita água");
+            h.succeed();
+        });
+        ModGameTests.test("fire_infusion_rejects_water_base", h -> {
+            ItemStack base = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            base.set(ModDataComponents.ELEMENT.get(), Element.WATER);
+            h.assertTrue(infuse(h, base).isEmpty(), "peça de água não aceita fogo");
+            h.succeed();
+        });
+        ModGameTests.test("water_item_repairable", h -> {
+            ItemStack out = infuseWater(h, new ItemStack(ModItems.NIOBIUM_STEEL_PICKAXE.get()))
+                    .orElseThrow(() -> new IllegalStateException("infusão de água não casou"));
+            h.assertTrue(out.isValidRepairItem(new ItemStack(ModItems.NIOBIUM_STEEL_INGOT.get())), "reparável com lingote de aço de nióbio");
+            h.assertTrue(out.is(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL), "continua na tag de upgrade");
+            h.succeed();
+        });
+        ModGameTests.test("comb_duplication_recipe", h -> {
+            Item t = ModItems.TOURMALINE.get();
+            ItemStack out = RecipeTests.craft(h, 3, 3, t, ModItems.IARA_COMB.get(), t, t, Items.PRISMARINE, t, t, t, t)
+                    .orElse(ItemStack.EMPTY);
+            h.assertTrue(out.is(ModItems.IARA_COMB.get()) && out.getCount() == 2, "1 pente + 7 turmalina + prismarinho → 2 pentes");
+            h.succeed();
+        });
+    }
+
+    /** Pente + base + turmalina na mesa de ferraria. */
+    static Optional<ItemStack> infuseWater(GameTestHelper h, ItemStack base) {
+        SmithingRecipeInput input = new SmithingRecipeInput(new ItemStack(ModItems.IARA_COMB.get()), base, new ItemStack(ModItems.TOURMALINE.get()));
+        return h.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, h.getLevel())
+                .map(r -> r.value().assemble(input));
     }
 
     /** Coloca olho + base + topázio na mesa de ferraria e devolve o resultado, se alguma receita casar. */

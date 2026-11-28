@@ -2,6 +2,8 @@ package com.terrabrasilis;
 
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.terrabrasilis.client.BoitataRenderer;
+import com.terrabrasilis.client.IaraCharmHud;
+import com.terrabrasilis.client.IaraRenderer;
 import com.terrabrasilis.client.ModKeyMappings;
 import com.terrabrasilis.client.SaciHatCurioRenderer;
 import com.terrabrasilis.client.SaciRenderer;
@@ -21,7 +23,10 @@ public class TerraBrasilisClient {
     public TerraBrasilisClient(IEventBus modBus, ModContainer container) {
         modBus.addListener(TerraBrasilisClient::onRegisterRenderers);
         modBus.addListener(TerraBrasilisClient::onClientSetup);
+        modBus.addListener(IaraCharmHud::register);
         ModKeyMappings.register(modBus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.terrabrasilis.client.SmithingArmorPreview::onScreenRender);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.terrabrasilis.client.IaraGrabCamera::onClientTick);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -34,6 +39,7 @@ public class TerraBrasilisClient {
         event.registerEntityRenderer(ModEntities.SACI.get(), SaciRenderer::new);
         event.registerEntityRenderer(ModEntities.SIEVE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.BOITATA.get(), BoitataRenderer::new);
+        event.registerEntityRenderer(ModEntities.IARA.get(), IaraRenderer::new);
         event.registerEntityRenderer(ModEntities.BOITATA_FIREBALL.get(), ThrownItemRenderer::new);
     }
 }
