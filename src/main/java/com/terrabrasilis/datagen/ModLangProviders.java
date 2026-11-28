@@ -43,6 +43,11 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.armor.full", "%s 4/4 (set completo)");
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
+            add("config.jade.plugin_terrabrasilis.saci", "Saci: dono, comando e item roubado");
+            add("config.jade.plugin_terrabrasilis.iara", "Iara: estado e encantamento");
+            add("config.jade.plugin_terrabrasilis.boitata", "Boitatá: voltando para a terra");
+            add("config.jade.plugin_terrabrasilis.lava_crust", "Crosta de Lava: estágio");
+            add("config.jade.plugin_terrabrasilis.element_armor", "Armadura infusionada: elemento");
             add("jade.terrabrasilis.saci.owner", "Dono: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Dono: (fora do jogo)");
             add("jade.terrabrasilis.saci.command", "Comando: %s");
@@ -180,6 +185,11 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.armor.full", "%s 4/4 (full set)");
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
+            add("config.jade.plugin_terrabrasilis.saci", "Saci: owner, command and stolen item");
+            add("config.jade.plugin_terrabrasilis.iara", "Iara: state and charm");
+            add("config.jade.plugin_terrabrasilis.boitata", "Boitatá: returning to the earth");
+            add("config.jade.plugin_terrabrasilis.lava_crust", "Lava Crust: stage");
+            add("config.jade.plugin_terrabrasilis.element_armor", "Infused armor: element");
             add("jade.terrabrasilis.saci.owner", "Owner: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Owner: (offline)");
             add("jade.terrabrasilis.saci.command", "Command: %s");
