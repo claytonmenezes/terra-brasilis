@@ -1,0 +1,21 @@
+package com.terrabrasilis.compat.jade;
+
+import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
+import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.WailaPlugin;
+
+/**
+ * Balões do Jade para o Terra Brasilis. Só o próprio Jade carrega esta classe (@WailaPlugin): sem o Jade instalado o
+ * mod funciona igual. Os efeitos ativos nos mobs vêm do provedor de efeitos do próprio Jade.
+ */
+@WailaPlugin("terrabrasilis")
+public class TerraBrasilisJadePlugin implements IWailaPlugin {
+    @Override
+    public void register(IWailaCommonRegistration registration) {
+    }
+
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {
+    }
+}
