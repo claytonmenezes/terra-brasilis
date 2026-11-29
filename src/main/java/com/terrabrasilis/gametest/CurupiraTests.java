@@ -1,6 +1,9 @@
 package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.curupira.CurupiraRootBlockEntity;
+import com.terrabrasilis.curupira.HollowTreeFeature;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import com.terrabrasilis.registry.ModBlocks;
 import com.terrabrasilis.registry.ModItems;
 import java.util.UUID;
@@ -60,5 +63,71 @@ final class CurupiraTests {
             h.assertValueEqual(copy.getCurupira(), id, "Curupira salvo");
             h.succeed();
         });
+        ModGameTests.test("hollow_tree_has_root_inside", h -> {
+            grass(h);
+            boolean placed = HollowTreeFeature.placeTree(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 2)), RandomSource.create(3), false);
+            h.assertTrue(placed, "árvore colocada na grama");
+            h.assertBlockPresent(ModBlocks.CURUPIRA_ROOT.get(), new BlockPos(3, 0, 3));
+            h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 3));
+            h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 3));
+            h.assertBlockPresent(Blocks.DARK_OAK_LOG, new BlockPos(2, 1, 2));
+            h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 1, 2)); // abertura (lado norte), 1 de largura
+            h.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 2)); // e 2 de altura
+            boolean leaves = false;
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 6, 0), new BlockPos(7, 16, 7))) {
+                if (h.getBlockState(p).is(BlockTags.LEAVES)) leaves = true;
+            }
+            h.assertTrue(leaves, "tem copa");
+            h.succeed();
+        });
+        ModGameTests.test("hollow_tree_needs_soil", h -> {
+            for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.STONE);
+            h.assertFalse(HollowTreeFeature.placeTree(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 2)), RandomSource.create(3), false),
+                    "sobre pedra não nasce");
+            h.succeed();
+        });
+        ModGameTests.test("hollow_tree_jungle_logs", h -> {
+            grass(h);
+            HollowTreeFeature.placeTree(h.getLevel(), h.absolutePos(new BlockPos(2, 1, 2)), RandomSource.create(3), true);
+            h.assertBlockPresent(Blocks.JUNGLE_LOG, new BlockPos(2, 1, 2));
+            h.succeed();
+        });
+        ModGameTests.test("footprints_point_away", h -> {
+            BlockPos root = new BlockPos(100, 64, -50);
+            for (long seed = 0; seed < 20; seed++) {
+                var trails = HollowTreeFeature.planTrails(root, RandomSource.create(seed));
+                for (var trail : trails) {
+                    for (HollowTreeFeature.Footprint f : trail) {
+                        int dx = f.pos().getX() - root.getX(), dz = f.pos().getZ() - root.getZ();
+                        h.assertTrue(f.facing().getStepX() * dx + f.facing().getStepZ() * dz > 0,
+                                "pegada em " + f.pos() + " aponta " + f.facing() + " (deveria apontar para longe da árvore)");
+                    }
+                }
+            }
+            h.succeed();
+        });
+        ModGameTests.test("trail_count_and_length", h -> {
+            BlockPos root = new BlockPos(0, 64, 0);
+            for (long seed = 0; seed < 20; seed++) {
+                var trails = HollowTreeFeature.planTrails(root, RandomSource.create(seed));
+                h.assertTrue(trails.size() >= 3 && trails.size() <= 5, "3 a 5 trilhas, deu " + trails.size());
+                for (var trail : trails) {
+                    var last = trail.get(trail.size() - 1).pos();
+                    double far = Math.sqrt(last.distSqr(new BlockPos(0, last.getY(), 0)));
+                    h.assertTrue(far >= 20 && far <= 40, "a trilha vai até 20–40 blocos, foi " + far);
+                    for (int i = 1; i < trail.size(); i++) {
+                        double step = Math.sqrt(trail.get(i).pos().distSqr(trail.get(i - 1).pos()));
+                        // passo sorteado de 2–3 blocos, arredondado para o bloco: até ~1,4 a mais ou a menos
+                        h.assertTrue(step >= 1.0 && step <= 4.5, "pegada a cada 2–3 blocos, deu " + step);
+                    }
+                }
+            }
+            h.succeed();
+        });
+    }
+
+    /** Chão de grama 8×8 em y=0. */
+    private static void grass(net.minecraft.gametest.framework.GameTestHelper h) {
+        for (BlockPos p : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(7, 0, 7))) h.setBlock(p, Blocks.GRASS_BLOCK);
     }
 }

@@ -75,6 +75,11 @@ public final class ModWorldGen {
     /** Veios de alexandrita por chunk de caverna verdejante (medido e ajustado na Task 15). */
     static final int ALEXANDRITE_VEINS_PER_CHUNK = 1;
     static final int ALEXANDRITE_VEIN_SIZE = 3;
+    public static final ResourceKey<Feature> HOLLOW_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("curupira_hollow_tree"));
+    public static final ResourceKey<PlacedFeature> HOLLOW_TREE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("curupira_hollow_tree"));
+    public static final ResourceKey<BiomeModifier> ADD_HOLLOW_TREE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_curupira_hollow_tree"));
+    /** Árvore Oca: 1 a cada N chunks de selva/floresta escura (meta ~1 a cada 40×40 chunks; medido na Task 15). */
+    static final int HOLLOW_TREE_RARITY = 1600;
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
@@ -92,6 +97,7 @@ public final class ModWorldGen {
                 BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.ALEXANDRITE_ORE.get().defaultBlockState()),
                 BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get().defaultBlockState())),
                 ALEXANDRITE_VEIN_SIZE));
+        ctx.register(HOLLOW_TREE_FEATURE, new com.terrabrasilis.curupira.HollowTreeFeature());
         ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
         ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
         ctx.register(TOURMALINE_RIVERBED_FEATURE, new TourmalineRiverbedFeature());
@@ -107,6 +113,9 @@ public final class ModWorldGen {
         var alexandrite = ctx.lookup(Registries.FEATURE).getOrThrow(ALEXANDRITE_ORE_FEATURE);
         ctx.register(ALEXANDRITE_ORE_PLACED, new PlacedFeature(alexandrite, orePlacement(ALEXANDRITE_VEINS_PER_CHUNK,
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(-56), VerticalAnchor.absolute(64)))));
+        var hollowTree = ctx.lookup(Registries.FEATURE).getOrThrow(HOLLOW_TREE_FEATURE);
+        ctx.register(HOLLOW_TREE_PLACED, new PlacedFeature(hollowTree, List.of(RarityFilter.onAverageOnceEvery(HOLLOW_TREE_RARITY),
+                InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome())));
         var crystals = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_CRYSTALS_FEATURE);
         // Biomas de montanha são 3D e só existem do Y 64 para cima: as tentativas partem da superfície da serra
         // (paredões e encostas de pedra) e descem um pouco (bocas de caverna) em vez de sortear Y 0–200 no escuro.
@@ -130,6 +139,11 @@ public final class ModWorldGen {
         var placed = ctx.lookup(Registries.PLACED_FEATURE);
         ctx.register(ADD_ALEXANDRITE, addOre(HolderSet.direct(biomes.getOrThrow(Biomes.LUSH_CAVES)),
                 HolderSet.direct(placed.getOrThrow(ALEXANDRITE_ORE_PLACED))));
+        // Árvore Oca do Curupira: selvas e floresta escura
+        ctx.register(ADD_HOLLOW_TREE, new BiomeModifiers.AddFeaturesBiomeModifier(HolderSet.direct(
+                biomes.getOrThrow(Biomes.JUNGLE), biomes.getOrThrow(Biomes.SPARSE_JUNGLE), biomes.getOrThrow(Biomes.BAMBOO_JUNGLE),
+                biomes.getOrThrow(Biomes.DARK_FOREST)), HolderSet.direct(placed.getOrThrow(HOLLOW_TREE_PLACED)),
+                GenerationStep.Decoration.VEGETAL_DECORATION));
         ctx.register(ADD_NIOBIUM_ORE, addOre(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_PLACED))));
         ctx.register(ADD_NIOBIUM_ORE_SAVANNA, addOre(biomes.getOrThrow(BiomeTags.IS_SAVANNA), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_SAVANNA_PLACED))));
         // Topázio: só nas montanhas (serras de Minas)
