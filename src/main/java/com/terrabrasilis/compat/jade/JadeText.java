@@ -59,7 +59,11 @@ public final class JadeText {
             int pieces = Elements.countWorn(entity, element);
             if (pieces <= 0) continue;
             Component name = Component.translatable(P + "element." + element.getSerializedName())
-                    .withStyle(element == Element.FIRE ? ChatFormatting.GOLD : ChatFormatting.AQUA);
+                    .withStyle(switch (element) {
+                        case FIRE -> ChatFormatting.GOLD;
+                        case WATER -> ChatFormatting.AQUA;
+                        case MATA -> ChatFormatting.GREEN;
+                    });
             lines.add(pieces >= 4 ? Component.translatable(P + "armor.full", name)
                     : Component.translatable(P + "armor.pieces", name, pieces));
         }

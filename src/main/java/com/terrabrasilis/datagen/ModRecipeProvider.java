@@ -99,6 +99,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("TCT").pattern("TPT").pattern("TTT")
                 .unlockedBy("has_iara_comb", has(ModItems.IARA_COMB.get()))
                 .save(output, key("iara_comb_duplication"));
+        output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
+                Ingredient.of(ModItems.CURUPIRA_SEED.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
+                Ingredient.of(ModItems.ALEXANDRITE.get()), Element.MATA), null);
+        shaped(RecipeCategory.MISC, ModItems.CURUPIRA_SEED.get(), 2)
+                .define('A', ModItems.ALEXANDRITE.get()).define('S', ModItems.CURUPIRA_SEED.get()).define('M', Items.MOSS_BLOCK)
+                .pattern("ASA").pattern("AMA").pattern("AAA")
+                .unlockedBy("has_curupira_seed", has(ModItems.CURUPIRA_SEED.get()))
+                .save(output, key("curupira_seed_duplication"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

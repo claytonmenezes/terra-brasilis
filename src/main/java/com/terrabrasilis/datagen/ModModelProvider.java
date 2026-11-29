@@ -47,7 +47,8 @@ public class ModModelProvider extends ModelProvider {
     private static void generateElementalTool(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire")),
-                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water"))));
+                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water")),
+                ItemModelUtils.when(Element.MATA, inHandModel(items, item, "_mata"))));
     }
 
     /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
@@ -55,7 +56,8 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
                 ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM))),
-                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM)))));
+                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM))),
+                ItemModelUtils.when(Element.MATA, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_mata", ModelTemplates.FLAT_ITEM)))));
     }
 
     /**
@@ -113,6 +115,7 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_EYE.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.IARA_COMB.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.CURUPIRA_SEED.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);

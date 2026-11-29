@@ -9,7 +9,8 @@ import net.minecraft.util.StringRepresentable;
 /** Elemento dado a uma peça de equipamento por uma gema (infusão na mesa de ferraria). */
 public enum Element implements StringRepresentable {
     FIRE("fire"),
-    WATER("water");
+    WATER("water"),
+    MATA("mata");
 
     public static final Codec<Element> CODEC = StringRepresentable.fromEnum(Element::values);
     public static final StreamCodec<ByteBuf, Element> STREAM_CODEC =

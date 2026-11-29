@@ -65,6 +65,8 @@ public final class ModTags {
     public static final class Entities {
         /** Criaturas de fogo: a arma de água causa +50% de dano nelas. */
         public static final TagKey<EntityType<?>> FIRE_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("fire_creatures"));
+        /** Criaturas da água: a mata as vence (+50% de dano das armas da mata). */
+        public static final TagKey<EntityType<?>> WATER_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("water_creatures"));
 
         private Entities() {}
     }

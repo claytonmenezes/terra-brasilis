@@ -47,6 +47,24 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.armor.full", "%s 4/4 (set completo)");
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
+            add("jade.terrabrasilis.element.mata", "Mata");
+            addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
+            add("element.terrabrasilis.mata", "da Mata");
+            add("item.terrabrasilis.niobium_steel_sword.mata", "Espada de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Picareta de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_axe.mata", "Machado de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_shovel.mata", "Pá de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_hoe.mata", "Enxada de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_machete.mata", "Facão de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_helmet.mata", "Capacete de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_chestplate.mata", "Peitoral de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_leggings.mata", "Calças de Aço de Nióbio da Mata");
+            add("item.terrabrasilis.niobium_steel_boots.mata", "Botas de Aço de Nióbio da Mata");
+            add("jei.terrabrasilis.info.curupira_seed", "Dada pelo Curupira em troca de uma Cesta de Oferenda, ou dropada quando ele é derrotado. "
+                    + "Ele mora numa Árvore Oca nas selvas e florestas escuras: as pegadas dele apontam para longe da árvore, então ande "
+                    + "contra elas. É o molde da infusão da mata.");
+            add("jei.terrabrasilis.info.alexandrite", "Minério raro das cavernas verdejantes. Verde de dia e vermelha à noite. "
+                    + "É a gema da infusão da mata.");
             add("config.jade.plugin_terrabrasilis.saci", "Saci: dono, comando e item roubado");
             add("config.jade.plugin_terrabrasilis.iara", "Iara: estado e encantamento");
             add("config.jade.plugin_terrabrasilis.boitata", "Boitatá: voltando para a terra");
@@ -193,6 +211,24 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.armor.full", "%s 4/4 (full set)");
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
+            add("jade.terrabrasilis.element.mata", "Verdant");
+            addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
+            add("element.terrabrasilis.mata", "Verdant");
+            add("item.terrabrasilis.niobium_steel_sword.mata", "Verdant Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Verdant Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.mata", "Verdant Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.mata", "Verdant Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.mata", "Verdant Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.mata", "Verdant Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.mata", "Verdant Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.mata", "Verdant Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.mata", "Verdant Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.mata", "Verdant Niobium Steel Boots");
+            add("jei.terrabrasilis.info.curupira_seed", "Given by the Curupira in exchange for an Offering Basket, or dropped when he is defeated. "
+                    + "He lives in a Hollow Tree in jungles and dark forests: his footprints point away from the tree, so walk "
+                    + "against them. It is the template for the verdant infusion.");
+            add("jei.terrabrasilis.info.alexandrite", "A rare ore of lush caves. Green by day and red by night. "
+                    + "It is the gem for the verdant infusion.");
             add("config.jade.plugin_terrabrasilis.saci", "Saci: owner, command and stolen item");
             add("config.jade.plugin_terrabrasilis.iara", "Iara: state and charm");
             add("config.jade.plugin_terrabrasilis.boitata", "Boitatá: returning to the earth");

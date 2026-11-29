@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_curupira_seed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "terrabrasilis:curupira_seed"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "terrabrasilis:curupira_seed_duplication"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_curupira_seed"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "terrabrasilis:curupira_seed_duplication"
+    ]
+  }
+}

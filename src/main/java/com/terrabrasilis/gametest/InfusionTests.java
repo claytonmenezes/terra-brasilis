@@ -97,6 +97,46 @@ final class InfusionTests {
             h.assertTrue(out.is(ModItems.IARA_COMB.get()) && out.getCount() == 2, "1 pente + 7 turmalina + prismarinho → 2 pentes");
             h.succeed();
         });
+        ModGameTests.test("mata_infusion", h -> {
+            ItemStack base = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            base.enchant(h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
+            ItemStack out = infuseMata(h, base).orElseThrow(() -> new IllegalStateException("infusão da mata não casou"));
+            h.assertTrue(out.get(ModDataComponents.ELEMENT.get()) == Element.MATA, "resultado deveria ser da mata");
+            h.assertValueEqual(out.getEnchantments().size(), 1, "mantém o encantamento");
+            h.assertValueEqual(out.get(DataComponents.ITEM_NAME), Component.translatable("item.terrabrasilis.niobium_steel_sword.mata"),
+                    "nome com o elemento mata");
+            h.succeed();
+        });
+        ModGameTests.test("mata_infusion_rejects_elemental_base", h -> {
+            h.assertTrue(infuseMata(h, ElementTests.fire(new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get()))).isEmpty(), "fogo recusado");
+            ItemStack water = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            water.set(ModDataComponents.ELEMENT.get(), Element.WATER);
+            h.assertTrue(infuseMata(h, water).isEmpty(), "água recusada");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_seed_duplication", h -> {
+            Item a = ModItems.ALEXANDRITE.get();
+            ItemStack out = RecipeTests.craft(h, 3, 3, a, ModItems.CURUPIRA_SEED.get(), a, a, Items.MOSS_BLOCK, a, a, a, a)
+                    .orElse(ItemStack.EMPTY);
+            h.assertTrue(out.is(ModItems.CURUPIRA_SEED.get()) && out.getCount() == 2, "1 semente + 7 alexandrita + musgo → 2 sementes");
+            h.succeed();
+        });
+        ModGameTests.test("water_creatures_tag", h -> {
+            for (var type : new net.minecraft.world.entity.EntityType<?>[] {net.minecraft.world.entity.EntityTypes.DROWNED,
+                    net.minecraft.world.entity.EntityTypes.GUARDIAN, net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN,
+                    com.terrabrasilis.registry.ModEntities.IARA.get()}) {
+                h.assertTrue(type.builtInRegistryHolder().is(ModTags.Entities.WATER_CREATURES), type + " é criatura da água");
+            }
+            h.assertFalse(net.minecraft.world.entity.EntityTypes.ZOMBIE.builtInRegistryHolder().is(ModTags.Entities.WATER_CREATURES), "zumbi não");
+            h.succeed();
+        });
+    }
+
+    /** Semente + base + alexandrita na mesa de ferraria. */
+    static Optional<ItemStack> infuseMata(GameTestHelper h, ItemStack base) {
+        SmithingRecipeInput input = new SmithingRecipeInput(new ItemStack(ModItems.CURUPIRA_SEED.get()), base, new ItemStack(ModItems.ALEXANDRITE.get()));
+        return h.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, h.getLevel())
+                .map(r -> r.value().assemble(input));
     }
 
     /** Pente + base + turmalina na mesa de ferraria. */

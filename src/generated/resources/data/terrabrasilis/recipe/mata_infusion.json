@@ -1,0 +1,7 @@
+{
+  "type": "terrabrasilis:element_infusion",
+  "addition": "terrabrasilis:alexandrite",
+  "base": "#terrabrasilis:upgradeable/niobium_steel",
+  "element": "mata",
+  "template": "terrabrasilis:curupira_seed"
+}

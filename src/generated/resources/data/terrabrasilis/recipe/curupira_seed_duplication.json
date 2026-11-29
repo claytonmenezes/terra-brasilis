@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "terrabrasilis:alexandrite",
+    "M": "minecraft:moss_block",
+    "S": "terrabrasilis:curupira_seed"
+  },
+  "pattern": [
+    "ASA",
+    "AMA",
+    "AAA"
+  ],
+  "result": {
+    "count": 2,
+    "id": "terrabrasilis:curupira_seed"
+  }
+}

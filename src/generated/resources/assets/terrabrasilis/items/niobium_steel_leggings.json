@@ -15,6 +15,13 @@
           "model": "terrabrasilis:item/niobium_steel_leggings_water"
         },
         "when": "water"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/niobium_steel_leggings_mata"
+        },
+        "when": "mata"
       }
     ],
     "component": "terrabrasilis:element",

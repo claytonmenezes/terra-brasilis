@@ -138,6 +138,13 @@ final class JadeTests {
             h.assertValueEqual(JadeText.armorLines(plain).size(), 0, "sem elemento: sem linhas");
             h.succeed();
         });
+        ModGameTests.test("jade_armor_mata", h -> {
+            Zombie z = dressed(h, 1, Element.MATA, Element.MATA, null, null);
+            List<Component> lines = JadeText.armorLines(z);
+            h.assertValueEqual(lines.size(), 1, "2 peças da mata: " + lines);
+            assertKey(h, (Component) arg(lines.get(0), 0), "jade.terrabrasilis.element.mata");
+            h.succeed();
+        });
         ModGameTests.test("jade_armor_mixed_elements", h -> {
             Zombie z = dressed(h, 1, Element.FIRE, Element.FIRE, Element.WATER, Element.WATER);
             List<Component> lines = JadeText.armorLines(z);
