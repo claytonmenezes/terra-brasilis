@@ -1,5 +1,6 @@
 package com.terrabrasilis.compat.jade;
 
+import com.terrabrasilis.curupira.CurupiraState;
 import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.elemento.Elements;
 import com.terrabrasilis.elemento.LavaCrustBlock;
@@ -42,6 +43,30 @@ public final class JadeText {
     /** Boitatá: "Voltando para a terra" quando está indo embora; nulo senão. */
     public static @Nullable Component boitataLeaving(boolean leaving) {
         return leaving ? Component.translatable(P + "boitata.leaving") : null;
+    }
+
+    /**
+     * Curupira: o que ele está fazendo (desconfiado mostra a barra de ira de quem olha, em %) e se aceita oferenda hoje
+     * (só enquanto não está lutando nem indo embora).
+     */
+    public static List<Component> curupiraLines(CurupiraState state, float wrathOfViewer, boolean offeredToday) {
+        List<Component> lines = new ArrayList<>();
+        switch (state) {
+            case HIDDEN, WARY -> lines.add(wrathOfViewer > 0f
+                    ? Component.translatable(P + "curupira.wary", Math.round(wrathOfViewer * 100f))
+                    : Component.translatable(P + "curupira.watching"));
+            case FIGHTING -> lines.add(Component.translatable(P + "curupira.fighting"));
+            case LEAVING -> lines.add(Component.translatable(P + "curupira.leaving"));
+        }
+        if (state == CurupiraState.WARY || state == CurupiraState.HIDDEN) {
+            lines.add(Component.translatable(P + (offeredToday ? "curupira.offered_today" : "curupira.accepts_offering")));
+        }
+        return lines;
+    }
+
+    /** Pegada do Curupira: ensina a lenda. */
+    public static Component footprint() {
+        return Component.translatable(P + "footprint");
     }
 
     /** Crosta de Lava: estágio (idade + 1) de 4; no último, o aviso de que vai virar lava. */

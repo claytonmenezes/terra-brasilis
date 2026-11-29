@@ -2,6 +2,7 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.compat.jade.JadeText;
 import com.terrabrasilis.compat.jade.SaciJadeData;
+import com.terrabrasilis.curupira.CurupiraState;
 import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.iara.IaraState;
 import com.terrabrasilis.registry.ModDataComponents;
@@ -110,6 +111,22 @@ final class JadeTests {
         ModGameTests.test("jade_boitata_leaving", h -> {
             h.assertTrue(JadeText.boitataLeaving(false) == null, "não está indo embora: sem linha");
             assertKey(h, JadeText.boitataLeaving(true), "jade.terrabrasilis.boitata.leaving");
+            h.succeed();
+        });
+        ModGameTests.test("jade_curupira_lines", h -> {
+            List<Component> wary = JadeText.curupiraLines(CurupiraState.WARY, 0.42f, false);
+            assertKey(h, wary.get(0), "jade.terrabrasilis.curupira.wary");
+            h.assertValueEqual(arg(wary.get(0), 0), 42, "barra do jogador em %");
+            assertKey(h, wary.get(1), "jade.terrabrasilis.curupira.accepts_offering");
+            List<Component> calm = JadeText.curupiraLines(CurupiraState.WARY, 0f, true);
+            assertKey(h, calm.get(0), "jade.terrabrasilis.curupira.watching");
+            assertKey(h, calm.get(1), "jade.terrabrasilis.curupira.offered_today");
+            assertKey(h, JadeText.curupiraLines(CurupiraState.FIGHTING, 0f, false).get(0), "jade.terrabrasilis.curupira.fighting");
+            assertKey(h, JadeText.curupiraLines(CurupiraState.LEAVING, 0f, false).get(0), "jade.terrabrasilis.curupira.leaving");
+            h.succeed();
+        });
+        ModGameTests.test("jade_footprint_text", h -> {
+            assertKey(h, JadeText.footprint(), "jade.terrabrasilis.footprint");
             h.succeed();
         });
         ModGameTests.test("jade_crust_stage", h -> {

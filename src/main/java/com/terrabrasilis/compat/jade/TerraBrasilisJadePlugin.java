@@ -19,6 +19,7 @@ public class TerraBrasilisJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerEntityDataProvider(SaciJadeServerData.INSTANCE, SaciEntity.class);
+        registration.registerEntityDataProvider(CurupiraJadeServerData.INSTANCE, com.terrabrasilis.curupira.CurupiraEntity.class);
     }
 
     @Override
@@ -28,5 +29,7 @@ public class TerraBrasilisJadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(BoitataJadeProvider.INSTANCE, BoitataEntity.class);
         registration.registerEntityComponent(ElementArmorJadeProvider.INSTANCE, LivingEntity.class);
         registration.registerBlockComponent(LavaCrustJadeProvider.INSTANCE, LavaCrustBlock.class);
+        registration.registerEntityComponent(CurupiraJadeProvider.INSTANCE, com.terrabrasilis.curupira.CurupiraEntity.class);
+        registration.registerBlockComponent(FootprintJadeProvider.INSTANCE, com.terrabrasilis.curupira.CurupiraFootprintBlock.class);
     }
 }
