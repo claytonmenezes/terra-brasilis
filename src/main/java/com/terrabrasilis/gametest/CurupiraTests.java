@@ -146,6 +146,37 @@ final class CurupiraTests {
             p.discard();
             h.succeedWhen(() -> h.assertTrue(c.isRemoved(), "sem ninguém a 32 blocos por 30 s, some"));
         });
+        ModGameTests.test("offering_gives_seed", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = withBasket(h, new BlockPos(5, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            h.assertTrue(c.acceptOffering(p), "aceita a cesta");
+            h.assertTrue(p.getMainHandItem().isEmpty(), "a cesta foi entregue");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.CURUPIRA_SEED.get()), 1, "dá uma semente");
+            h.assertValueEqual(c.getState(), CurupiraState.LEAVING, "vai embora contente");
+            h.assertValueEqual(root.getLastOfferingDay(), CurupiraRootBlockEntity.today(h.getLevel()), "a raiz guarda o dia");
+            h.succeed();
+        });
+        ModGameTests.test("offering_once_per_day", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            root.setLastOfferingDay(CurupiraRootBlockEntity.today(h.getLevel()));
+            ServerPlayer p = withBasket(h, new BlockPos(5, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            h.assertFalse(c.acceptOffering(p), "no mesmo dia só agradece");
+            h.assertTrue(p.getMainHandItem().is(ModItems.OFFERING_BASKET.get()), "a cesta não é gasta");
+            h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.CURUPIRA_SEED.get()), 0, "sem semente");
+            root.setLastOfferingDay(CurupiraRootBlockEntity.today(h.getLevel()) - 1);
+            h.assertTrue(c.acceptOffering(p), "no dia seguinte aceita");
+            h.succeed();
+        });
+        ModGameTests.test("offering_too_far", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = withBasket(h, new BlockPos(5, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            p.teleportTo(c.getX() + 6, c.getY(), c.getZ());
+            h.assertFalse(c.acceptOffering(p), "a 6 blocos não alcança");
+            h.succeed();
+        });
         ModGameTests.test("footprints_point_away", h -> {
             BlockPos root = new BlockPos(100, 64, -50);
             for (long seed = 0; seed < 20; seed++) {
@@ -184,6 +215,12 @@ final class CurupiraTests {
     static CurupiraRootBlockEntity root(net.minecraft.gametest.framework.GameTestHelper h) {
         h.setBlock(new BlockPos(3, 0, 3), ModBlocks.CURUPIRA_ROOT.get());
         return (CurupiraRootBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(3, 0, 3)));
+    }
+
+    static ServerPlayer withBasket(net.minecraft.gametest.framework.GameTestHelper h, BlockPos at) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, at);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.OFFERING_BASKET.get()));
+        return p;
     }
 
     static java.util.List<CurupiraEntity> curupiras(net.minecraft.gametest.framework.GameTestHelper h) {
