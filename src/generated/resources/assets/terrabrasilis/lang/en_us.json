@@ -1,6 +1,8 @@
 {
   "block.terrabrasilis.alexandrite_block": "Block of Alexandrite",
   "block.terrabrasilis.alexandrite_ore": "Alexandrite Ore",
+  "block.terrabrasilis.curupira_footprint": "Curupira's Footprint",
+  "block.terrabrasilis.curupira_root": "Curupira's Root",
   "block.terrabrasilis.deepslate_alexandrite_ore": "Deepslate Alexandrite Ore",
   "block.terrabrasilis.deepslate_niobium_ore": "Deepslate Niobium Ore",
   "block.terrabrasilis.lava_crust": "Lava Crust",
@@ -75,6 +77,7 @@
   "item.terrabrasilis.niobium_steel_sword.fire": "Fiery Niobium Steel Sword",
   "item.terrabrasilis.niobium_steel_sword.mata": "Verdant Niobium Steel Sword",
   "item.terrabrasilis.niobium_steel_sword.water": "Aquatic Niobium Steel Sword",
+  "item.terrabrasilis.offering_basket": "Offering Basket",
   "item.terrabrasilis.raw_niobium": "Raw Niobium",
   "item.terrabrasilis.saci_bottle": "Saci in a Bottle",
   "item.terrabrasilis.saci_hat": "Saci's Cap",

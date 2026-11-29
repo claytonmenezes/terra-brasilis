@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "terrabrasilis:block/curupira_footprint",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terrabrasilis:block/curupira_footprint"
+    },
+    "facing=south": {
+      "model": "terrabrasilis:block/curupira_footprint",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "terrabrasilis:block/curupira_footprint",
+      "y": 270
+    }
+  }
+}

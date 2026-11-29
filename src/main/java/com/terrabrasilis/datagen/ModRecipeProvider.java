@@ -99,6 +99,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("TCT").pattern("TPT").pattern("TTT")
                 .unlockedBy("has_iara_comb", has(ModItems.IARA_COMB.get()))
                 .save(output, key("iara_comb_duplication"));
+        shapeless(RecipeCategory.MISC, ModItems.OFFERING_BASKET.get())
+                .requires(Items.HONEY_BOTTLE).requires(Items.SWEET_BERRIES).requires(Items.GLOW_BERRIES)
+                .requires(Items.WHEAT_SEEDS).requires(Items.BREAD)
+                .unlockedBy("has_honey", has(Items.HONEY_BOTTLE))
+                .save(output, key("offering_basket"));
         output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
                 Ingredient.of(ModItems.CURUPIRA_SEED.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
                 Ingredient.of(ModItems.ALEXANDRITE.get()), Element.MATA), null);

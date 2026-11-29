@@ -1,6 +1,8 @@
 {
   "block.terrabrasilis.alexandrite_block": "Bloco de Alexandrita",
   "block.terrabrasilis.alexandrite_ore": "Minério de Alexandrita",
+  "block.terrabrasilis.curupira_footprint": "Pegada do Curupira",
+  "block.terrabrasilis.curupira_root": "Raiz do Curupira",
   "block.terrabrasilis.deepslate_alexandrite_ore": "Minério de Alexandrita de Ardósia Profunda",
   "block.terrabrasilis.deepslate_niobium_ore": "Minério de Nióbio de Ardósia",
   "block.terrabrasilis.lava_crust": "Crosta de Lava",
@@ -75,6 +77,7 @@
   "item.terrabrasilis.niobium_steel_sword.fire": "Espada de Aço de Nióbio Ígnea",
   "item.terrabrasilis.niobium_steel_sword.mata": "Espada de Aço de Nióbio da Mata",
   "item.terrabrasilis.niobium_steel_sword.water": "Espada de Aço de Nióbio Aquática",
+  "item.terrabrasilis.offering_basket": "Cesta de Oferenda",
   "item.terrabrasilis.raw_niobium": "Nióbio Bruto",
   "item.terrabrasilis.saci_bottle": "Saci na Garrafa",
   "item.terrabrasilis.saci_hat": "Gorro do Saci",

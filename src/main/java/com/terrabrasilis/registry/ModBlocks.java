@@ -2,6 +2,8 @@ package com.terrabrasilis.registry;
 
 import net.minecraft.world.level.material.PushReaction;
 
+import com.terrabrasilis.curupira.CurupiraFootprintBlock;
+import com.terrabrasilis.curupira.CurupiraRootBlock;
 import com.terrabrasilis.elemento.LavaCrustBlock;
 import com.terrabrasilis.topazio.TopazClusterBlock;
 import com.terrabrasilis.turmalina.TourmalineClusterBlock;
@@ -67,6 +69,15 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops().strength(4.5f, 3.0f).sound(SoundType.DEEPSLATE));
     public static final DeferredBlock<Block> ALEXANDRITE_BLOCK = BLOCKS.registerSimpleBlock("alexandrite_block",
             p -> p.mapColor(MapColor.COLOR_GREEN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
+
+    /** Pegada do Curupira: aponta para longe da árvore dele; sem colisão, quebra na hora, não dropa. */
+    public static final DeferredBlock<CurupiraFootprintBlock> CURUPIRA_FOOTPRINT = BLOCKS.registerBlock("curupira_footprint",
+            CurupiraFootprintBlock::new, p -> p.mapColor(MapColor.DIRT).noCollision().instabreak().sound(SoundType.ROOTED_DIRT)
+                    .noLootTable().pushReaction(PushReaction.POPPED).replaceable());
+    /** Raiz do Curupira: chão do oco da Árvore Oca; inquebrável em sobrevivência. */
+    public static final DeferredBlock<CurupiraRootBlock> CURUPIRA_ROOT = BLOCKS.registerBlock("curupira_root",
+            CurupiraRootBlock::new, p -> p.mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f).sound(SoundType.ROOTS)
+                    .noLootTable().isValidSpawn((s, l, pos, t) -> false));
 
     /** Crosta de Lava: a lava parada esfriada pelas botas de água; racha e volta a ser lava. Sem item, sem drop. */
     public static final DeferredBlock<LavaCrustBlock> LAVA_CRUST = BLOCKS.registerBlock("lava_crust", LavaCrustBlock::new,

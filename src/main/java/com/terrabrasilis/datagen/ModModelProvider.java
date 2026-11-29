@@ -90,6 +90,12 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get());
         blocks.createTrivialCube(ModBlocks.ALEXANDRITE_BLOCK.get());
         alexandriteByTime(items);
+        blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
+        var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
+        var footprintModel = ModelTemplates.CARPET.create(footprint, TextureMapping.wool(footprint), blocks.modelOutput);
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(footprint,
+                BlockModelGenerators.plainVariant(footprintModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        items.generateFlatItem(ModItems.OFFERING_BASKET.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
         blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());
