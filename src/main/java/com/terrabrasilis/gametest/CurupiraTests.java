@@ -3,6 +3,7 @@ package com.terrabrasilis.gametest;
 import com.terrabrasilis.curupira.CurupiraEntity;
 import com.terrabrasilis.curupira.CurupiraRootBlockEntity;
 import com.terrabrasilis.curupira.CurupiraState;
+import com.terrabrasilis.curupira.CurupiraWrath;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -175,6 +176,76 @@ final class CurupiraTests {
             CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
             p.teleportTo(c.getX() + 6, c.getY(), c.getZ());
             h.assertFalse(c.acceptOffering(p), "a 6 blocos não alcança");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_fills_in_10s", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            for (int i = 0; i < CurupiraWrath.FILL_TICKS - 1; i++) CurupiraWrath.tick(c, List.of(p));
+            h.assertTrue(CurupiraWrath.get(p) < 1f && c.getState() == CurupiraState.WARY, "antes de 10 s ainda não luta: " + CurupiraWrath.get(p));
+            CurupiraWrath.tick(c, List.of(p));
+            h.assertValueEqual(c.getState(), CurupiraState.FIGHTING, "10 s de mãos vazias: luta");
+            h.assertTrue(c.getTarget() == p, "mira em quem encheu a barra");
+            h.assertValueEqual(CurupiraWrath.get(p), 0f, "a barra zera quando a luta começa");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_not_with_basket", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = withBasket(h, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            for (int i = 0; i < 300; i++) CurupiraWrath.tick(c, List.of(p));
+            h.assertValueEqual(CurupiraWrath.get(p), 0f, "com a cesta na mão a barra não enche");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_half_speed_with_mata_set", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = MataPowerTests.dressedPlayer(h, 6, 4);
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            for (int i = 0; i < CurupiraWrath.FILL_TICKS; i++) CurupiraWrath.tick(c, List.of(p));
+            h.assertTrue(Math.abs(CurupiraWrath.get(p) - 0.5f) < 0.02f, "set da mata: metade da velocidade, está " + CurupiraWrath.get(p));
+            h.succeed();
+        });
+        ModGameTests.test("wrath_drains_when_far", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            CurupiraWrath.set(p, 0.5f);
+            p.teleportTo(c.getX() + 20, c.getY(), c.getZ());
+            for (int i = 0; i < CurupiraWrath.FILL_TICKS / 2; i++) CurupiraWrath.tick(c, List.of(p));
+            h.assertValueEqual(CurupiraWrath.get(p), 0f, "longe, a barra esvazia");
+            h.assertValueEqual(c.getState(), CurupiraState.WARY, "sem luta");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_instant_on_attack", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(5, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1f);
+            h.assertValueEqual(c.getState(), CurupiraState.FIGHTING, "bateu nele: luta na hora");
+            h.assertTrue(c.getTarget() == p, "mira em quem bateu");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_instant_on_log_break", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            h.setBlock(new BlockPos(6, 1, 1), Blocks.OAK_LOG);
+            p.gameMode.destroyBlock(h.absolutePos(new BlockPos(6, 1, 1)));
+            h.assertValueEqual(c.getState(), CurupiraState.FIGHTING, "cortou árvore perto dele: luta na hora");
+            h.succeed();
+        });
+        ModGameTests.test("wrath_per_player_offering_calms_all", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer a = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            ServerPlayer b = withBasket(h, new BlockPos(5, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(a, b), Difficulty.NORMAL);
+            CurupiraWrath.set(a, 0.6f);
+            CurupiraEntity.registerExtraPlayer(a); // jogador falso não está na lista do servidor
+            h.assertTrue(c.acceptOffering(b), "B entrega a cesta");
+            h.assertValueEqual(CurupiraWrath.get(a), 0f, "a oferenda acalma também a barra de A");
+            h.assertTrue(c.getState() != CurupiraState.FIGHTING, "sem luta");
+            a.discard(); // não deixa o jogador registrado mantendo vivo o Curupira das arenas vizinhas
             h.succeed();
         });
         ModGameTests.test("footprints_point_away", h -> {

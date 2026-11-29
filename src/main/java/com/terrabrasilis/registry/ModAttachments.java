@@ -25,6 +25,11 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MATA_PHOTO_TICKS = ATTACHMENTS.register(
             "mata_photo_ticks", () -> AttachmentType.builder(() -> 0).build());
 
+    /** Barra de ira do Curupira (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> CURUPIRA_WRATH = ATTACHMENTS.register(
+            "curupira_wrath", () -> AttachmentType.builder(() -> 0f)
+                    .sync((holder, to) -> holder == to, ByteBufCodecs.FLOAT).build());
+
     /** Barra de encantamento da Iara (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> IARA_CHARM = ATTACHMENTS.register(
             "iara_charm", () -> AttachmentType.builder(() -> 0f)

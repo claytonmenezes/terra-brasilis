@@ -119,6 +119,7 @@ public class CurupiraEntity extends Monster implements GeoEntity {
             boolean someone = players(server).stream().anyMatch(p -> p.isAlive() && !p.isRemoved() && p.distanceTo(this) <= ALONE_RADIUS);
             aloneTicks = someone ? 0 : aloneTicks + 1;
             if (aloneTicks >= ALONE_TICKS) discard();
+            CurupiraWrath.tick(this, players(server));
             if (getState() == CurupiraState.LEAVING && --leaveTicks <= 0) discard();
         }
     }
@@ -147,8 +148,26 @@ public class CurupiraEntity extends Monster implements GeoEntity {
         seed.setPickUpDelay(10);
         level.addFreshEntity(seed);
         if (home != null) home.setLastOfferingDay(today);
+        List<ServerPlayer> around = players(level);
+        if (!around.contains(player)) around.add(player);
+        CurupiraWrath.calmAround(this, around);
         leave();
         return true;
+    }
+
+    /** Começa a luta (barra cheia ou provocação), mirando no jogador; zera as barras de quem está perto. */
+    public void startFight(@Nullable ServerPlayer target, List<ServerPlayer> around) {
+        setState(CurupiraState.FIGHTING);
+        if (target != null) setTarget(target);
+        CurupiraWrath.calmAround(this, around);
+        playSound(SoundEvents.FOX_AGGRO, 1f, 0.8f);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (source.getEntity() instanceof ServerPlayer player) CurupiraWrath.provoke(this, player);
+        return hurt;
     }
 
     /** Vai embora numa nuvem de folhas. */
