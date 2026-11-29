@@ -21,6 +21,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATA_BONEMEAL_READY_AT = ATTACHMENTS.register(
             "mata_bonemeal_ready_at", () -> AttachmentType.builder(() -> 0L).build());
 
+    /** Fotossíntese da armadura da mata: ticks de sol acumulados (não é salvo). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MATA_PHOTO_TICKS = ATTACHMENTS.register(
+            "mata_photo_ticks", () -> AttachmentType.builder(() -> 0).build());
+
     /** Barra de encantamento da Iara (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> IARA_CHARM = ATTACHMENTS.register(
             "iara_charm", () -> AttachmentType.builder(() -> 0f)

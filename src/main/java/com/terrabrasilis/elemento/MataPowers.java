@@ -29,6 +29,9 @@ import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Poderes do elemento mata (lógica de servidor). */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
@@ -52,7 +55,61 @@ public final class MataPowers {
             Blocks.MANGROVE_LOG, Blocks.MANGROVE_PROPAGULE, Blocks.CHERRY_LOG, Blocks.CHERRY_SAPLING,
             Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_SAPLING);
 
+    /** Fotossíntese: ticks de sol por ponto de fome, por peça. */
+    public static final int PHOTO_TICKS = 400;
+    /** Regeneração do set completo ao sol (renovada a cada segundo). */
+    private static final int SET_REGEN_TICKS = 60;
+
     private MataPowers() {}
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide() || player.tickCount % 20 != 0) return;
+        tickArmor(player, underSun(player));
+    }
+
+    /** Sol de verdade: dia, céu aberto acima da cabeça e sem chuva. */
+    public static boolean underSun(Player player) {
+        var level = player.level();
+        BlockPos head = BlockPos.containing(player.getEyePosition());
+        return level.isBrightOutside() && !level.isRainingAt(head) && level.canSeeSky(head);
+    }
+
+    /** A cada 20 ticks: fotossíntese por peça e regeneração do set completo, só ao sol. */
+    public static void tickArmor(Player player, boolean underSun) {
+        int pieces = Elements.countWorn(player, Element.MATA);
+        if (pieces <= 0 || !underSun) return;
+        int ticks = player.getData(ModAttachments.MATA_PHOTO_TICKS) + 20;
+        if (ticks >= PHOTO_TICKS) {
+            ticks -= PHOTO_TICKS;
+            var food = player.getFoodData();
+            food.setFoodLevel(Math.min(20, food.getFoodLevel() + pieces));
+        }
+        player.setData(ModAttachments.MATA_PHOTO_TICKS, ticks);
+        if (pieces >= 4) player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, SET_REGEN_TICKS, 0, true, false, false));
+    }
+
+    public static boolean hasFullMataSet(LivingEntity entity) {
+        return Elements.countWorn(entity, Element.MATA) >= 4;
+    }
+
+    /** Set completo da mata: imune a veneno. */
+    @SubscribeEvent
+    public static void onEffectApplicable(MobEffectEvent.Applicable event) {
+        if (event.getEffectInstance().getEffect().is(MobEffects.POISON) && hasFullMataSet(event.getEntity())) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
+    }
+
+    /** Set completo da mata: espinhos (arbusto de frutinhas, cacto) não ferem. */
+    @SubscribeEvent
+    public static void onThorns(LivingIncomingDamageEvent event) {
+        var source = event.getSource();
+        if ((source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.CACTUS)) && hasFullMataSet(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
 
     /** Corta e replanta: machado da mata quebrando a base de uma árvore (tronco sobre o chão natural: terra, grama, podzol…) planta a muda no lugar. */
     @SubscribeEvent
