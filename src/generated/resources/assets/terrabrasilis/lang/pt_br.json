@@ -19,6 +19,7 @@
   "config.jade.plugin_terrabrasilis.iara": "Iara: estado e encantamento",
   "config.jade.plugin_terrabrasilis.lava_crust": "Crosta de Lava: estágio",
   "config.jade.plugin_terrabrasilis.saci": "Saci: dono, comando e item roubado",
+  "effect.terrabrasilis.rooted": "Enraizado",
   "element.terrabrasilis.fire": "Ígneo",
   "element.terrabrasilis.mata": "da Mata",
   "element.terrabrasilis.water": "Aquático",

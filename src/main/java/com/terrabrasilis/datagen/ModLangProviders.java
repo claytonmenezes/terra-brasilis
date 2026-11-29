@@ -48,6 +48,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.element.mata", "Mata");
+            add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
             add("element.terrabrasilis.mata", "da Mata");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Espada de Aço de Nióbio da Mata");
@@ -212,6 +213,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.element.mata", "Verdant");
+            add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
             add("element.terrabrasilis.mata", "Verdant");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Verdant Niobium Steel Sword");

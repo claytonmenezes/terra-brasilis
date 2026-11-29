@@ -19,6 +19,7 @@
   "config.jade.plugin_terrabrasilis.iara": "Iara: state and charm",
   "config.jade.plugin_terrabrasilis.lava_crust": "Lava Crust: stage",
   "config.jade.plugin_terrabrasilis.saci": "Saci: owner, command and stolen item",
+  "effect.terrabrasilis.rooted": "Rooted",
   "element.terrabrasilis.fire": "Fiery",
   "element.terrabrasilis.mata": "Verdant",
   "element.terrabrasilis.water": "Aquatic",
