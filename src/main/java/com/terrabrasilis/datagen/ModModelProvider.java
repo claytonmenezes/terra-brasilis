@@ -58,10 +58,36 @@ public class ModModelProvider extends ModelProvider {
                 ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM)))));
     }
 
+    /**
+     * Alexandrita muda de cor: verde de dia, vermelha à noite. O valor de {@code minecraft:time} (daytime) é 0 ao
+     * meio-dia e 0,5 à meia-noite, como no relógio: noite = [0,25; 0,75).
+     */
+    private static void alexandriteByTime(ItemModelGenerators items) {
+        var time = new net.minecraft.client.renderer.item.properties.numeric.Time(false,
+                net.minecraft.client.renderer.item.properties.numeric.Time.TimeSource.DAYTIME);
+        var gem = ModItems.ALEXANDRITE.get();
+        var gemDay = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(gem, "_day"),
+                TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("item/alexandrite_day"))), items.modelOutput));
+        var gemNight = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(gem, "_night"),
+                TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("item/alexandrite_night"))), items.modelOutput));
+        items.itemModelOutput.accept(gem, ItemModelUtils.rangeSelect(time, gemDay,
+                ItemModelUtils.override(gemNight, 0.25f), ItemModelUtils.override(gemDay, 0.75f)));
+        var block = ModItems.ALEXANDRITE_BLOCK.get();
+        var blockDay = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(ModBlocks.ALEXANDRITE_BLOCK.get()));
+        var blockNight = ItemModelUtils.plainModel(ModelTemplates.CUBE_ALL.create(ModelLocationUtils.getModelLocation(block, "_night"),
+                TextureMapping.cube(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("block/alexandrite_block_night"))), items.modelOutput));
+        items.itemModelOutput.accept(block, ItemModelUtils.rangeSelect(time, blockDay,
+                ItemModelUtils.override(blockNight, 0.25f), ItemModelUtils.override(blockDay, 0.75f)));
+    }
+
     @Override
     protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
         ModBlocks.all().forEach(b -> blocks.createTrivialCube(b.get()));
         blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
+        blocks.createTrivialCube(ModBlocks.ALEXANDRITE_ORE.get());
+        blocks.createTrivialCube(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get());
+        blocks.createTrivialCube(ModBlocks.ALEXANDRITE_BLOCK.get());
+        alexandriteByTime(items);
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
         blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());

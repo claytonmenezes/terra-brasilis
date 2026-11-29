@@ -1,4 +1,7 @@
 {
+  "block.terrabrasilis.alexandrite_block": "Block of Alexandrite",
+  "block.terrabrasilis.alexandrite_ore": "Alexandrite Ore",
+  "block.terrabrasilis.deepslate_alexandrite_ore": "Deepslate Alexandrite Ore",
   "block.terrabrasilis.deepslate_niobium_ore": "Deepslate Niobium Ore",
   "block.terrabrasilis.lava_crust": "Lava Crust",
   "block.terrabrasilis.niobium_block": "Block of Niobium",
@@ -22,6 +25,7 @@
   "entity.terrabrasilis.iara": "Iara",
   "entity.terrabrasilis.saci": "Saci",
   "entity.terrabrasilis.sieve": "Sieve",
+  "item.terrabrasilis.alexandrite": "Alexandrite",
   "item.terrabrasilis.boitata_eye": "Boitatá Eye",
   "item.terrabrasilis.boitata_spawn_egg": "Boitatá Spawn Egg",
   "item.terrabrasilis.iara_comb": "Iara's Comb",

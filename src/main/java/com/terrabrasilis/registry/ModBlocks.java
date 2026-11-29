@@ -58,6 +58,16 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TOURMALINE_BLOCK = BLOCKS.registerSimpleBlock("tourmaline_block",
             p -> p.mapColor(MapColor.COLOR_CYAN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
 
+    /** Alexandrita: minério raro das cavernas verdejantes (picareta de ferro). */
+    public static final DeferredBlock<Block> ALEXANDRITE_ORE = BLOCKS.registerSimpleBlock("alexandrite_ore",
+            p -> p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(3.0f, 3.0f));
+    public static final DeferredBlock<Block> DEEPSLATE_ALEXANDRITE_ORE = BLOCKS.registerSimpleBlock("deepslate_alexandrite_ore",
+            p -> p.mapColor(MapColor.DEEPSLATE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(4.5f, 3.0f).sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> ALEXANDRITE_BLOCK = BLOCKS.registerSimpleBlock("alexandrite_block",
+            p -> p.mapColor(MapColor.COLOR_GREEN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
+
     /** Crosta de Lava: a lava parada esfriada pelas botas de água; racha e volta a ser lava. Sem item, sem drop. */
     public static final DeferredBlock<LavaCrustBlock> LAVA_CRUST = BLOCKS.registerBlock("lava_crust", LavaCrustBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.5f).sound(SoundType.BASALT).lightLevel(s -> 3)

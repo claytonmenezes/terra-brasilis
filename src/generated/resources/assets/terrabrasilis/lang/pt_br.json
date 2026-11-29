@@ -1,4 +1,7 @@
 {
+  "block.terrabrasilis.alexandrite_block": "Bloco de Alexandrita",
+  "block.terrabrasilis.alexandrite_ore": "Minério de Alexandrita",
+  "block.terrabrasilis.deepslate_alexandrite_ore": "Minério de Alexandrita de Ardósia Profunda",
   "block.terrabrasilis.deepslate_niobium_ore": "Minério de Nióbio de Ardósia",
   "block.terrabrasilis.lava_crust": "Crosta de Lava",
   "block.terrabrasilis.niobium_block": "Bloco de Nióbio",
@@ -22,6 +25,7 @@
   "entity.terrabrasilis.iara": "Iara",
   "entity.terrabrasilis.saci": "Saci",
   "entity.terrabrasilis.sieve": "Peneira",
+  "item.terrabrasilis.alexandrite": "Alexandrita",
   "item.terrabrasilis.boitata_eye": "Olho do Boitatá",
   "item.terrabrasilis.boitata_spawn_egg": "Ovo Gerador de Boitatá",
   "item.terrabrasilis.iara_comb": "Pente da Iara",

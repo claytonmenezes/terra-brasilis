@@ -25,6 +25,10 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Bloco de Nióbio Bruto");
             addItem(ModItems.NIOBIUM_BLOCK, "Bloco de Nióbio");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Bloco de Aço de Nióbio");
+            addItem(ModItems.ALEXANDRITE, "Alexandrita");
+            addItem(ModItems.ALEXANDRITE_ORE, "Minério de Alexandrita");
+            addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Minério de Alexandrita de Ardósia Profunda");
+            addItem(ModItems.ALEXANDRITE_BLOCK, "Bloco de Alexandrita");
             addItem(ModItems.TOPAZ, "Topázio");
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
@@ -167,6 +171,10 @@ public final class ModLangProviders {
             addItem(ModItems.RAW_NIOBIUM_BLOCK, "Block of Raw Niobium");
             addItem(ModItems.NIOBIUM_BLOCK, "Block of Niobium");
             addItem(ModItems.NIOBIUM_STEEL_BLOCK, "Block of Niobium Steel");
+            addItem(ModItems.ALEXANDRITE, "Alexandrite");
+            addItem(ModItems.ALEXANDRITE_ORE, "Alexandrite Ore");
+            addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Deepslate Alexandrite Ore");
+            addItem(ModItems.ALEXANDRITE_BLOCK, "Block of Alexandrite");
             addItem(ModItems.TOPAZ, "Topaz");
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");

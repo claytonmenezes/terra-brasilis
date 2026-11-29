@@ -69,6 +69,12 @@ public final class ModWorldGen {
     /** Faixa de profundidade da drusa abaixo da superfície. */
     static final int TOPAZ_GEODE_MIN_DEPTH = 8;
     static final int TOPAZ_GEODE_MAX_DEPTH = 24;
+    public static final ResourceKey<Feature> ALEXANDRITE_ORE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("alexandrite_ore"));
+    public static final ResourceKey<PlacedFeature> ALEXANDRITE_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("alexandrite_ore"));
+    public static final ResourceKey<BiomeModifier> ADD_ALEXANDRITE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_alexandrite"));
+    /** Veios de alexandrita por chunk de caverna verdejante (medido e ajustado na Task 15). */
+    static final int ALEXANDRITE_VEINS_PER_CHUNK = 1;
+    static final int ALEXANDRITE_VEIN_SIZE = 3;
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
@@ -82,6 +88,10 @@ public final class ModWorldGen {
                 BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.NIOBIUM_ORE.get().defaultBlockState()),
                 BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_NIOBIUM_ORE.get().defaultBlockState())),
                 VEIN_SIZE));
+        ctx.register(ALEXANDRITE_ORE_FEATURE, new OreFeature(List.of(
+                BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.ALEXANDRITE_ORE.get().defaultBlockState()),
+                BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get().defaultBlockState())),
+                ALEXANDRITE_VEIN_SIZE));
         ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
         ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
         ctx.register(TOURMALINE_RIVERBED_FEATURE, new TourmalineRiverbedFeature());
@@ -93,6 +103,10 @@ public final class ModWorldGen {
                 HeightRangePlacement.triangle(VerticalAnchor.absolute(-48), VerticalAnchor.absolute(32)))));
         ctx.register(NIOBIUM_ORE_SAVANNA_PLACED, new PlacedFeature(ore, orePlacement(SAVANNA_VEINS_PER_CHUNK,
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(64)))));
+        // alexandrita: cavernas verdejantes ficam entre o fundo e o meio do mundo; o BiomeFilter faz o resto
+        var alexandrite = ctx.lookup(Registries.FEATURE).getOrThrow(ALEXANDRITE_ORE_FEATURE);
+        ctx.register(ALEXANDRITE_ORE_PLACED, new PlacedFeature(alexandrite, orePlacement(ALEXANDRITE_VEINS_PER_CHUNK,
+                HeightRangePlacement.uniform(VerticalAnchor.absolute(-56), VerticalAnchor.absolute(64)))));
         var crystals = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_CRYSTALS_FEATURE);
         // Biomas de montanha são 3D e só existem do Y 64 para cima: as tentativas partem da superfície da serra
         // (paredões e encostas de pedra) e descem um pouco (bocas de caverna) em vez de sortear Y 0–200 no escuro.
@@ -114,6 +128,8 @@ public final class ModWorldGen {
     static void biomeModifiers(BootstrapContext<BiomeModifier> ctx) {
         var biomes = ctx.lookup(Registries.BIOME);
         var placed = ctx.lookup(Registries.PLACED_FEATURE);
+        ctx.register(ADD_ALEXANDRITE, addOre(HolderSet.direct(biomes.getOrThrow(Biomes.LUSH_CAVES)),
+                HolderSet.direct(placed.getOrThrow(ALEXANDRITE_ORE_PLACED))));
         ctx.register(ADD_NIOBIUM_ORE, addOre(biomes.getOrThrow(BiomeTags.IS_OVERWORLD), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_PLACED))));
         ctx.register(ADD_NIOBIUM_ORE_SAVANNA, addOre(biomes.getOrThrow(BiomeTags.IS_SAVANNA), HolderSet.direct(placed.getOrThrow(NIOBIUM_ORE_SAVANNA_PLACED))));
         // Topázio: só nas montanhas (serras de Minas)
