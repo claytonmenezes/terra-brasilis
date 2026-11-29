@@ -12,7 +12,19 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.elemento.MataPowers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.animal.feline.Ocelot;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -48,6 +60,15 @@ public class CurupiraEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
     public static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
 
+    private static final EntityDataAccessor<Boolean> CAMOUFLAGED = SynchedEntityData.defineId(CurupiraEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Etiqueta dos bichos chamados por um Curupira (somem quando a luta acaba). */
+    public static final String ALLY_TAG = "terrabrasilis_curupira_ally";
+    /** Camufla com folhas a esta distância. */
+    public static final int CAMOUFLAGE_RADIUS = 3;
+    /** Raízes: a cada tantos ticks prende o alvo por 40 (20 com o set da mata). */
+    public static final int ROOT_INTERVAL = 160;
+    public static final int ROOT_TICKS = 40;
+    public static final int ROOT_TICKS_MATA_SET = 20;
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(CurupiraEntity.class, EntityDataSerializers.INT);
     /** Somente para GameTests: jogadores falsos não estão na lista do servidor. */
     private static final Set<ServerPlayer> EXTRA_PLAYERS = Collections.newSetFromMap(new WeakHashMap<>());
@@ -55,6 +76,10 @@ public class CurupiraEntity extends Monster implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable BlockPos root;
     private int aloneTicks;
+    private int rootCooldown = ROOT_INTERVAL;
+    private boolean alliesCalled;
+    private final ServerBossEvent bossEvent = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.GREEN,
+            BossEvent.BossBarOverlay.PROGRESS);
     private int leaveTicks;
     /** Distância máxima para entregar a oferenda. */
     public static final double OFFERING_REACH = 4;
@@ -87,6 +112,7 @@ public class CurupiraEntity extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new com.terrabrasilis.curupira.goal.CurupiraFightGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12f));
     }
 
@@ -94,6 +120,7 @@ public class CurupiraEntity extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(STATE, CurupiraState.WARY.ordinal());
+        builder.define(CAMOUFLAGED, false);
     }
 
     public CurupiraState getState() {
@@ -120,6 +147,10 @@ public class CurupiraEntity extends Monster implements GeoEntity {
             aloneTicks = someone ? 0 : aloneTicks + 1;
             if (aloneTicks >= ALONE_TICKS) discard();
             CurupiraWrath.tick(this, players(server));
+            bossEvent.setVisible(getState() == CurupiraState.FIGHTING);
+            bossEvent.setProgress(getHealth() / getMaxHealth());
+            if (getState() == CurupiraState.FIGHTING) tickFight(server);
+            else if (isCamouflaged()) entityData.set(CAMOUFLAGED, false);
             if (getState() == CurupiraState.LEAVING && --leaveTicks <= 0) discard();
         }
     }
@@ -168,6 +199,105 @@ public class CurupiraEntity extends Monster implements GeoEntity {
         boolean hurt = super.hurtServer(level, source, amount);
         if (source.getEntity() instanceof ServerPlayer player) CurupiraWrath.provoke(this, player);
         return hurt;
+    }
+
+    public boolean isCamouflaged() {
+        return entityData.get(CAMOUFLAGED);
+    }
+
+    /** Camuflagem perto de folhas, raízes no alvo e, com metade da vida, os bichos da mata. */
+    private void tickFight(ServerLevel level) {
+        boolean leaves = BlockPos.betweenClosedStream(blockPosition().offset(-CAMOUFLAGE_RADIUS, -1, -CAMOUFLAGE_RADIUS),
+                blockPosition().offset(CAMOUFLAGE_RADIUS, CAMOUFLAGE_RADIUS, CAMOUFLAGE_RADIUS))
+                .anyMatch(p -> level.getBlockState(p).is(BlockTags.LEAVES));
+        if (leaves != isCamouflaged()) entityData.set(CAMOUFLAGED, leaves);
+        if (leaves && tickCount % 10 == 0) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LEAVES.defaultBlockState()),
+                    getX(), getY() + 0.6, getZ(), 2, 0.2, 0.4, 0.2, 0.01);
+        }
+        LivingEntity target = getTarget();
+        if (target != null && --rootCooldown <= 0) {
+            rootCooldown = ROOT_INTERVAL;
+            MataPowers.root(target, MataPowers.hasFullMataSet(target) ? ROOT_TICKS_MATA_SET : ROOT_TICKS);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
+                    target.getX(), target.getY() + 0.1, target.getZ(), 20, 0.4, 0.1, 0.4, 0.05);
+            playSound(SoundEvents.ROOTED_DIRT_PLACE, 1f, 0.6f);
+        }
+        if (!alliesCalled && getHealth() <= getMaxHealth() / 2) {
+            alliesCalled = true;
+            callAllies(level, target);
+        }
+    }
+
+    /** Duas jaguatiricas e um lobo contra o alvo. */
+    private void callAllies(ServerLevel level, @Nullable LivingEntity target) {
+        EntityType<?>[] types = {EntityTypes.OCELOT, EntityTypes.OCELOT, EntityTypes.WOLF};
+        for (EntityType<?> type : types) {
+            if (!(type.create(level, EntitySpawnReason.MOB_SUMMONED) instanceof Mob ally)) continue;
+            ally.snapTo(getX() + random.nextInt(5) - 2, getY(), getZ() + random.nextInt(5) - 2, random.nextFloat() * 360f, 0f);
+            ally.addTag(ALLY_TAG);
+            ally.addTag(allyTag());
+            if (ally instanceof Ocelot) ally.goalSelector.addGoal(1, new MeleeAttackGoal((PathfinderMob) ally, 1.3, true));
+            if (target != null) ally.setTarget(target);
+            if (ally instanceof Wolf wolf) wolf.startPersistentAngerTimer();
+            level.addFreshEntity(ally);
+            level.sendParticles(ParticleTypes.POOF, ally.getX(), ally.getY() + 0.5, ally.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+        }
+    }
+
+    /** Etiqueta dos bichos chamados por ESTE Curupira (dois Curupiras perto não mandam embora os bichos um do outro). */
+    public String allyTag() {
+        return ALLY_TAG + "_" + getUUID();
+    }
+
+    /** Os bichos chamados vão embora. */
+    private void dismissAllies() {
+        if (!(level() instanceof ServerLevel level)) return;
+        for (Mob ally : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(48), m -> m.entityTags().contains(allyTag()))) {
+            level.sendParticles(ParticleTypes.POOF, ally.getX(), ally.getY() + 0.5, ally.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+            ally.discard();
+        }
+    }
+
+    /** A luta acabou sem derrota (o alvo fugiu, morreu ou virou criativo): volta a desconfiar. */
+    public void endFight() {
+        setState(CurupiraState.WARY);
+        setTarget(null);
+        getNavigation().stop();
+        dismissAllies();
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        dismissAllies();
+        CurupiraRootBlockEntity home = rootEntity();
+        if (home != null) home.setLastDefeatDay(CurupiraRootBlockEntity.today(level()));
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy()) dismissAllies();
+        super.remove(reason);
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        spawnAtLocation(level, new ItemStack(ModItems.CURUPIRA_SEED.get()));
+        spawnAtLocation(level, new ItemStack(ModItems.ALEXANDRITE.get(), 1 + random.nextInt(2)));
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossEvent.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossEvent.removePlayer(player);
     }
 
     /** Vai embora numa nuvem de folhas. */

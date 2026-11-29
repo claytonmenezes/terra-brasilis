@@ -12,6 +12,9 @@ import com.terrabrasilis.curupira.HollowTreeFeature;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import com.terrabrasilis.registry.ModBlocks;
+import com.terrabrasilis.registry.ModEffects;
+import net.minecraft.world.entity.animal.feline.Ocelot;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import com.terrabrasilis.registry.ModItems;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -248,6 +251,86 @@ final class CurupiraTests {
             a.discard(); // não deixa o jogador registrado mantendo vivo o Curupira das arenas vizinhas
             h.succeed();
         });
+        ModGameTests.test("curupira_fights_and_hits", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 3));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.startFight(p, List.of(p));
+            float start = p.getHealth();
+            h.succeedWhen(() -> h.assertTrue(p.getHealth() < start, "lutando, ele bate no jogador"));
+        });
+        ModGameTests.test("curupira_camouflage_near_leaves", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            for (BlockPos l : BlockPos.betweenClosed(new BlockPos(1, 3, 1), new BlockPos(5, 3, 5))) h.setBlock(l, Blocks.OAK_LEAVES);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.setNoAi(true);
+            h.assertFalse(c.isCamouflaged(), "desconfiado não se camufla");
+            c.startFight(p, List.of(p));
+            h.succeedWhen(() -> h.assertTrue(c.isCamouflaged(), "lutando perto de folhas: camuflado"));
+        });
+        ModGameTests.test("curupira_no_camouflage_in_open", 40, h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.setNoAi(true);
+            c.startFight(p, List.of(p));
+            h.runAfterDelay(20, () -> {
+                h.assertFalse(c.isCamouflaged(), "no aberto não se camufla");
+                h.succeed();
+            });
+        });
+        ModGameTests.test("curupira_roots_target", 220, h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.startFight(p, List.of(p));
+            h.succeedWhen(() -> h.assertTrue(p.hasEffect(ModEffects.ROOTED), "as raízes prendem o alvo"));
+        });
+        ModGameTests.test("curupira_calls_allies_at_half", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.startFight(p, List.of(p));
+            c.setHealth(CurupiraEntity.MAX_HEALTH / 2);
+            h.runAfterDelay(2, () -> {
+                h.assertValueEqual(allies(h, c, Ocelot.class), 2, "duas jaguatiricas");
+                h.assertValueEqual(allies(h, c, Wolf.class), 1, "um lobo");
+                c.setHealth(CurupiraEntity.MAX_HEALTH / 2 - 5);
+                h.runAfterDelay(2, () -> {
+                    h.assertValueEqual(allies(h, c, Ocelot.class) + allies(h, c, Wolf.class), 3, "chama só uma vez");
+                    h.succeed();
+                });
+            });
+        });
+        ModGameTests.test("curupira_allies_vanish", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.startFight(p, List.of(p));
+            c.setHealth(CurupiraEntity.MAX_HEALTH / 2);
+            h.runAfterDelay(2, () -> {
+                c.kill(h.getLevel());
+                h.runAfterDelay(2, () -> {
+                    h.assertValueEqual(allies(h, c, Ocelot.class) + allies(h, c, Wolf.class), 0, "derrotado: os bichos somem");
+                    h.succeed();
+                });
+            });
+        });
+        ModGameTests.test("curupira_drops_and_rest_day", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            c.startFight(p, List.of(p));
+            c.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1000f);
+            h.runAfterDelay(2, () -> {
+                h.assertValueEqual(SaciBehaviorTests.itemEntities(h, ModItems.CURUPIRA_SEED.get()), 1, "uma semente");
+                int alex = SaciBehaviorTests.itemEntities(h, ModItems.ALEXANDRITE.get());
+                h.assertTrue(alex >= 1 && alex <= 2, "1–2 alexandritas, deu " + alex);
+                h.assertValueEqual(root.getLastDefeatDay(), CurupiraRootBlockEntity.today(h.getLevel()), "folga até amanhã");
+                h.succeed();
+            });
+        });
         ModGameTests.test("footprints_point_away", h -> {
             BlockPos root = new BlockPos(100, 64, -50);
             for (long seed = 0; seed < 20; seed++) {
@@ -292,6 +375,11 @@ final class CurupiraTests {
         ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, at);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.OFFERING_BASKET.get()));
         return p;
+    }
+
+    static int allies(net.minecraft.gametest.framework.GameTestHelper h, CurupiraEntity c, Class<? extends net.minecraft.world.entity.Mob> type) {
+        return h.getLevel().getEntitiesOfClass(type, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(48),
+                e -> e.entityTags().contains(c.allyTag())).size();
     }
 
     static java.util.List<CurupiraEntity> curupiras(net.minecraft.gametest.framework.GameTestHelper h) {
