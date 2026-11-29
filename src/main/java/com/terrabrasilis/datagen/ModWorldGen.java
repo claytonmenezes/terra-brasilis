@@ -73,7 +73,7 @@ public final class ModWorldGen {
     public static final ResourceKey<PlacedFeature> ALEXANDRITE_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("alexandrite_ore"));
     public static final ResourceKey<BiomeModifier> ADD_ALEXANDRITE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_alexandrite"));
     /** Veios de alexandrita por chunk de caverna verdejante (medido e ajustado na Task 15). */
-    static final int ALEXANDRITE_VEINS_PER_CHUNK = 1;
+    static final int ALEXANDRITE_VEINS_PER_CHUNK = 10;
     static final int ALEXANDRITE_VEIN_SIZE = 3;
     public static final ResourceKey<Feature> HOLLOW_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("curupira_hollow_tree"));
     public static final ResourceKey<PlacedFeature> HOLLOW_TREE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("curupira_hollow_tree"));

@@ -3,6 +3,7 @@
 Uso:
   python3 tools/count_blocks.py <pasta_do_mundo> <cx0> <cz0> <cx1> <cz1> --blocks id1,id2 [--biomes b1,b2]
 
+- --any-y: o chunk conta no grupo se o bioma aparece em qualquer altura (biomas de caverna).
 - Lê <mundo>/dimensions/minecraft/overworld/region (ou <mundo>/region).
 - Para cada chunk "full" do retângulo [cx0..cx1] x [cz0..cz1], conta os blocos pedidos e o bioma
   dominante na seção de Y 64; separa em "no grupo" (biomas de --biomes) e "fora".
@@ -106,8 +107,8 @@ def region_dir(world):
     sys.exit(f"sem pasta de região em {world}")
 
 
-def scan_chunk(c, wanted):
-    """Posições absolutas dos blocos pedidos e os biomas (células 4x4x4) de Y 64 para cima."""
+def scan_chunk(c, wanted, any_y=False):
+    """Posições absolutas dos blocos pedidos e os biomas (células 4x4x4) de Y 64 para cima (ou de todas as alturas)."""
     found, section_biomes = [], []
     x0, z0 = c["xPos"] * 16, c["zPos"] * 16
     for sec in c.get("sections", []):
@@ -121,7 +122,7 @@ def scan_chunk(c, wanted):
                 for j, v in enumerate(unpack(bs["data"], bits, 4096)):
                     if v in hit:
                         found.append((x0 + (j & 15), y * 16 + (j >> 8), z0 + ((j >> 4) & 15), pal[v]))
-        if y is not None and y >= 4 and sec.get("biomes"):  # Y 64 para cima
+        if y is not None and (any_y or y >= 4) and sec.get("biomes"):  # Y 64 para cima (ou tudo com --any-y)
             bpal = [_nome(b) for b in sec["biomes"]["palette"]]
             if len(bpal) == 1:
                 section_biomes.append(bpal[0])
@@ -152,6 +153,9 @@ def components(positions):
 def main():
     args = sys.argv[1:]
     opts = {}
+    any_y = "--any-y" in args  # biomas de caverna: o chunk é do grupo se o bioma aparece em qualquer altura
+    if any_y:
+        args.remove("--any-y")
     while "--blocks" in args or "--biomes" in args:
         i = next(i for i, a in enumerate(args) if a in ("--blocks", "--biomes"))
         opts[args[i]] = set(args[i + 1].split(","))
@@ -170,10 +174,10 @@ def main():
             for c in chunks_in_region(path):
                 if not (cx0 <= c.get("xPos") <= cx1 and cz0 <= c.get("zPos") <= cz1) or c.get("Status") != "minecraft:full":
                     continue
-                found, cells = scan_chunk(c, wanted)
+                found, cells = scan_chunk(c, wanted, any_y)
                 # biomas 3D: o chunk conta como "grupo" se algum bioma do grupo ocupa >= 1/4 das células altas
                 in_group = [b for b in cells if b in group]
-                g = "grupo" if cells and len(in_group) * 4 >= len(cells) else "fora"
+                g = "grupo" if cells and (in_group if any_y else len(in_group) * 4 >= len(cells)) else "fora"
                 biome = Counter(in_group or cells).most_common(1)[0][0] if cells else None
                 chunks[g] += 1
                 biomes[biome] += 1
