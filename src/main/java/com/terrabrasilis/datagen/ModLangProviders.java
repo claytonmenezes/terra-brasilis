@@ -49,6 +49,8 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.element.mata", "Mata");
             addItem(ModItems.OFFERING_BASKET, "Cesta de Oferenda");
+            addItem(ModItems.CURUPIRA_SPAWN_EGG, "Ovo Gerador do Curupira");
+            addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Pegada do Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Raiz do Curupira");
             add("effect.terrabrasilis.rooted", "Enraizado");
@@ -217,6 +219,8 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.element.mata", "Verdant");
             addItem(ModItems.OFFERING_BASKET, "Offering Basket");
+            addItem(ModItems.CURUPIRA_SPAWN_EGG, "Curupira Spawn Egg");
+            addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Curupira's Footprint");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Curupira's Root");
             add("effect.terrabrasilis.rooted", "Rooted");

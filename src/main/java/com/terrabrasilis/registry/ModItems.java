@@ -116,6 +116,8 @@ public final class ModItems {
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BOITATA.get()));
     public static final DeferredItem<SpawnEggItem> IARA_SPAWN_EGG = ITEMS.registerItem("iara_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.IARA.get()));
+    public static final DeferredItem<SpawnEggItem> CURUPIRA_SPAWN_EGG = ITEMS.registerItem("curupira_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.CURUPIRA.get()));
 
     private ModItems() {}
 

@@ -1,6 +1,12 @@
 package com.terrabrasilis.gametest;
 
+import com.terrabrasilis.curupira.CurupiraEntity;
 import com.terrabrasilis.curupira.CurupiraRootBlockEntity;
+import com.terrabrasilis.curupira.CurupiraState;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.phys.Vec3;
 import com.terrabrasilis.curupira.HollowTreeFeature;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -92,6 +98,54 @@ final class CurupiraTests {
             h.assertBlockPresent(Blocks.JUNGLE_LOG, new BlockPos(2, 1, 2));
             h.succeed();
         });
+        ModGameTests.test("curupira_appears_near_root", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            h.assertTrue(c != null, "jogador a menos de 12 blocos: o Curupira aparece");
+            h.assertValueEqual(c.getState(), CurupiraState.WARY, "aparece desconfiado");
+            h.assertValueEqual(c.getRoot(), root.getBlockPos(), "ligado à raiz");
+            h.assertValueEqual(root.getCurupira(), c.getUUID(), "a raiz guarda o Curupira");
+            h.assertTrue(c.position().distanceTo(Vec3.atBottomCenterOf(root.getBlockPos().above())) < 1.5, "no oco");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_not_in_peaceful", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            h.assertTrue(root.tickAppear(h.getLevel(), List.of(p), Difficulty.PEACEFUL) == null, "no Pacífico não aparece");
+            ServerPlayer creative = TestUtil.connectedPlayer(h, GameType.CREATIVE, new BlockPos(5, 1, 5));
+            h.assertTrue(root.tickAppear(h.getLevel(), List.of(creative), Difficulty.NORMAL) == null, "para criativo não aparece");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_far_player_no_appear", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            p.teleportTo(p.getX() + 20, p.getY(), p.getZ());
+            h.assertTrue(root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL) == null, "a mais de 12 blocos não aparece");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_one_per_root", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            h.assertTrue(root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL) == null, "já tem um: não cria outro");
+            h.assertValueEqual(curupiras(h).size(), 1, "um Curupira por raiz");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_rest_day_after_defeat", h -> {
+            CurupiraRootBlockEntity root = root(h);
+            root.setLastDefeatDay(CurupiraRootBlockEntity.today(h.getLevel()));
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            h.assertTrue(root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL) == null, "derrotado hoje: só volta amanhã");
+            h.succeed();
+        });
+        ModGameTests.test("curupira_vanishes_when_alone", 700, h -> {
+            CurupiraRootBlockEntity root = root(h);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(6, 1, 6));
+            CurupiraEntity c = root.tickAppear(h.getLevel(), List.of(p), Difficulty.NORMAL);
+            p.discard();
+            h.succeedWhen(() -> h.assertTrue(c.isRemoved(), "sem ninguém a 32 blocos por 30 s, some"));
+        });
         ModGameTests.test("footprints_point_away", h -> {
             BlockPos root = new BlockPos(100, 64, -50);
             for (long seed = 0; seed < 20; seed++) {
@@ -124,6 +178,16 @@ final class CurupiraTests {
             }
             h.succeed();
         });
+    }
+
+    /** Raiz em (3,0,3) com ar em cima; devolve a block entity. */
+    static CurupiraRootBlockEntity root(net.minecraft.gametest.framework.GameTestHelper h) {
+        h.setBlock(new BlockPos(3, 0, 3), ModBlocks.CURUPIRA_ROOT.get());
+        return (CurupiraRootBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(3, 0, 3)));
+    }
+
+    static java.util.List<CurupiraEntity> curupiras(net.minecraft.gametest.framework.GameTestHelper h) {
+        return h.getLevel().getEntitiesOfClass(CurupiraEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(12));
     }
 
     /** Chão de grama 8×8 em y=0. */
