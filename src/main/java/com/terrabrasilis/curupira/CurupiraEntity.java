@@ -5,6 +5,7 @@ import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,6 +60,10 @@ public class CurupiraEntity extends Monster implements GeoEntity {
 
     public static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
     public static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
+    public static final RawAnimation ANIM_RUN = RawAnimation.begin().thenLoop("run");
+    public static final RawAnimation ANIM_ATTACK = RawAnimation.begin().thenPlay("attack");
+    public static final RawAnimation ANIM_SUMMON = RawAnimation.begin().thenPlay("summon");
+    public static final RawAnimation ANIM_ACCEPT = RawAnimation.begin().thenPlay("accept_offering");
 
     private static final EntityDataAccessor<Boolean> CAMOUFLAGED = SynchedEntityData.defineId(CurupiraEntity.class, EntityDataSerializers.BOOLEAN);
     /** Etiqueta dos bichos chamados por um Curupira (somem quando a luta acaba). */
@@ -179,6 +184,7 @@ public class CurupiraEntity extends Monster implements GeoEntity {
         seed.setPickUpDelay(10);
         level.addFreshEntity(seed);
         if (home != null) home.setLastOfferingDay(today);
+        triggerAnim("action", "accept");
         List<ServerPlayer> around = players(level);
         if (!around.contains(player)) around.add(player);
         CurupiraWrath.calmAround(this, around);
@@ -225,6 +231,7 @@ public class CurupiraEntity extends Monster implements GeoEntity {
         }
         if (!alliesCalled && getHealth() <= getMaxHealth() / 2) {
             alliesCalled = true;
+            triggerAnim("action", "summon");
             callAllies(level, target);
         }
     }
@@ -341,8 +348,13 @@ public class CurupiraEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<CurupiraEntity>("main", 5,
-                test -> test.setAndContinue(test.isMoving() ? ANIM_WALK : ANIM_IDLE)));
+        controllers.add(new AnimationController<CurupiraEntity>("main", 5, test -> test.setAndContinue(
+                !test.isMoving() ? ANIM_IDLE : test.animatable().getState() == CurupiraState.FIGHTING ? ANIM_RUN : ANIM_WALK)));
+        // golpe e gestos em controladores próprios: as pernas continuam correndo enquanto ele arranha
+        controllers.add(new AnimationController<CurupiraEntity>("strike", 0, test -> PlayState.STOP)
+                .triggerableAnim("attack", ANIM_ATTACK));
+        controllers.add(new AnimationController<CurupiraEntity>("action", 0, test -> PlayState.STOP)
+                .triggerableAnim("summon", ANIM_SUMMON).triggerableAnim("accept", ANIM_ACCEPT));
     }
 
     @Override

@@ -47,6 +47,7 @@ public class CurupiraFightGoal extends Goal {
         if (cooldown > 0) cooldown--;
         if (cooldown <= 0 && curupira.isWithinMeleeAttackRange(target) && curupira.level() instanceof ServerLevel level) {
             cooldown = ATTACK_COOLDOWN;
+            curupira.triggerAnim("strike", "attack");
             curupira.doHurtTarget(level, target);
         }
     }
