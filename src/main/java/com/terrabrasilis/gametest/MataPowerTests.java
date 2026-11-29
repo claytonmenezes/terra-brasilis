@@ -18,6 +18,8 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 
 /** Poderes do elemento mata. */
 final class MataPowerTests {
@@ -65,6 +67,62 @@ final class MataPowerTests {
             h.assertTrue(victim.hasEffect(ModEffects.ROOTED), "jogador é enraizado");
             h.succeed();
         });
+        ModGameTests.test("replant_oak", h -> {
+            h.setBlock(new BlockPos(2, 1, 2), Blocks.DIRT);
+            h.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LOG);
+            chop(h, new BlockPos(2, 2, 2), mata(ModItems.NIOBIUM_STEEL_AXE.get()));
+            h.succeedWhen(() -> h.assertBlockPresent(Blocks.OAK_SAPLING, new BlockPos(2, 2, 2)));
+        });
+        ModGameTests.test("replant_jungle", h -> {
+            h.setBlock(new BlockPos(2, 1, 2), Blocks.GRASS_BLOCK);
+            h.setBlock(new BlockPos(2, 2, 2), Blocks.JUNGLE_LOG);
+            chop(h, new BlockPos(2, 2, 2), mata(ModItems.NIOBIUM_STEEL_AXE.get()));
+            h.succeedWhen(() -> h.assertTrue(h.getBlockState(new BlockPos(2, 2, 2)).is(Blocks.JUNGLE_SAPLING),
+                    "muda de selva; em cima=" + h.getBlockState(new BlockPos(2, 2, 2)) + " embaixo=" + h.getBlockState(new BlockPos(2, 1, 2))
+                            + " canSurvive=" + Blocks.JUNGLE_SAPLING.defaultBlockState().canSurvive(h.getLevel(), h.absolutePos(new BlockPos(2, 2, 2)))));
+        });
+        ModGameTests.test("replant_only_on_soil_base", h -> {
+            h.setBlock(new BlockPos(1, 1, 2), Blocks.STONE);
+            h.setBlock(new BlockPos(1, 2, 2), Blocks.OAK_LOG);
+            chop(h, new BlockPos(1, 2, 2), mata(ModItems.NIOBIUM_STEEL_AXE.get()));
+            h.setBlock(new BlockPos(5, 1, 2), Blocks.DIRT);
+            h.setBlock(new BlockPos(5, 2, 2), Blocks.OAK_LOG);
+            h.setBlock(new BlockPos(5, 3, 2), Blocks.OAK_LOG);
+            chop(h, new BlockPos(5, 3, 2), mata(ModItems.NIOBIUM_STEEL_AXE.get()));
+            h.runAfterDelay(3, () -> {
+                h.assertBlockPresent(Blocks.AIR, new BlockPos(1, 2, 2));
+                h.assertBlockPresent(Blocks.AIR, new BlockPos(5, 3, 2));
+                h.succeed();
+            });
+        });
+        ModGameTests.test("plain_axe_no_replant", h -> {
+            h.setBlock(new BlockPos(2, 1, 2), Blocks.DIRT);
+            h.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LOG);
+            chop(h, new BlockPos(2, 2, 2), new ItemStack(ModItems.NIOBIUM_STEEL_AXE.get()));
+            h.runAfterDelay(3, () -> {
+                h.assertBlockPresent(Blocks.AIR, new BlockPos(2, 2, 2));
+                h.succeed();
+            });
+        });
+        ModGameTests.test("mata_hoe_bonemeal", h -> {
+            h.setBlock(new BlockPos(3, 1, 2), Blocks.FARMLAND);
+            h.setBlock(new BlockPos(3, 2, 2), Blocks.WHEAT);
+            ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(1, 2, 2));
+            p.setItemInHand(InteractionHand.MAIN_HAND, mata(ModItems.NIOBIUM_STEEL_HOE.get()));
+            h.assertTrue(MataPowers.tryBonemeal(p, h.absolutePos(new BlockPos(2, 1, 2))), "primeiro uso aduba");
+            h.assertTrue(h.getBlockState(new BlockPos(3, 2, 2)).getValue(CropBlock.AGE) > 0, "o trigo a 1 bloco cresceu");
+            h.assertFalse(MataPowers.tryBonemeal(p, h.absolutePos(new BlockPos(2, 1, 2))), "antes de 3 s não aduba de novo");
+            ServerPlayer plain = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(5, 2, 2));
+            plain.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.NIOBIUM_STEEL_HOE.get()));
+            h.assertFalse(MataPowers.tryBonemeal(plain, h.absolutePos(new BlockPos(5, 1, 2))), "enxada comum não aduba");
+            h.succeed();
+        });
+    }
+
+    private static void chop(GameTestHelper h, BlockPos log, ItemStack axe) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, log.east(2));
+        p.setItemInHand(InteractionHand.MAIN_HAND, axe);
+        p.gameMode.destroyBlock(h.absolutePos(log));
     }
 
     static ItemStack mata(Item item) {

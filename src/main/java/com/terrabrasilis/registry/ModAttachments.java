@@ -17,6 +17,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> DASH_READY_AT = ATTACHMENTS.register(
             "dash_ready_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("ready_at")).build());
 
+    /** Adubo das ferramentas da mata: game time em que pode adubar de novo (não é salvo). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATA_BONEMEAL_READY_AT = ATTACHMENTS.register(
+            "mata_bonemeal_ready_at", () -> AttachmentType.builder(() -> 0L).build());
+
     /** Barra de encantamento da Iara (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> IARA_CHARM = ATTACHMENTS.register(
             "iara_charm", () -> AttachmentType.builder(() -> 0f)
