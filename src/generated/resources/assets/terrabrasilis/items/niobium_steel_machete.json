@@ -51,6 +51,31 @@
           "property": "minecraft:display_context"
         },
         "when": "water"
+      },
+      {
+        "model": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "terrabrasilis:item/niobium_steel_machete_mata"
+              },
+              "when": [
+                "gui",
+                "ground",
+                "fixed",
+                "on_shelf"
+              ]
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "terrabrasilis:item/niobium_steel_machete_in_hand_mata"
+          },
+          "property": "minecraft:display_context"
+        },
+        "when": "mata"
       }
     ],
     "component": "terrabrasilis:element",

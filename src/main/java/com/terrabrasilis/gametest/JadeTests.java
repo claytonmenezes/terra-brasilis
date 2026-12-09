@@ -2,6 +2,7 @@ package com.terrabrasilis.gametest;
 
 import com.terrabrasilis.compat.jade.JadeText;
 import com.terrabrasilis.compat.jade.SaciJadeData;
+import com.terrabrasilis.curupira.CurupiraState;
 import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.iara.IaraState;
 import com.terrabrasilis.registry.ModDataComponents;
@@ -112,6 +113,22 @@ final class JadeTests {
             assertKey(h, JadeText.boitataLeaving(true), "jade.terrabrasilis.boitata.leaving");
             h.succeed();
         });
+        ModGameTests.test("jade_curupira_lines", h -> {
+            List<Component> wary = JadeText.curupiraLines(CurupiraState.WARY, 0.42f, false);
+            assertKey(h, wary.get(0), "jade.terrabrasilis.curupira.wary");
+            h.assertValueEqual(arg(wary.get(0), 0), 42, "barra do jogador em %");
+            assertKey(h, wary.get(1), "jade.terrabrasilis.curupira.accepts_offering");
+            List<Component> calm = JadeText.curupiraLines(CurupiraState.WARY, 0f, true);
+            assertKey(h, calm.get(0), "jade.terrabrasilis.curupira.watching");
+            assertKey(h, calm.get(1), "jade.terrabrasilis.curupira.offered_today");
+            assertKey(h, JadeText.curupiraLines(CurupiraState.FIGHTING, 0f, false).get(0), "jade.terrabrasilis.curupira.fighting");
+            assertKey(h, JadeText.curupiraLines(CurupiraState.LEAVING, 0f, false).get(0), "jade.terrabrasilis.curupira.leaving");
+            h.succeed();
+        });
+        ModGameTests.test("jade_footprint_text", h -> {
+            assertKey(h, JadeText.footprint(), "jade.terrabrasilis.footprint");
+            h.succeed();
+        });
         ModGameTests.test("jade_crust_stage", h -> {
             List<Component> fresh = JadeText.crustLines(0);
             h.assertValueEqual(fresh.size(), 1, "estágio 1: uma linha");
@@ -136,6 +153,13 @@ final class JadeTests {
             assertKey(h, (Component) arg(w.get(0), 0), "jade.terrabrasilis.element.water");
             Zombie plain = dressed(h, 5, null, null, null, null);
             h.assertValueEqual(JadeText.armorLines(plain).size(), 0, "sem elemento: sem linhas");
+            h.succeed();
+        });
+        ModGameTests.test("jade_armor_mata", h -> {
+            Zombie z = dressed(h, 1, Element.MATA, Element.MATA, null, null);
+            List<Component> lines = JadeText.armorLines(z);
+            h.assertValueEqual(lines.size(), 1, "2 peças da mata: " + lines);
+            assertKey(h, (Component) arg(lines.get(0), 0), "jade.terrabrasilis.element.mata");
             h.succeed();
         });
         ModGameTests.test("jade_armor_mixed_elements", h -> {

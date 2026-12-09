@@ -65,6 +65,9 @@ public final class ModGameTests {
         TourmalineTests.register();
         WaterPowerTests.register();
         IaraTests.register();
+        AlexandriteTests.register();
+        MataPowerTests.register();
+        CurupiraTests.register();
         JadeTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);

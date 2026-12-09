@@ -8,6 +8,9 @@
     "terrabrasilis:topaz_ore",
     "terrabrasilis:topaz_cluster",
     "terrabrasilis:topaz_block",
+    "terrabrasilis:alexandrite_ore",
+    "terrabrasilis:deepslate_alexandrite_ore",
+    "terrabrasilis:alexandrite_block",
     "terrabrasilis:tourmaline_cluster",
     "terrabrasilis:tourmaline_block"
   ]

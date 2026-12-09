@@ -38,6 +38,9 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.NIOBIUM_STEEL_BLOCK.get());
         add(ModBlocks.TOPAZ_ORE.get(), b -> createOreDrop(b, ModItems.TOPAZ.get()));
         dropSelf(ModBlocks.TOPAZ_BLOCK.get());
+        add(ModBlocks.ALEXANDRITE_ORE.get(), b -> createOreDrop(b, ModItems.ALEXANDRITE.get()));
+        add(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get(), b -> createOreDrop(b, ModItems.ALEXANDRITE.get()));
+        dropSelf(ModBlocks.ALEXANDRITE_BLOCK.get());
         // cristal: Toque Suave → o cristal; picareta → 2 a 4 (+ Fortuna); outra coisa → 1
         HolderGetter<Enchantment> enchantments = output.lookup(Registries.ENCHANTMENT);
         HolderGetter<Item> items = output.lookup(Registries.ITEM);

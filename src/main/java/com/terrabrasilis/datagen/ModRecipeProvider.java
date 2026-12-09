@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Recipe;
@@ -50,6 +51,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(ModItems.NIOBIUM_INGOT.get(), ModItems.NIOBIUM_BLOCK.get());
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
         storage(ModItems.TOPAZ.get(), ModItems.TOPAZ_BLOCK.get());
+        storage(ModItems.ALEXANDRITE.get(), ModItems.ALEXANDRITE_BLOCK.get());
         storage(ModItems.TOURMALINE.get(), ModItems.TOURMALINE_BLOCK.get());
     }
 
@@ -98,6 +100,20 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("TCT").pattern("TPT").pattern("TTT")
                 .unlockedBy("has_iara_comb", has(ModItems.IARA_COMB.get()))
                 .save(output, key("iara_comb_duplication"));
+        shaped(RecipeCategory.MISC, ModItems.OFFERING_BASKET.get())
+                .define('H', Items.HONEY_BOTTLE).define('S', Items.SWEET_BERRIES).define('G', Items.GLOW_BERRIES)
+                .define('B', Items.BREAD).define('W', tag(ItemTags.PLANKS))
+                .pattern("HSG").pattern("WBW").pattern("WWW")
+                .unlockedBy("has_honey", has(Items.HONEY_BOTTLE))
+                .save(output, key("offering_basket"));
+        output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
+                Ingredient.of(ModItems.CURUPIRA_SEED.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
+                Ingredient.of(ModItems.ALEXANDRITE.get()), Element.MATA), null);
+        shaped(RecipeCategory.MISC, ModItems.CURUPIRA_SEED.get(), 2)
+                .define('A', ModItems.ALEXANDRITE.get()).define('S', ModItems.CURUPIRA_SEED.get()).define('M', Items.MOSS_BLOCK)
+                .pattern("ASA").pattern("AMA").pattern("AAA")
+                .unlockedBy("has_curupira_seed", has(ModItems.CURUPIRA_SEED.get()))
+                .save(output, key("curupira_seed_duplication"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

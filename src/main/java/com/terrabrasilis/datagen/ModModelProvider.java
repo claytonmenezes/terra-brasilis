@@ -47,7 +47,8 @@ public class ModModelProvider extends ModelProvider {
     private static void generateElementalTool(ItemModelGenerators items, Item item) {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 inHandModel(items, item, ""), ItemModelUtils.when(Element.FIRE, inHandModel(items, item, "_fire")),
-                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water"))));
+                ItemModelUtils.when(Element.WATER, inHandModel(items, item, "_water")),
+                ItemModelUtils.when(Element.MATA, inHandModel(items, item, "_mata"))));
     }
 
     /** Peça de armadura com elemento: só o ícone troca aqui (a textura vestida troca no renderer). */
@@ -55,13 +56,46 @@ public class ModModelProvider extends ModelProvider {
         items.itemModelOutput.accept(item, ItemModelUtils.select(new ComponentContents<>(ModDataComponents.ELEMENT.get()),
                 ItemModelUtils.plainModel(items.createFlatItemModel(item, "", ModelTemplates.FLAT_ITEM)),
                 ItemModelUtils.when(Element.FIRE, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_fire", ModelTemplates.FLAT_ITEM))),
-                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM)))));
+                ItemModelUtils.when(Element.WATER, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_water", ModelTemplates.FLAT_ITEM))),
+                ItemModelUtils.when(Element.MATA, ItemModelUtils.plainModel(items.createFlatItemModel(item, "_mata", ModelTemplates.FLAT_ITEM)))));
+    }
+
+    /**
+     * Alexandrita muda de cor: verde de dia, vermelha à noite. O valor de {@code minecraft:time} (daytime) é 0 ao
+     * meio-dia e 0,5 à meia-noite, como no relógio: noite = [0,25; 0,75).
+     */
+    private static void alexandriteByTime(ItemModelGenerators items) {
+        var time = new net.minecraft.client.renderer.item.properties.numeric.Time(false,
+                net.minecraft.client.renderer.item.properties.numeric.Time.TimeSource.DAYTIME);
+        var gem = ModItems.ALEXANDRITE.get();
+        var gemDay = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(gem, "_day"),
+                TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("item/alexandrite_day"))), items.modelOutput));
+        var gemNight = ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(gem, "_night"),
+                TextureMapping.layer0(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("item/alexandrite_night"))), items.modelOutput));
+        items.itemModelOutput.accept(gem, ItemModelUtils.rangeSelect(time, gemDay,
+                ItemModelUtils.override(gemNight, 0.25f), ItemModelUtils.override(gemDay, 0.75f)));
+        var block = ModItems.ALEXANDRITE_BLOCK.get();
+        var blockDay = ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(ModBlocks.ALEXANDRITE_BLOCK.get()));
+        var blockNight = ItemModelUtils.plainModel(ModelTemplates.CUBE_ALL.create(ModelLocationUtils.getModelLocation(block, "_night"),
+                TextureMapping.cube(new net.minecraft.client.resources.model.sprite.Material(TerraBrasilis.id("block/alexandrite_block_night"))), items.modelOutput));
+        items.itemModelOutput.accept(block, ItemModelUtils.rangeSelect(time, blockDay,
+                ItemModelUtils.override(blockNight, 0.25f), ItemModelUtils.override(blockDay, 0.75f)));
     }
 
     @Override
     protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
         ModBlocks.all().forEach(b -> blocks.createTrivialCube(b.get()));
         blocks.createTrivialCube(ModBlocks.TOPAZ_ORE.get());
+        blocks.createTrivialCube(ModBlocks.ALEXANDRITE_ORE.get());
+        blocks.createTrivialCube(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get());
+        blocks.createTrivialCube(ModBlocks.ALEXANDRITE_BLOCK.get());
+        alexandriteByTime(items);
+        blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
+        var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
+        var footprintModel = ModelTemplates.CARPET.create(footprint, TextureMapping.wool(footprint), blocks.modelOutput);
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(footprint,
+                BlockModelGenerators.plainVariant(footprintModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        items.generateFlatItem(ModItems.OFFERING_BASKET.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
         blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());
@@ -87,10 +121,12 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.TOPAZ.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_EYE.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.IARA_COMB.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.CURUPIRA_SEED.get(), ModelTemplates.FLAT_ITEM);
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.IARA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.CURUPIRA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SACI_BOTTLE.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
         // peneira: 3D na mão, no chão e voando (o arremesso usa o contexto GROUND); ícone 2D só no inventário/moldura

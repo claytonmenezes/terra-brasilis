@@ -47,6 +47,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         tag(ModTags.Items.C_ORES).addTag(ModTags.Items.ORES_TOPAZ);
         tag(ModTags.Items.STORAGE_BLOCKS_TOPAZ).add(key(ModItems.TOPAZ_BLOCK));
         tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_TOPAZ);
+        tag(ModTags.Items.GEMS_ALEXANDRITE).add(key(ModItems.ALEXANDRITE));
+        tag(Tags.Items.GEMS).addTag(ModTags.Items.GEMS_ALEXANDRITE);
+        tag(ModTags.Items.ORES_ALEXANDRITE).add(key(ModItems.ALEXANDRITE_ORE), key(ModItems.DEEPSLATE_ALEXANDRITE_ORE));
+        tag(ModTags.Items.C_ORES).addTag(ModTags.Items.ORES_ALEXANDRITE);
+        tag(ModTags.Items.STORAGE_BLOCKS_ALEXANDRITE).add(key(ModItems.ALEXANDRITE_BLOCK));
+        tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_ALEXANDRITE);
         tag(ModTags.Items.GEMS_TOURMALINE).add(key(ModItems.TOURMALINE));
         tag(Tags.Items.GEMS).addTag(ModTags.Items.GEMS_TOURMALINE);
         tag(ModTags.Items.STORAGE_BLOCKS_TOURMALINE).add(key(ModItems.TOURMALINE_BLOCK));

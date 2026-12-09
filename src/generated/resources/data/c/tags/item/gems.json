@@ -1,6 +1,7 @@
 {
   "values": [
     "#c:gems/topaz",
+    "#c:gems/alexandrite",
     "#c:gems/tourmaline"
   ]
 }

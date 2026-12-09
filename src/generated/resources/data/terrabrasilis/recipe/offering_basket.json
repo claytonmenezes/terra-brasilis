@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bread",
+    "G": "minecraft:glow_berries",
+    "H": "minecraft:honey_bottle",
+    "S": "minecraft:sweet_berries",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "HSG",
+    "WBW",
+    "WWW"
+  ],
+  "result": {
+    "id": "terrabrasilis:offering_basket"
+  }
+}

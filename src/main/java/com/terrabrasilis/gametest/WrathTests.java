@@ -52,7 +52,8 @@ final class WrathTests {
             BoitataEntity b = ForestWrath.trySummon(p, true, true);
             h.assertTrue(b != null, "à noite, na floresta, com ira > 60 o Boitatá surge");
             double dist = Math.sqrt(Math.pow(b.getX() - p.getX(), 2) + Math.pow(b.getZ() - p.getZ(), 2));
-            h.assertTrue(dist >= 20 && dist <= 30.5, "surge a 20–30 blocos, surgiu a " + dist);
+            // sorteio de 20–30 blocos, arredondado para o bloco e centrado (+0,5): até ~0,71 de diferença
+            h.assertTrue(dist >= 19.25 && dist <= 30.75, "surge a 20–30 blocos, surgiu a " + dist);
             h.assertTrue(b.getTarget() == p, "mira no jogador");
             h.assertValueEqual(ForestWrath.get(p), 0, "a ira zera");
             h.assertValueEqual(p.getData(ModAttachments.WRATH_CALM_UNTIL), h.getLevel().getGameTime() + ForestWrath.CALM_TICKS, "2 dias de calma");

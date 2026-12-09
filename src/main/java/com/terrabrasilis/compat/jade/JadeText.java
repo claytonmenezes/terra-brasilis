@@ -1,5 +1,6 @@
 package com.terrabrasilis.compat.jade;
 
+import com.terrabrasilis.curupira.CurupiraState;
 import com.terrabrasilis.elemento.Element;
 import com.terrabrasilis.elemento.Elements;
 import com.terrabrasilis.elemento.LavaCrustBlock;
@@ -44,6 +45,30 @@ public final class JadeText {
         return leaving ? Component.translatable(P + "boitata.leaving") : null;
     }
 
+    /**
+     * Curupira: o que ele está fazendo (desconfiado mostra a barra de ira de quem olha, em %) e se aceita oferenda hoje
+     * (só enquanto não está lutando nem indo embora).
+     */
+    public static List<Component> curupiraLines(CurupiraState state, float wrathOfViewer, boolean offeredToday) {
+        List<Component> lines = new ArrayList<>();
+        switch (state) {
+            case HIDDEN, WARY -> lines.add(wrathOfViewer > 0f
+                    ? Component.translatable(P + "curupira.wary", Math.round(wrathOfViewer * 100f))
+                    : Component.translatable(P + "curupira.watching"));
+            case FIGHTING -> lines.add(Component.translatable(P + "curupira.fighting"));
+            case LEAVING -> lines.add(Component.translatable(P + "curupira.leaving"));
+        }
+        if (state == CurupiraState.WARY || state == CurupiraState.HIDDEN) {
+            lines.add(Component.translatable(P + (offeredToday ? "curupira.offered_today" : "curupira.accepts_offering")));
+        }
+        return lines;
+    }
+
+    /** Pegada do Curupira: ensina a lenda. */
+    public static Component footprint() {
+        return Component.translatable(P + "footprint");
+    }
+
     /** Crosta de Lava: estágio (idade + 1) de 4; no último, o aviso de que vai virar lava. */
     public static List<Component> crustLines(int age) {
         List<Component> lines = new ArrayList<>();
@@ -59,7 +84,11 @@ public final class JadeText {
             int pieces = Elements.countWorn(entity, element);
             if (pieces <= 0) continue;
             Component name = Component.translatable(P + "element." + element.getSerializedName())
-                    .withStyle(element == Element.FIRE ? ChatFormatting.GOLD : ChatFormatting.AQUA);
+                    .withStyle(switch (element) {
+                        case FIRE -> ChatFormatting.GOLD;
+                        case WATER -> ChatFormatting.AQUA;
+                        case MATA -> ChatFormatting.GREEN;
+                    });
             lines.add(pieces >= 4 ? Component.translatable(P + "armor.full", name)
                     : Component.translatable(P + "armor.pieces", name, pieces));
         }

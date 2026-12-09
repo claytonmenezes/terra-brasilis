@@ -1,5 +1,6 @@
 package com.terrabrasilis.registry;
 
+import net.minecraft.world.food.FoodProperties;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumArmorItem;
 import com.terrabrasilis.niobio.NiobiumMaterials;
@@ -43,8 +44,18 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TOURMALINE_CLUSTER = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_CLUSTER);
     public static final DeferredItem<BlockItem> TOURMALINE_GRAVEL = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_GRAVEL);
     public static final DeferredItem<BlockItem> TOURMALINE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.TOURMALINE_BLOCK);
+    public static final DeferredItem<Item> ALEXANDRITE = ITEMS.registerSimpleItem("alexandrite");
+    public static final DeferredItem<BlockItem> ALEXANDRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.ALEXANDRITE_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_ALEXANDRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE);
+    public static final DeferredItem<BlockItem> ALEXANDRITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.ALEXANDRITE_BLOCK);
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    /** Cesta de Oferenda: presente da mata para o Curupira (não empilha); também dá pra comer (12 de fome). */
+    public static final DeferredItem<Item> OFFERING_BASKET = ITEMS.registerSimpleItem("offering_basket", p -> p.stacksTo(1)
+            .food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.6f).build()));
+    /** Semente do Curupira: molde da infusão da mata na mesa de ferraria. */
+    public static final DeferredItem<Item> CURUPIRA_SEED = ITEMS.registerItem("curupira_seed", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     /** Pente da Iara: molde da infusão de água na mesa de ferraria. */
     public static final DeferredItem<Item> IARA_COMB = ITEMS.registerItem("iara_comb", Item::new,
@@ -107,6 +118,8 @@ public final class ModItems {
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.BOITATA.get()));
     public static final DeferredItem<SpawnEggItem> IARA_SPAWN_EGG = ITEMS.registerItem("iara_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.IARA.get()));
+    public static final DeferredItem<SpawnEggItem> CURUPIRA_SPAWN_EGG = ITEMS.registerItem("curupira_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.CURUPIRA.get()));
 
     private ModItems() {}
 

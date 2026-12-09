@@ -38,6 +38,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<IaraEntity>> IARA = ENTITIES.registerEntityType(
             "iara", IaraEntity::new, MobCategory.MONSTER, b -> b.sized(0.8f, 1.4f).clientTrackingRange(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.curupira.CurupiraEntity>> CURUPIRA = ENTITIES.registerEntityType(
+            "curupira", com.terrabrasilis.curupira.CurupiraEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.2f).clientTrackingRange(10));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
@@ -50,6 +53,7 @@ public final class ModEntities {
         event.put(SACI.get(), SaciEntity.createAttributes().build());
         event.put(BOITATA.get(), BoitataEntity.createAttributes().build());
         event.put(IARA.get(), IaraEntity.createAttributes().build());
+        event.put(CURUPIRA.get(), com.terrabrasilis.curupira.CurupiraEntity.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

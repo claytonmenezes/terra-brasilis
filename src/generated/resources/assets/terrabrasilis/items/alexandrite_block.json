@@ -1,0 +1,28 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/alexandrite_block_night"
+        },
+        "threshold": 0.25
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:block/alexandrite_block"
+        },
+        "threshold": 0.75
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "terrabrasilis:block/alexandrite_block"
+    },
+    "property": "minecraft:time",
+    "source": "daytime",
+    "wobble": false
+  }
+}
