@@ -35,9 +35,13 @@ final class CurupiraTests {
 
     static void register() {
         ModGameTests.test("offering_basket_recipe", h -> {
-            ItemStack out = RecipeTests.craft(h, 3, 2, Items.HONEY_BOTTLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES,
-                    Items.WHEAT_SEEDS, Items.BREAD, Items.AIR).orElse(ItemStack.EMPTY);
-            h.assertTrue(out.is(ModItems.OFFERING_BASKET.get()), "mel + frutinhas + frutinhas brilhantes + semente + pão → cesta, deu " + out);
+            // frutas em cima, pão no meio, tábuas (qualquer madeira) no fundo e nas laterais
+            ItemStack out = RecipeTests.craft(h, 3, 3, Items.HONEY_BOTTLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES,
+                    Items.OAK_PLANKS, Items.BREAD, Items.SPRUCE_PLANKS,
+                    Items.JUNGLE_PLANKS, Items.BAMBOO_PLANKS, Items.CHERRY_PLANKS).orElse(ItemStack.EMPTY);
+            h.assertTrue(out.is(ModItems.OFFERING_BASKET.get()), "frutas + pão + tábuas em forma de cesto → cesta, deu " + out);
+            h.assertTrue(RecipeTests.craft(h, 3, 2, Items.HONEY_BOTTLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES,
+                    Items.WHEAT_SEEDS, Items.BREAD, Items.AIR).isEmpty(), "receita antiga (com semente) não vale mais");
             h.assertValueEqual(new ItemStack(ModItems.OFFERING_BASKET.get()).getMaxStackSize(), 1, "não empilha");
             h.succeed();
         });

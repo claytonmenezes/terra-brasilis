@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Recipe;
@@ -99,9 +100,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("TCT").pattern("TPT").pattern("TTT")
                 .unlockedBy("has_iara_comb", has(ModItems.IARA_COMB.get()))
                 .save(output, key("iara_comb_duplication"));
-        shapeless(RecipeCategory.MISC, ModItems.OFFERING_BASKET.get())
-                .requires(Items.HONEY_BOTTLE).requires(Items.SWEET_BERRIES).requires(Items.GLOW_BERRIES)
-                .requires(Items.WHEAT_SEEDS).requires(Items.BREAD)
+        shaped(RecipeCategory.MISC, ModItems.OFFERING_BASKET.get())
+                .define('H', Items.HONEY_BOTTLE).define('S', Items.SWEET_BERRIES).define('G', Items.GLOW_BERRIES)
+                .define('B', Items.BREAD).define('W', tag(ItemTags.PLANKS))
+                .pattern("HSG").pattern("WBW").pattern("WWW")
                 .unlockedBy("has_honey", has(Items.HONEY_BOTTLE))
                 .save(output, key("offering_basket"));
         output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),

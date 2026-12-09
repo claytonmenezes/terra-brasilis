@@ -1,11 +1,16 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    "minecraft:honey_bottle",
-    "minecraft:sweet_berries",
-    "minecraft:glow_berries",
-    "minecraft:wheat_seeds",
-    "minecraft:bread"
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": "minecraft:bread",
+    "G": "minecraft:glow_berries",
+    "H": "minecraft:honey_bottle",
+    "S": "minecraft:sweet_berries",
+    "W": "#minecraft:planks"
+  },
+  "pattern": [
+    "HSG",
+    "WBW",
+    "WWW"
   ],
   "result": {
     "id": "terrabrasilis:offering_basket"
