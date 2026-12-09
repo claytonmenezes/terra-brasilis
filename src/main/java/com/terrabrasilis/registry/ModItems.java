@@ -1,5 +1,6 @@
 package com.terrabrasilis.registry;
 
+import net.minecraft.world.food.FoodProperties;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumArmorItem;
 import com.terrabrasilis.niobio.NiobiumMaterials;
@@ -50,8 +51,9 @@ public final class ModItems {
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
-    /** Cesta de Oferenda: presente da mata para o Curupira (não empilha). */
-    public static final DeferredItem<Item> OFFERING_BASKET = ITEMS.registerSimpleItem("offering_basket", p -> p.stacksTo(1));
+    /** Cesta de Oferenda: presente da mata para o Curupira (não empilha); também dá pra comer (12 de fome). */
+    public static final DeferredItem<Item> OFFERING_BASKET = ITEMS.registerSimpleItem("offering_basket", p -> p.stacksTo(1)
+            .food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.6f).build()));
     /** Semente do Curupira: molde da infusão da mata na mesa de ferraria. */
     public static final DeferredItem<Item> CURUPIRA_SEED = ITEMS.registerItem("curupira_seed", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));

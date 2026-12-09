@@ -33,6 +33,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 final class CurupiraTests {
     private CurupiraTests() {}
 
+    private static final int OFFERING_BASKET_NUTRITION = 12;
+
     static void register() {
         ModGameTests.test("offering_basket_recipe", h -> {
             // frutas em cima, pão no meio, tábuas (qualquer madeira) no fundo e nas laterais
@@ -43,6 +45,15 @@ final class CurupiraTests {
             h.assertTrue(RecipeTests.craft(h, 3, 2, Items.HONEY_BOTTLE, Items.SWEET_BERRIES, Items.GLOW_BERRIES,
                     Items.WHEAT_SEEDS, Items.BREAD, Items.AIR).isEmpty(), "receita antiga (com semente) não vale mais");
             h.assertValueEqual(new ItemStack(ModItems.OFFERING_BASKET.get()).getMaxStackSize(), 1, "não empilha");
+            h.succeed();
+        });
+        ModGameTests.test("offering_basket_edible", h -> {
+            ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, new BlockPos(2, 1, 2));
+            p.getFoodData().setFoodLevel(4);
+            ItemStack basket = new ItemStack(ModItems.OFFERING_BASKET.get());
+            ItemStack left = basket.finishUsingItem(h.getLevel(), p);
+            h.assertValueEqual(p.getFoodData().getFoodLevel(), 4 + OFFERING_BASKET_NUTRITION, "a cesta mata a fome");
+            h.assertTrue(left.isEmpty(), "a cesta comida acaba");
             h.succeed();
         });
         ModGameTests.test("footprint_no_collision_no_drop", h -> {

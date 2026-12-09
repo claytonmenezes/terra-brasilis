@@ -113,25 +113,29 @@ SEED = [
     "................",
 ]
 
-# ---------- Cesta de Oferenda: cesta trançada com frutinhas, mel e pão ----------
-BASKET_P = {"o": "#3b2410", "d": "#6b4420", "m": "#9a6a34", "l": "#c8954e", "r": "#c8202e", "R": "#ff5a5a",
-            "y": "#f0b21e", "Y": "#ffe07a", "b": "#d9a35a", "g": "#4c9a2a"}
+# ---------- Cesta de Oferenda: cesta trançada cheia de frutinhas, pão e frutinhas brilhantes ----------
+BASKET_P = {"o": "#3b2410", "d": "#6b4420", "m": "#9a6a34", "l": "#c8954e", "h": "#e6b874",
+     "r": "#a8142a", "R": "#e8303c", "s": "#ff9a9a",
+     "y": "#e08a10", "Y": "#ffcf40", "t": "#fff0a0",
+     "B": "#a85e1c", "b": "#d9963e", "c": "#f2c77a",
+     "g": "#2f7a1e", "G": "#62b83a",
+     "w": "#9fc4d0", "W": "#e8f6fa", "H": "#e89a10", "k": "#4a1e14"}
 BASKET = [
     "................",
-    "................",
-    "....oo....oo....",
-    "...o..oooo..o...",
-    "...o........o...",
-    "..o.rRgYyb..bo..",
-    "..orRrgyYbbbbo..",
+    "......oooo......",
+    ".....o....o.....",
+    "....o.gg...o....",
+    "...o.gGGkkk.o...",
+    "...kkrgGcbbbk...",
+    "..ksRrscbbbbBkk.",
+    ".krRrRrcbbbBkYtk",
+    ".krsRrRBBBBkYyYk",
     ".oooooooooooooo.",
-    ".olmlmlmlmlmlmo.",
-    ".odldldldldldlo.",
-    "..olmlmlmlmlmo..",
-    "..odldldldldlo..",
-    "...olmlmlmlmo...",
-    "....oooooooo....",
-    "................",
+    ".ohlhlhlhlhlmdo.",
+    ".odmdmdmdmdmddo.",
+    "..olmlmlmlmldo..",
+    "..odmdmdmdmddo..",
+    "...oooooooooo...",
     "................",
 ]
 
