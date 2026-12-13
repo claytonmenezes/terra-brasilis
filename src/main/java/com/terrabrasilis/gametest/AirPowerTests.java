@@ -15,11 +15,20 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
-/** Poderes do elemento ar: armas. */
+/** Poderes do elemento ar: armas e ferramentas. */
 final class AirPowerTests {
     private AirPowerTests() {}
 
@@ -63,6 +72,101 @@ final class AirPowerTests {
                     "o jogador golpeado deveria receber velocidade para cima " + AirPowers.LAUNCH_VELOCITY + ", recebeu " + up);
             h.succeed();
         });
+        ModGameTests.test("wind_brings_drops", h -> {
+            BlockPos pos = new BlockPos(2, 1, 2);
+            ServerPlayer p = breaker(h, pos, air(ModItems.NIOBIUM_STEEL_PICKAXE.get()));
+            breakAt(h, p, pos, Blocks.STONE.defaultBlockState());
+            h.assertValueEqual(onGround(h, pos, Items.COBBLESTONE), 0, "pedregulho no chão");
+            h.assertValueEqual(p.getInventory().countItem(Items.COBBLESTONE), 1, "pedregulho no inventário");
+            h.succeed();
+        });
+        ModGameTests.test("wind_brings_xp", h -> {
+            ServerPlayer p = breaker(h, new BlockPos(1, 1, 2), air(ModItems.NIOBIUM_STEEL_PICKAXE.get()));
+            // carvão dá 0 a 2 de experiência: quebra vários para a soma quase certamente passar de zero
+            for (int x = 1; x <= 6; x++) breakAt(h, p, new BlockPos(x, 1, 4), Blocks.COAL_ORE.defaultBlockState());
+            h.assertValueEqual(h.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(h.absolutePos(new BlockPos(3, 1, 4))).inflate(5)).size(), 0,
+                    "orbes de experiência no chão");
+            h.assertTrue(p.totalExperience > 0, "a experiência do jogador deveria subir, está em " + p.totalExperience);
+            h.assertValueEqual(p.getInventory().countItem(Items.COAL), 6, "carvão no inventário");
+            h.succeed();
+        });
+        ModGameTests.test("wind_brings_overflow_drops", h -> {
+            // inventário cheio: o pedregulho fica no chão
+            BlockPos stone = new BlockPos(1, 1, 1);
+            ServerPlayer full = breaker(h, stone, air(ModItems.NIOBIUM_STEEL_PICKAXE.get()));
+            fillInventory(full, -1);
+            breakAt(h, full, stone, Blocks.STONE.defaultBlockState());
+            h.assertValueEqual(onGround(h, stone, Items.COBBLESTONE), 1, "inventário cheio: pedregulho no chão");
+            h.assertValueEqual(full.getInventory().countItem(Items.COBBLESTONE), 0, "inventário cheio: nada de pedregulho entra");
+
+            // sobra parcial: bloco de neve dá 4 bolas, só cabem 2 na pilha de 14 (máximo 16)
+            BlockPos snow = new BlockPos(6, 1, 1);
+            ServerPlayer partial = breaker(h, snow, air(ModItems.NIOBIUM_STEEL_SHOVEL.get()));
+            fillInventory(partial, 8);
+            partial.getInventory().setItem(8, new ItemStack(Items.SNOWBALL, 14));
+            breakAt(h, partial, snow, Blocks.SNOW_BLOCK.defaultBlockState());
+            h.assertValueEqual(partial.getInventory().countItem(Items.SNOWBALL), 16, "bolas de neve no inventário");
+            h.assertValueEqual(onGround(h, snow, Items.SNOWBALL), 2, "bolas de neve que não couberam");
+
+            // baú com 3 pilhas quebrado com machado do ar e um espaço livre: tudo entregue ou no chão, soma igual
+            BlockPos chestPos = new BlockPos(3, 1, 5);
+            ServerPlayer chester = breaker(h, chestPos, air(ModItems.NIOBIUM_STEEL_AXE.get()));
+            fillInventory(chester, 8);
+            h.setBlock(chestPos, Blocks.CHEST);
+            ChestBlockEntity chest = (ChestBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(chestPos));
+            chest.setItem(0, new ItemStack(Items.DIAMOND, 10));
+            chest.setItem(1, new ItemStack(Items.APPLE, 5));
+            chest.setItem(2, new ItemStack(Items.COBBLESTONE, 64));
+            chester.gameMode.destroyBlock(h.absolutePos(chestPos));
+            Item[] items = {Items.CHEST, Items.DIAMOND, Items.APPLE, Items.COBBLESTONE};
+            int[] expected = {1, 10, 5, 64};
+            for (int i = 0; i < items.length; i++) {
+                int total = chester.getInventory().countItem(items[i]) + onGround(h, chestPos, items[i]);
+                h.assertValueEqual(total, expected[i], "baú quebrado: soma de " + items[i]);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("wind_not_with_machete_or_plain_tool", h -> {
+            BlockPos leaves = new BlockPos(1, 1, 2);
+            ServerPlayer withMachete = breaker(h, leaves, air(ModItems.NIOBIUM_STEEL_MACHETE.get()));
+            // folha de carvalho só dá item ao acaso: usa-se um bloco que o facão quebra e que sempre dropa
+            breakAt(h, withMachete, leaves, Blocks.OAK_PLANKS.defaultBlockState());
+            h.assertValueEqual(onGround(h, leaves, Items.OAK_PLANKS), 1, "facão do ar: tábua no chão");
+            h.assertValueEqual(withMachete.getInventory().countItem(Items.OAK_PLANKS), 0, "facão do ar não traz o drop");
+
+            BlockPos stone = new BlockPos(6, 1, 2);
+            ServerPlayer plain = breaker(h, stone, new ItemStack(ModItems.NIOBIUM_STEEL_PICKAXE.get()));
+            breakAt(h, plain, stone, Blocks.STONE.defaultBlockState());
+            h.assertValueEqual(onGround(h, stone, Items.COBBLESTONE), 1, "picareta comum: pedregulho no chão");
+            h.assertValueEqual(plain.getInventory().countItem(Items.COBBLESTONE), 0, "picareta comum não traz o drop");
+            h.succeed();
+        });
+    }
+
+    /** Jogador de sobrevivência ao lado do bloco, com a ferramenta na mão. */
+    private static ServerPlayer breaker(GameTestHelper h, BlockPos block, ItemStack tool) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, block.above());
+        p.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        return p;
+    }
+
+    private static void breakAt(GameTestHelper h, ServerPlayer p, BlockPos rel, BlockState state) {
+        h.setBlock(rel, state);
+        p.gameMode.destroyBlock(h.absolutePos(rel));
+    }
+
+    /** Enche os 36 espaços principais com terra (menos o da mão e o {@code free}, se não for -1). */
+    private static void fillInventory(ServerPlayer p, int free) {
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+            if (i != inv.getSelectedSlot() && i != free) inv.setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+    }
+
+    /** Quantos itens do tipo dado estão soltos no chão em volta do bloco. */
+    private static int onGround(GameTestHelper h, BlockPos rel, Item item) {
+        return h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(rel)).inflate(1.5)).stream()
+                .filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
     }
 
     /** Acompanha a altura do alvo por 40 ticks e entrega a maior subida (em blocos) para a verificação. */

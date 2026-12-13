@@ -3,7 +3,9 @@ package com.terrabrasilis.elemento;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModTags;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -11,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
 /** Poderes do elemento ar (lógica de servidor). */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
@@ -53,6 +56,39 @@ public final class AirPowers {
         }
         // o jogador é movido pelo cliente: syncVelocity manda a velocidade nova a ele (e aos outros, para os mobs)
         target.syncVelocity = true;
+    }
+
+    /**
+     * O vento traz: o que o bloco quebrado com ferramenta do ar dropa (itens e experiência) vai direto para o inventário de
+     * quem quebrou; a sobra que não cabe continua no evento e cai no chão como sempre. Itens que o bloco espalha por fora
+     * deste evento (o conteúdo de um baú, por exemplo) caem normalmente.
+     */
+    @SubscribeEvent
+    public static void onBlockDrops(BlockDropsEvent event) {
+        // criativo não dropa, mas o Inventory.add do criativo apaga o que não cabe: fica de fora por garantia
+        if (!(event.getBreaker() instanceof ServerPlayer player) || player.hasInfiniteMaterials() || !isWindTool(event.getTool())) {
+            return;
+        }
+        var drops = event.getDrops().iterator();
+        while (drops.hasNext()) {
+            ItemEntity drop = drops.next();
+            ItemStack rest = drop.getItem().copy();
+            player.getInventory().add(rest); // tira de rest o que coube
+            if (rest.isEmpty()) drops.remove();
+            else drop.setItem(rest);
+        }
+        int xp = event.getDroppedExperience();
+        if (xp > 0) {
+            player.giveExperiencePoints(xp);
+            event.setDroppedExperience(0);
+        }
+    }
+
+    /** Picareta, machado, pá e enxada do ar (o Facão não). */
+    public static boolean isWindTool(ItemStack stack) {
+        return Elements.is(stack, Element.AIR) && (stack.is(ModItems.NIOBIUM_STEEL_PICKAXE.get())
+                || stack.is(ModItems.NIOBIUM_STEEL_AXE.get()) || stack.is(ModItems.NIOBIUM_STEEL_SHOVEL.get())
+                || stack.is(ModItems.NIOBIUM_STEEL_HOE.get()));
     }
 
     public static boolean isAirWeapon(ItemStack stack) {
