@@ -80,7 +80,7 @@ public final class ModWorldGen {
     public static final ResourceKey<PlacedFeature> OPAL_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("opal_ore"));
     public static final ResourceKey<BiomeModifier> ADD_OPAL_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_opal_ore"));
     /** Veios de opala por chunk de savana/badlands (meta ~1 veio a cada 2 chunks; ajustado na Task 16). */
-    static final int OPAL_VEINS_PER_CHUNK = 1;
+    static final int OPAL_VEINS_PER_CHUNK = 2;
     static final int OPAL_VEIN_SIZE = 3;
     /** Biomas secos onde a opala nasce. */
     static final List<ResourceKey<Biome>> OPAL_BIOMES = List.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA,
