@@ -147,6 +147,24 @@ final class SaciServantTests {
                 h.assertTrue(SaciBehaviorTests.itemEntities(h, net.minecraft.world.item.Items.IRON_SWORD) == 1, "espada no chão");
             });
         });
+        // encostado no bicho, o Saci rouba e enfraquece de uma vez, sem ficar parado esperando
+        ModGameTests.test("prank_acts_on_contact", 100, h -> {
+            SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 4));
+            saci.becomeServant();
+            ServerPlayer p = ownerAt(h, saci, new BlockPos(4, 1, 2));
+            net.minecraft.world.entity.monster.zombie.Zombie z = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(5, 1, 5));
+            z.setNoAi(true);
+            z.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+            z.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+            saci.servant().setLastOwner(p.getUUID());
+            h.assertTrue(SaciCommands.execute(p, SaciCommand.PRANK, z.getId()) == SaciCommands.Result.OK, "PRANK ok");
+            h.runAfterDelay(20, () -> {
+                h.assertTrue(z.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty(), "em 1 s o zumbi já está sem espada");
+                h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)
+                        && z.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "e já está lento e fraco");
+                h.succeed();
+            });
+        });
         ModGameTests.test("prank_debuffs_without_damage", 260, h -> {
             SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
             saci.becomeServant();
@@ -648,7 +666,7 @@ final class SaciServantTests {
                 h.succeed();
             });
         });
-        ModGameTests.optionalTest("prank_taunt_keeps_distance", 500, h -> {
+        ModGameTests.test("prank_taunt_keeps_distance", 500, h -> {
             SaciEntity saci = h.spawn(ModEntities.SACI.get(), new BlockPos(4, 1, 1));
             saci.becomeServant();
             saci.setCaptureStun(0);

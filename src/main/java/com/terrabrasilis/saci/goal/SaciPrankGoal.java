@@ -2,6 +2,7 @@ package com.terrabrasilis.saci.goal;
 
 import com.terrabrasilis.saci.SaciCommand;
 import com.terrabrasilis.saci.SaciEntity;
+import com.terrabrasilis.registry.ModSounds;
 import com.terrabrasilis.saci.SaciState;
 import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
@@ -22,17 +23,27 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Servo no comando "Apronta com aquele": rouba o item, enfraquece ou provoca o bicho. Nunca causa dano. */
+/**
+ * Servo no comando "Apronta com aquele": cola no bicho, rouba o item da mão e o enfraquece assim que encosta,
+ * e logo depois o provoca e o mantém correndo atrás, a uma distância segura. Nunca causa dano.
+ */
 public class SaciPrankGoal extends Goal {
-    public static final int ACTION_INTERVAL = 60, DEBUFF_TICKS = 100, TAUNT_TICKS = 160, MAX_TICKS = 600;
-    public static final double REACH = 2.0;
-    private static final double SPEED = 1.3;
+    public static final int DEBUFF_TICKS = 100, TAUNT_TICKS = 160, MAX_TICKS = 600;
+    /** Ticks entre encostar (roubo + fraqueza) e a provocação, e entre o fim de uma provocação e a rodada seguinte. */
+    public static final int TAUNT_DELAY = 30, ROUND_DELAY = 20;
+    public static final double REACH = 2.5;
+    /** Provocando: foge enquanto o bicho está mais perto que isto; mais longe, para e espera ele chegar. */
+    public static final double KEEP_AWAY = 7.0;
+    private static final double SPEED = 1.3, FLEE_SPEED = 1.5;
+    private static final int[] FLEE_ANGLES = {0, 35, -35, 70, -70, 110, -110, 150, -150};
 
     private final SaciEntity saci;
-    private int cooldown = ACTION_INTERVAL, actionIndex, repathTimer;
+    private int cooldown, repathTimer;
+    private boolean contacted;
     private long tauntUntil;
     private @Nullable Mob taunted;
 
@@ -63,8 +74,9 @@ public class SaciPrankGoal extends Goal {
 
     @Override
     public void start() {
-        cooldown = ACTION_INTERVAL;
-        actionIndex = 0;
+        cooldown = 0;
+        repathTimer = 0;
+        contacted = false;
     }
 
     @Override
@@ -77,43 +89,72 @@ public class SaciPrankGoal extends Goal {
         }
         expireTaunt(level);
         saci.getLookControl().setLookAt(mob);
-        if (taunted != null) { // provocado, o bicho corre atrás: o Saci se mantém longe
-            if (--repathTimer <= 0 || saci.getNavigation().isDone()) {
-                repathTimer = 10;
-                Vec3 away = DefaultRandomPos.getPosAway(saci, 8, 4, mob.position());
-                if (away != null) saci.getNavigation().moveTo(away.x, away.y, away.z, SPEED);
-            }
+        if (cooldown > 0) cooldown--;
+        if (taunted != null) {
+            keepAway(mob);
             return;
         }
-        if (saci.distanceTo(mob) > REACH) {
-            if (--repathTimer <= 0) {
-                repathTimer = 10;
-                saci.getNavigation().moveTo(mob, SPEED);
-            }
-            return;
+        double distance = saci.distanceTo(mob);
+        // cola no bicho mesmo dentro do alcance: se ele anda, o Saci acompanha em vez de parar e esperar
+        if (distance > 1.5 && (--repathTimer <= 0 || saci.getNavigation().isDone())) {
+            repathTimer = 5;
+            saci.getNavigation().moveTo(mob, SPEED);
         }
-        saci.getNavigation().stop();
-        if (--cooldown > 0) return;
-        cooldown = ACTION_INTERVAL;
-        act(level, mob);
+        if (distance > REACH || cooldown > 0) return;
+        if (!contacted) {
+            contact(level, mob);
+        } else if (canTaunt(mob)) {
+            taunt(level, mob);
+        } else { // quem não pode ser provocado leva roubo e fraqueza de novo a cada rodada
+            contacted = false;
+            cooldown = DEBUFF_TICKS - TAUNT_DELAY;
+        }
     }
 
-    private void act(ServerLevel level, Mob mob) {
-        for (int tries = 0; tries < 3; tries++) {
-            int action = actionIndex++ % 3;
-            if (action == 0) {
-                if (steal(level, mob)) return;
-            } else if (action == 1) {
-                mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DEBUFF_TICKS, 1));
-                mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DEBUFF_TICKS, 0));
-                return;
-            } else if (canTaunt(mob)) {
-                mob.setTarget(saci);
-                taunted = mob;
-                tauntUntil = level.getGameTime() + TAUNT_TICKS;
-                return;
-            }
+    /** Ao encostar: rouba o que o bicho segura e o deixa lento e fraco, tudo de uma vez. */
+    private void contact(ServerLevel level, Mob mob) {
+        boolean stole = steal(level, mob);
+        mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DEBUFF_TICKS, 1));
+        mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, DEBUFF_TICKS, 0));
+        saci.triggerAnim("action", stole ? "steal" : "laugh");
+        saci.playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
+        contacted = true;
+        cooldown = TAUNT_DELAY;
+    }
+
+    private void taunt(ServerLevel level, Mob mob) {
+        mob.setTarget(saci);
+        taunted = mob;
+        tauntUntil = level.getGameTime() + TAUNT_TICKS;
+        saci.triggerAnim("action", "laugh");
+        saci.playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
+        repathTimer = 0;
+    }
+
+    /** Provocado, o bicho corre atrás: o Saci foge em linha até abrir distância, para, e foge de novo quando ele chega. */
+    private void keepAway(Mob mob) {
+        double distance = saci.distanceTo(mob);
+        if (distance >= KEEP_AWAY) {
+            if (!saci.getNavigation().isDone()) saci.getNavigation().stop();
+            return;
         }
+        if (--repathTimer > 0 && !saci.getNavigation().isDone()) return;
+        repathTimer = 15;
+        Vec3 here = saci.position();
+        Vec3 flat = new Vec3(here.x - mob.getX(), 0, here.z - mob.getZ());
+        Vec3 dir = flat.lengthSqr() < 1.0e-4 ? Vec3.directionFromRotation(0, saci.getYRot()) : flat.normalize();
+        // direto para longe do bicho; se não há caminho (parede, buraco), tenta abrindo o ângulo para os lados
+        for (int angle : FLEE_ANGLES) {
+            Vec3 to = here.add(dir.yRot((float) Math.toRadians(angle)).scale(8));
+            Path path = saci.getNavigation().createPath(to.x, to.y, to.z, 1);
+            if (path == null || path.getEndNode() == null) continue;
+            Vec3 end = Vec3.atBottomCenterOf(path.getEndNode().asBlockPos());
+            if (end.distanceTo(mob.position()) < distance + 2) continue;
+            saci.getNavigation().moveTo(path, FLEE_SPEED);
+            return;
+        }
+        Vec3 away = DefaultRandomPos.getPosAway(saci, 8, 4, mob.position());
+        if (away != null) saci.getNavigation().moveTo(away.x, away.y, away.z, FLEE_SPEED);
     }
 
     /** Provocar bichos que explodem ou atacam de longe poria o dono em risco: esses só levam roubo e fraqueza. */
@@ -150,6 +191,10 @@ public class SaciPrankGoal extends Goal {
 
     private void clearTaunt() {
         if (taunted != null && taunted.getTarget() == saci) taunted.setTarget(null);
+        if (taunted != null) { // fim da provocação: volta a colar no bicho para a rodada seguinte
+            contacted = false;
+            cooldown = ROUND_DELAY;
+        }
         taunted = null;
     }
 
