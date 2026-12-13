@@ -114,10 +114,10 @@ public final class MatintaVisits {
         long clock = p.level().getOverworldClockTime();
         if (p.getData(ModAttachments.MATINTA_FIRST_DAY) < 0) p.setData(ModAttachments.MATINTA_FIRST_DAY, Math.floorDiv(clock, 24000L));
         if (p.tickCount % CHECK_INTERVAL != 0) return;
-        if (!isNight(clock)) {
-            if (hasDebt(p)) collectNow(p, clock);
-            return;
-        }
+        // cobrança e fuga da cobrança: em qualquer dimensão e a qualquer hora (quem estava fora ao anoitecer é marcado
+        // no primeiro tick em que volta)
+        if (hasDebt(p)) collectNow(p, clock);
+        if (!isNight(clock)) return;
         if (p.getData(ModAttachments.MATINTA_LAST_ROLL_DAY) == Math.floorDiv(clock, 24000L)) return;
         if (p.level().dimension() != Level.OVERWORLD) return;
         rollNight(p, p.getRandom());
@@ -245,6 +245,7 @@ public final class MatintaVisits {
      */
     public static void promise(ServerPlayer player, MatintaEntity bird) {
         player.setData(ModAttachments.MATINTA_DEBT_DAY, today(player.level()));
+        player.setData(ModAttachments.MATINTA_COLLECT_DAY, -1L); // dívida nova: a cobrança dela ainda não começou
         player.sendSystemMessage(Component.translatable(MSG_PROMISE));
         ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, TerraBrasilis.id("rope_tobacco"));
         player.level().getServer().getRecipeManager().byKey(key).ifPresent(r -> player.awardRecipes(List.of(r)));
@@ -267,22 +268,65 @@ public final class MatintaVisits {
     }
 
     /**
-     * O agendador da cobrança com a hora passada de fora. "Manhã" é [0, 6000); no dia em que a cobrança já começou,
-     * vale até o anoitecer, para ela reaparecer perto do devedor que se afastou, mudou de dimensão ou saiu e voltou.
+     * Fugiu da cobrança? Ela já começou ({@code collectDay >= 0}), a dívida não foi paga nem já está marcada como fuga,
+     * já é o anoitecer do dia da cobrança (ou depois) e não há cobradora nem luta para o devedor: ele deu um jeito de
+     * ela não estar lá ao anoitecer (portal, saiu do jogo, foi para longe). Cobrança que nunca começou não é fuga.
+     */
+    public static boolean dodgedCollection(long day, long collectDay, boolean hasDebt, boolean fled, boolean duskOrLater,
+                                           boolean collectorPresent) {
+        return collectDay >= 0 && day >= collectDay && hasDebt && !fled && duskOrLater && !collectorPresent;
+    }
+
+    /**
+     * O agendador da cobrança com a hora passada de fora (vale em qualquer dimensão; só aparece no Mundo Superior).
+     * <ul>
+     * <li>Fugiu da cobrança ({@link #dodgedCollection}): marca a fuga ({@code MATINTA_DEBT_FLED}), a dívida continua e a
+     * bruxa vem à noite (Task 11); nenhuma velha aparece.</li>
+     * <li>Senão, começa ou retoma a cobrança ({@link #shouldCollect}). "Manhã" é [0, 6000); no dia em que a cobrança já
+     * começou, vale até o anoitecer, para ela reaparecer perto do devedor que se afastou, mudou de dimensão ou saiu.</li>
+     * </ul>
+     * Antes de contar a cobradora presente, a velha cobrando que ficou longe (parada, fora da distância de simulação)
+     * é descartada.
      */
     public static Optional<MatintaEntity> collectNow(ServerPlayer player, long clockTime) {
         ServerLevel level = player.level();
-        if (level.getDifficulty() == Difficulty.PEACEFUL) return Optional.empty(); // ela sumiria na hora
         long day = Math.floorDiv(clockTime, 24000L), time = Math.floorMod(clockTime, 24000L);
-        boolean startedToday = player.getData(ModAttachments.MATINTA_COLLECT_DAY) == day;
-        boolean morning = time < MORNING_END || (startedToday && time < DUSK);
+        long collectDay = player.getData(ModAttachments.MATINTA_COLLECT_DAY);
         long debtDay = player.getData(ModAttachments.MATINTA_DEBT_DAY);
         boolean fled = player.getData(ModAttachments.MATINTA_DEBT_FLED);
-        boolean overworld = level.dimension() == Level.OVERWORLD;
+        boolean duskOrLater = collectDay >= 0 && clockTime >= collectDay * 24000L + DUSK;
         // a busca pela cobradora (entidades) só quando o resto já passou
+        if (dodgedCollection(day, collectDay, debtDay >= 0, fled, duskOrLater, false)) {
+            discardStrayCollectors(player);
+            if (dodgedCollection(day, collectDay, debtDay >= 0, fled, duskOrLater, collectorPresent(player))) {
+                player.setData(ModAttachments.MATINTA_DEBT_FLED, true);
+                player.setData(ModAttachments.MATINTA_COLLECT_DAY, -1L);
+            }
+            return Optional.empty();
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return Optional.empty(); // ela sumiria na hora
+        boolean startedToday = collectDay == day;
+        boolean morning = time < MORNING_END || (startedToday && time < DUSK);
+        boolean overworld = level.dimension() == Level.OVERWORLD;
         if (!shouldCollect(day, debtDay, fled, morning, overworld, false)) return Optional.empty();
+        discardStrayCollectors(player);
         if (!shouldCollect(day, debtDay, fled, morning, overworld, collectorPresent(player))) return Optional.empty();
         return startCollection(player, clockTime);
+    }
+
+    /**
+     * Descarta as velhas cobrando este devedor que estão em outro nível ou a mais de {@link #COLLECT_LEASH} blocos dele
+     * (paradas porque o chunk ficou fora da distância de simulação). A que está lutando nunca é descartada aqui.
+     */
+    public static void discardStrayCollectors(ServerPlayer player) {
+        UUID id = player.getUUID();
+        double leash2 = (double) COLLECT_LEASH * COLLECT_LEASH;
+        for (ServerLevel level : player.level().getServer().getAllLevels()) {
+            for (MatintaEntity m : level.getEntities(ModEntities.MATINTA.get(), m -> m.isAlive()
+                    && m.getState() == MatintaState.COLLECTING && m.getDebtor().filter(id::equals).isPresent())) {
+                if (m.level() != player.level() || m.distanceToSqr(player) > leash2) m.discard();
+            }
+        }
     }
 
     /** Já há uma Matinta cobrando ou lutando com este devedor (em qualquer nível). */
@@ -359,6 +403,7 @@ public final class MatintaVisits {
      * no jogo (ela some no tick seguinte), nada acontece: o fumo não é gasto sem quitar a dívida.
      */
     public static void pay(ServerPlayer payer, MatintaEntity crone) {
+        if (!payer.getMainHandItem().is(ModItems.ROPE_TOBACCO.get())) return;
         Optional<ServerPlayer> debtor = crone.getDebtor()
                 .flatMap(id -> id.equals(payer.getUUID()) ? Optional.of(payer) : findPlayer(payer.level().getServer(), id));
         if (debtor.isEmpty() || crone.getState() != MatintaState.COLLECTING) return;
@@ -369,6 +414,7 @@ public final class MatintaVisits {
         ServerPlayer d = debtor.get();
         d.setData(ModAttachments.MATINTA_DEBT_DAY, -1L);
         d.setData(ModAttachments.MATINTA_DEBT_FLED, false);
+        d.setData(ModAttachments.MATINTA_COLLECT_DAY, -1L);
         endEncounter(d);
         crone.leave();
     }

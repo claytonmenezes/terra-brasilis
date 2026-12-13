@@ -136,8 +136,8 @@ final class MatintaTests {
         ModGameTests.test("promise_with_empty_hand", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
-            MatintaEntity bird = birds(h, s).getFirst();
+            MatintaEntity bird = MatintaVisits.startVisit(p).orElse(null);
+            h.assertTrue(bird != null, "o pássaro veio");
             h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida antes");
             h.assertFalse(p.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "receita ainda desconhecida");
             h.assertTrue(p.getMainHandItem().isEmpty(), "mão vazia");
@@ -154,8 +154,8 @@ final class MatintaTests {
         ModGameTests.test("promise_needs_empty_hand", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
-            MatintaEntity bird = birds(h, s).getFirst();
+            MatintaEntity bird = MatintaVisits.startVisit(p).orElse(null);
+            h.assertTrue(bird != null, "o pássaro veio");
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
             h.assertFalse(bird.interact(p, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "com item na mão passa direto");
             h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida");
@@ -168,8 +168,8 @@ final class MatintaTests {
             Scene s = scene(h);
             ServerPlayer a = visitor(h, s, true);
             ServerPlayer b = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.startVisit(a).isPresent(), "o pássaro veio");
-            MatintaEntity bird = birds(h, s).getFirst();
+            MatintaEntity bird = MatintaVisits.startVisit(a).orElse(null);
+            h.assertTrue(bird != null, "o pássaro veio");
             h.assertTrue(bird.interact(a, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "a prometeu");
             h.assertTrue(MatintaVisits.hasDebt(a), "a deve");
             h.assertFalse(MatintaVisits.hasDebt(b), "b não deve");
@@ -180,8 +180,8 @@ final class MatintaTests {
         ModGameTests.test("attacking_bird_starts_fight", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
-            MatintaEntity bird = birds(h, s).getFirst();
+            MatintaEntity bird = MatintaVisits.startVisit(p).orElse(null);
+            h.assertTrue(bird != null, "o pássaro veio");
             bird.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 1f);
             h.assertValueEqual(bird.getState(), MatintaState.PERCHED, "dano que não é de jogador não luta");
             bird.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1f);
@@ -346,7 +346,6 @@ final class MatintaTests {
                 h.assertTrue(first.getCollecting() == p, "segue o devedor");
                 Vec3 to = Vec3.atBottomCenterOf(far.a);
                 p.setPos(to.x, to.y, to.z); // teleportado 100 blocos (para cima: a coluna já está carregada)
-                h.assertTrue(MatintaVisits.collectNow(p, FAR_AFTERNOON).isEmpty(), "enquanto a antiga existe, não vem outra");
                 for (int t = 0; t < 100 && !first.isRemoved(); t++) first.tick();
                 h.assertTrue(first.isRemoved(), "a do lugar antigo sumiu");
                 // de tarde: a cobrança começou hoje, então ela ainda reaparece até o anoitecer
@@ -361,6 +360,76 @@ final class MatintaTests {
                 again.discard();
                 h.assertTrue(MatintaVisits.collectNow(p, FAR_AFTERNOON).isEmpty(), "à tarde não começa");
                 h.assertTrue(MatintaVisits.collectNow(p, FAR_DUSK).isEmpty(), "nem ao anoitecer");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(p);
+                home.clear(h);
+                far.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("dodge_rules", h -> {
+            long d = 10;
+            h.assertTrue(MatintaVisits.dodgedCollection(d, d, true, false, true, false), "cobrança começou, anoiteceu sem ela");
+            h.assertTrue(MatintaVisits.dodgedCollection(d + 2, d, true, false, true, false), "voltou dias depois");
+            h.assertFalse(MatintaVisits.dodgedCollection(d, -1, true, false, true, false), "a cobrança nunca começou");
+            h.assertFalse(MatintaVisits.dodgedCollection(d, d, false, false, true, false), "pagou");
+            h.assertFalse(MatintaVisits.dodgedCollection(d, d, true, true, true, false), "já marcado");
+            h.assertFalse(MatintaVisits.dodgedCollection(d, d, true, false, false, false), "ainda não anoiteceu");
+            h.assertFalse(MatintaVisits.dodgedCollection(d, d, true, false, true, true), "ela está lá (luta no tick dela)");
+            h.succeed();
+        });
+        ModGameTests.test("dodging_collection_marks_fled", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            MatintaVisits.registerExtraPlayer(p);
+            try {
+                p.setData(ModAttachments.MATINTA_DEBT_DAY, FAR_DAY - 1);
+                // cobrança que nunca começou (fora do Mundo Superior de manhã, sem chão): ao anoitecer não é fuga
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_DUSK).isEmpty(), "ao anoitecer não começa");
+                h.assertFalse(p.getData(ModAttachments.MATINTA_DEBT_FLED), "não começou: não é fuga");
+                // começou e ele sumiu antes do anoitecer (portal, saiu do jogo): ela some
+                MatintaEntity crone = MatintaVisits.collectNow(p, FAR_MORNING).orElseThrow();
+                crone.discard();
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_DUSK - 1).isPresent(), "antes do anoitecer ela volta");
+                for (MatintaEntity m : h.getLevel().getEntitiesOfClass(MatintaEntity.class, new AABB(s.a).inflate(20))) m.discard();
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_DUSK).isEmpty(), "ao anoitecer não aparece velha");
+                h.assertTrue(p.getData(ModAttachments.MATINTA_DEBT_FLED), "fugiu da cobrança");
+                h.assertTrue(MatintaVisits.hasDebt(p), "a dívida continua");
+                h.assertValueEqual(h.getLevel().getEntitiesOfClass(MatintaEntity.class, new AABB(s.a).inflate(20),
+                        m -> !m.isRemoved()).size(), 0, "nenhuma Matinta");
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_MORNING + 24000).isEmpty(), "na manhã seguinte não vem a velha");
+                // estava fora ao anoitecer e só volta no dia seguinte: marcado no primeiro tick
+                ServerPlayer q = debtor(h, s);
+                q.setData(ModAttachments.MATINTA_DEBT_DAY, FAR_DAY - 1);
+                MatintaVisits.collectNow(q, FAR_MORNING).orElseThrow().discard();
+                h.assertTrue(MatintaVisits.collectNow(q, FAR_MORNING + 24000).isEmpty(), "dia seguinte: não cobra");
+                h.assertTrue(q.getData(ModAttachments.MATINTA_DEBT_FLED), "marcado como fuga");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(p);
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("stray_collector_replaced", h -> {
+            Platform home = platform(h, 40);
+            Platform far = platform(h, 140);
+            ServerPlayer p = debtor(h, home);
+            MatintaVisits.registerExtraPlayer(p);
+            try {
+                p.setData(ModAttachments.MATINTA_DEBT_DAY, FAR_DAY - 1);
+                MatintaEntity stray = MatintaVisits.collectNow(p, FAR_MORNING).orElseThrow();
+                Vec3 to = Vec3.atBottomCenterOf(far.a);
+                p.setPos(to.x, to.y, to.z); // 100 blocos; a velha não é ticada (fora da distância de simulação)
+                MatintaEntity fresh = MatintaVisits.collectNow(p, FAR_AFTERNOON).orElseThrow();
+                h.assertTrue(stray.isRemoved(), "a parada foi descartada");
+                double d = fresh.position().distanceTo(p.position());
+                h.assertTrue(d >= MatintaVisits.COLLECT_MIN && d <= MatintaVisits.COLLECT_MAX, "nova a 6–10 blocos: " + d);
+                // lutando conta sempre, mesmo longe
+                fresh.startFight(p);
+                Vec3 back = Vec3.atBottomCenterOf(home.a);
+                p.setPos(back.x, back.y, back.z);
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_AFTERNOON).isEmpty(), "com luta em curso não vem outra");
+                h.assertFalse(fresh.isRemoved(), "a que luta não é descartada");
             } finally {
                 MatintaVisits.unregisterExtraPlayer(p);
                 home.clear(h);
