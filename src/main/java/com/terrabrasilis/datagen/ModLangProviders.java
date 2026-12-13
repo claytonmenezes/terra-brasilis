@@ -111,6 +111,8 @@ public final class ModLangProviders {
             add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
             addItem(ModItems.MATINTA_FEATHER, "Pena da Matinta");
+            addItem(ModItems.MATINTA_SPAWN_EGG, "Ovo Gerador da Matinta");
+            addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "da Mata");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Espada de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Picareta de Aço de Nióbio da Mata");
@@ -223,6 +225,9 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
             add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
             add("subtitles.terrabrasilis.saci.vanish", "Saci some num redemoinho");
+            add("subtitles.terrabrasilis.matinta.whistle", "Matinta assobia");
+            add("subtitles.terrabrasilis.matinta.screech", "Matinta grita");
+            add("subtitles.terrabrasilis.matinta.wind", "Rajada de vento da Matinta");
             // páginas de informação do JEI (como conseguir o que não tem receita)
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
                     + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
@@ -357,6 +362,8 @@ public final class ModLangProviders {
             add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
             addItem(ModItems.MATINTA_FEATHER, "Matinta's Feather");
+            addItem(ModItems.MATINTA_SPAWN_EGG, "Matinta Pereira Spawn Egg");
+            addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "Verdant");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Verdant Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Verdant Niobium Steel Pickaxe");
@@ -469,6 +476,9 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
             add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
             add("subtitles.terrabrasilis.saci.vanish", "Saci vanishes in a whirlwind");
+            add("subtitles.terrabrasilis.matinta.whistle", "Matinta whistles");
+            add("subtitles.terrabrasilis.matinta.screech", "Matinta screeches");
+            add("subtitles.terrabrasilis.matinta.wind", "Matinta's gust of wind");
             // JEI info pages (how to get items that have no recipe)
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
                     + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "

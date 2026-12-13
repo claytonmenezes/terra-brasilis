@@ -135,6 +135,7 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.IARA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.CURUPIRA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.MATINTA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.SACI_BOTTLE.get(), ModelTemplates.FLAT_ITEM);
         generate3dInHand(items, ModItems.SACI_HAT.get()); // 3D na cabeça (Curios) e na mão
         // peneira: 3D na mão, no chão e voando (o arremesso usa o contexto GROUND); ícone 2D só no inventário/moldura

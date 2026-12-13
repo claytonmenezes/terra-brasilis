@@ -42,6 +42,7 @@ public class TerraBrasilisClient {
         event.registerEntityRenderer(ModEntities.BOITATA.get(), BoitataRenderer::new);
         event.registerEntityRenderer(ModEntities.IARA.get(), IaraRenderer::new);
         event.registerEntityRenderer(ModEntities.CURUPIRA.get(), com.terrabrasilis.client.CurupiraRenderer::new);
+        event.registerEntityRenderer(ModEntities.MATINTA.get(), com.terrabrasilis.client.MatintaRenderer::new);
         event.registerEntityRenderer(ModEntities.BOITATA_FIREBALL.get(), ThrownItemRenderer::new);
     }
 }

@@ -1,0 +1,171 @@
+package com.terrabrasilis.matinta;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.registry.ModSounds;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Matinta Pereira: a bruxa que visita de noite como um pássaro escuro (PERCHED), volta de manhã como velha para cobrar
+ * o fumo prometido (COLLECTING), luta como bruxa alada (FIGHTING) e vai embora voando como pássaro (LEAVING).
+ * Só existe quando aparece (sem spawn natural) e nunca some sozinha por distância. Visita, promessa, cobrança e luta
+ * ficam em classes próprias; aqui só a forma, o devedor e a saída.
+ */
+public class MatintaEntity extends Monster implements GeoEntity {
+    public static final float MAX_HEALTH = 120f;
+    /** Indo embora, sobe voando por tantos ticks e some (sem drop). */
+    public static final int LEAVE_TICKS = 60;
+    private static final double LEAVE_RISE = 0.25, LEAVE_DRIFT = 0.12;
+    private static final EntityDimensions BIRD = EntityDimensions.scalable(0.5f, 0.5f);
+    private static final EntityDimensions CRONE = EntityDimensions.scalable(0.6f, 1.8f);
+
+    public static final RawAnimation ANIM_IDLE_BIRD = RawAnimation.begin().thenLoop("idle_bird");
+    public static final RawAnimation ANIM_IDLE_CRONE = RawAnimation.begin().thenLoop("idle_crone");
+
+    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.INT);
+
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+    private @Nullable UUID debtor;
+    private int leaveTicks;
+
+    public MatintaEntity(EntityType<? extends MatintaEntity> type, Level level) {
+        super(type, level);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, MAX_HEALTH)
+                .add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
+                .add(Attributes.FOLLOW_RANGE, 32.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12f));
+        goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        // recém-criada (ovo gerador) ela é a velha, em paz
+        builder.define(STATE, MatintaState.COLLECTING.ordinal());
+    }
+
+    public MatintaState getState() {
+        return MatintaState.values()[entityData.get(STATE)];
+    }
+
+    public void setState(MatintaState state) {
+        if (state == MatintaState.LEAVING && getState() != MatintaState.LEAVING) {
+            leaveTicks = 0;
+            setNoGravity(true);
+        }
+        entityData.set(STATE, state.ordinal());
+    }
+
+    /** Quem prometeu o fumo, se ela está cobrando alguém. */
+    public Optional<UUID> getDebtor() {
+        return Optional.ofNullable(debtor);
+    }
+
+    public void setDebtor(@Nullable UUID debtor) {
+        this.debtor = debtor;
+    }
+
+    /** Vira pássaro e vai embora voando; some depois de {@link #LEAVE_TICKS} sem drop. */
+    public void leave() {
+        if (getState() == MatintaState.LEAVING) return;
+        setState(MatintaState.LEAVING);
+        setTarget(null);
+        getNavigation().stop();
+        if (level() instanceof ServerLevel level) {
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.5, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+            playSound(ModSounds.MATINTA_WIND.get(), 1f, 1f);
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (getState() == MatintaState.LEAVING) {
+            // sobe em diagonal para onde está olhando; o tamanho de pássaro não bate a cabeça no beiral
+            Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(LEAVE_DRIFT);
+            setDeltaMovement(ahead.x, LEAVE_RISE, ahead.z);
+            if (!level().isClientSide() && ++leaveTicks >= LEAVE_TICKS) discard();
+        }
+    }
+
+    /** A forma decide o tamanho: pássaro 0,5×0,5, velha 0,6×1,8. */
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return getState().isBird() ? BIRD : CRONE;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (STATE.equals(accessor)) refreshDimensions(); // dos dois lados: o cliente recebe o estado novo por aqui
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distanceSqr) {
+        return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        out.putString("MatintaState", getState().name());
+        out.storeNullable("Debtor", UUIDUtil.CODEC, debtor);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        setState(MatintaState.byName(in.getStringOr("MatintaState", MatintaState.COLLECTING.name())));
+        debtor = in.read("Debtor", UUIDUtil.CODEC).orElse(null);
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<MatintaEntity>("main", 5, test -> test.setAndContinue(
+                test.animatable().getState().isBird() ? ANIM_IDLE_BIRD : ANIM_IDLE_CRONE)));
+        // gestos disparados (assobio, rajada, pagamento) num controlador próprio: no "main" a entidade congelaria depois
+        controllers.add(new AnimationController<MatintaEntity>("action", 0, test -> PlayState.STOP));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+}

@@ -10,5 +10,17 @@
   "entity.saci.vanish": {
     "subtitle": "subtitles.terrabrasilis.saci.vanish",
     "sounds": [{ "name": "minecraft:entity.breeze.whirl", "type": "event" }]
+  },
+  "entity.matinta.whistle": {
+    "subtitle": "subtitles.terrabrasilis.matinta.whistle",
+    "sounds": [{ "name": "minecraft:block.note_block.flute", "type": "event", "pitch": 1.9 }]
+  },
+  "entity.matinta.screech": {
+    "subtitle": "subtitles.terrabrasilis.matinta.screech",
+    "sounds": [{ "name": "minecraft:entity.phantom.ambient", "type": "event", "pitch": 1.3 }]
+  },
+  "entity.matinta.wind": {
+    "subtitle": "subtitles.terrabrasilis.matinta.wind",
+    "sounds": [{ "name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.8 }]
   }
 }

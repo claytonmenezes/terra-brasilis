@@ -157,6 +157,7 @@ final class InfusionTests {
                     net.minecraft.world.entity.EntityTypes.VEX, net.minecraft.world.entity.EntityTypes.BREEZE}) {
                 h.assertTrue(type.builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES), type + " é criatura do ar");
             }
+            h.assertTrue(com.terrabrasilis.registry.ModEntities.MATINTA.get().builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES), "matinta");
             h.assertFalse(net.minecraft.world.entity.EntityTypes.ZOMBIE.builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES), "zumbi não");
             h.succeed();
         });

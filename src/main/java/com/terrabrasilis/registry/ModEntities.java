@@ -41,6 +41,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.curupira.CurupiraEntity>> CURUPIRA = ENTITIES.registerEntityType(
             "curupira", com.terrabrasilis.curupira.CurupiraEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.2f).clientTrackingRange(10));
 
+    /** Sem spawn natural: aparece pelas visitas e cobranças (e pelo ovo). Registrada com o tamanho da velha. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.matinta.MatintaEntity>> MATINTA = ENTITIES.registerEntityType(
+            "matinta", com.terrabrasilis.matinta.MatintaEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.8f).clientTrackingRange(10));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {
@@ -54,6 +58,7 @@ public final class ModEntities {
         event.put(BOITATA.get(), BoitataEntity.createAttributes().build());
         event.put(IARA.get(), IaraEntity.createAttributes().build());
         event.put(CURUPIRA.get(), com.terrabrasilis.curupira.CurupiraEntity.createAttributes().build());
+        event.put(MATINTA.get(), com.terrabrasilis.matinta.MatintaEntity.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
