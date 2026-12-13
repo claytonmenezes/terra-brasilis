@@ -31,5 +31,18 @@ public final class NiobiumMaterials {
             ModTags.Items.NIOBIUM_STEEL_REPAIR,
             ASSET);
 
+    public static final ResourceKey<EquipmentAsset> SUPREME_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, TerraBrasilis.id("supreme"));
+
+    /** Armadura Suprema: defesa 4/9/7/4 (24 no set), dureza 4 e resistência a empurrão 0,15 por peça. Não quebra. */
+    public static final ArmorMaterial SUPREME_ARMOR = new ArmorMaterial(
+            40,
+            Map.of(ArmorType.BOOTS, 4, ArmorType.LEGGINGS, 7, ArmorType.CHESTPLATE, 9, ArmorType.HELMET, 4, ArmorType.BODY, 9),
+            15,
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            4.0f,
+            0.15f,
+            ModTags.Items.NIOBIUM_STEEL_REPAIR,
+            SUPREME_ASSET);
+
     private NiobiumMaterials() {}
 }

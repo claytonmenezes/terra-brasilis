@@ -22,6 +22,8 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
     private static final Identifier FIRE_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_fire.png");
     private static final Identifier WATER_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_water.png");
     private static final Identifier MATA_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_mata.png");
+    private static final DataTicket<Boolean> SUPREME = DataTicket.create("terrabrasilis_supreme", Boolean.class);
+    private static final Identifier SUPREME_TEXTURE = TerraBrasilis.id("textures/armor/supreme_armor.png");
     private static final Identifier AIR_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_air.png");
 
     public NiobiumArmorRenderer() {
@@ -33,6 +35,7 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
 
             @Override
             public Identifier getTextureResource(GeoRenderState state) {
+                if (state.getOrDefaultGeckolibData(SUPREME, false)) return SUPREME_TEXTURE;
                 Element element = state.getOrDefaultGeckolibData(ELEMENT, (Element) null);
                 if (element == null) return super.getTextureResource(state);
                 return switch (element) {
@@ -50,5 +53,6 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
         super.captureDefaultRenderState(item, data, state, partialTick);
         Element element = Elements.get(data.itemStack());
         if (element != null) ((GeoRenderState) state).addGeckolibData(ELEMENT, element);
+        ((GeoRenderState) state).addGeckolibData(SUPREME, item instanceof com.terrabrasilis.suprema.SupremeArmorItem);
     }
 }

@@ -3,6 +3,7 @@ package com.terrabrasilis.registry;
 import net.minecraft.world.food.FoodProperties;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.niobio.NiobiumArmorItem;
+import com.terrabrasilis.suprema.SupremeArmorItem;
 import com.terrabrasilis.niobio.NiobiumMaterials;
 import com.terrabrasilis.saci.SaciBottleItem;
 import com.terrabrasilis.saci.SaciHatItem;
@@ -89,6 +90,27 @@ public final class ModItems {
             NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.LEGGINGS));
     public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_BOOTS = ITEMS.registerItem("niobium_steel_boots",
             NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.BOOTS));
+
+    /** Coração dos Quatro: o catalisador da fusão; um por peça suprema. */
+    public static final DeferredItem<Item> HEART_OF_THE_FOUR = ITEMS.registerItem("heart_of_the_four", Item::new,
+            p -> p.stacksTo(16).rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    public static final DeferredItem<SupremeArmorItem> SUPREME_HELMET = ITEMS.registerItem("supreme_helmet",
+            SupremeArmorItem::new, p -> supreme(p, ArmorType.HELMET));
+    public static final DeferredItem<SupremeArmorItem> SUPREME_CHESTPLATE = ITEMS.registerItem("supreme_chestplate",
+            SupremeArmorItem::new, p -> supreme(p, ArmorType.CHESTPLATE));
+    public static final DeferredItem<SupremeArmorItem> SUPREME_LEGGINGS = ITEMS.registerItem("supreme_leggings",
+            SupremeArmorItem::new, p -> supreme(p, ArmorType.LEGGINGS));
+    public static final DeferredItem<SupremeArmorItem> SUPREME_BOOTS = ITEMS.registerItem("supreme_boots",
+            SupremeArmorItem::new, p -> supreme(p, ArmorType.BOOTS));
+    /** As quatro peças supremas, na ordem elmo, peitoral, calças, botas (a mesma de NIOBIUM_STEEL_ARMOR). */
+    public static final List<DeferredItem<SupremeArmorItem>> SUPREME_ARMOR = List.of(
+            SUPREME_HELMET, SUPREME_CHESTPLATE, SUPREME_LEGGINGS, SUPREME_BOOTS);
+
+    /** Não quebra (sem barra de desgaste), não queima e é épica. */
+    private static Item.Properties supreme(Item.Properties p, ArmorType type) {
+        return p.humanoidArmor(NiobiumMaterials.SUPREME_ARMOR, type).fireResistant().rarity(Rarity.EPIC)
+                .component(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
+    }
 
     /** Facão: dano 5.5 (2.5 do tier + 2.0), velocidade 2.0; corta vegetação instantaneamente (inclusive teia). */
     public static final DeferredItem<Item> NIOBIUM_STEEL_MACHETE = ITEMS.registerItem("niobium_steel_machete",

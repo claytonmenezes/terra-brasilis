@@ -28,6 +28,11 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gema da Mata, das cavernas verdejantes. Verde de dia, vermelha à noite. Com a Semente do Curupira, infunde o Aço de Nióbio.");
             add("lore.terrabrasilis.boitata_eye", "Molde da infusão do Fogo. Cai do Boitatá e pode ser copiado com topázios.");
             add("lore.terrabrasilis.iara_comb", "Molde da infusão da Água. Cai da Iara e pode ser copiado com turmalinas.");
+            add("lore.terrabrasilis.heart_of_the_four", "O catalisador da Armadura Suprema: os quatro moldes e as quatro gemas num só. Um para cada peça, na Forja dos Quatro.");
+            add("lore.terrabrasilis.supreme_helmet", "Forjada dos quatro sets elementais na Forja dos Quatro. Não quebra. Com as quatro peças: voo, os poderes máximos dos quatro elementos e golpes que queimam, retardam, enraízam e arremessam.");
+            add("lore.terrabrasilis.supreme_chestplate", "Forjada dos quatro sets elementais na Forja dos Quatro. Não quebra. Com as quatro peças: voo, os poderes máximos dos quatro elementos e golpes que queimam, retardam, enraízam e arremessam.");
+            add("lore.terrabrasilis.supreme_leggings", "Forjada dos quatro sets elementais na Forja dos Quatro. Não quebra. Com as quatro peças: voo, os poderes máximos dos quatro elementos e golpes que queimam, retardam, enraízam e arremessam.");
+            add("lore.terrabrasilis.supreme_boots", "Forjada dos quatro sets elementais na Forja dos Quatro. Não quebra. Com as quatro peças: voo, os poderes máximos dos quatro elementos e golpes que queimam, retardam, enraízam e arremessam.");
             add("lore.terrabrasilis.matinta_feather", "Molde da infusão do Ar. Dada pela Matinta Pereira; com uma opala, infunde o Aço de Nióbio com o Ar.");
             add("lore.terrabrasilis.curupira_seed", "Molde da infusão da Mata. O Curupira dá em troca de uma oferenda e pode ser copiada com alexandritas.");
             add("lore.terrabrasilis.rope_tobacco", "Folhas torcidas sobre uma linha: a oferenda que a Matinta Pereira cobra. Entregue à velha quando ela vier buscar.");
@@ -111,6 +116,11 @@ public final class ModLangProviders {
             add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
             addItem(ModItems.MATINTA_FEATHER, "Pena da Matinta");
+            addItem(ModItems.HEART_OF_THE_FOUR, "Coração dos Quatro");
+            addItem(ModItems.SUPREME_HELMET, "Elmo Supremo");
+            addItem(ModItems.SUPREME_CHESTPLATE, "Peitoral Supremo");
+            addItem(ModItems.SUPREME_LEGGINGS, "Calças Supremas");
+            addItem(ModItems.SUPREME_BOOTS, "Botas Supremas");
             addItem(ModItems.MATINTA_SPAWN_EGG, "Ovo Gerador da Matinta");
             addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "da Mata");
@@ -289,6 +299,11 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gem of the Forest, from lush caves. Green by day, red by night. With Curupira's Seed, infuses Niobium Steel.");
             add("lore.terrabrasilis.boitata_eye", "Template for the Fire infusion. Dropped by the Boitatá; can be copied with topaz.");
             add("lore.terrabrasilis.iara_comb", "Template for the Water infusion. Dropped by the Iara; can be copied with tourmaline.");
+            add("lore.terrabrasilis.heart_of_the_four", "The catalyst of the Supreme Armor: the four templates and the four gems in one. One for each piece, at the Forge of the Four.");
+            add("lore.terrabrasilis.supreme_helmet", "Forged from the four elemental sets at the Forge of the Four. Never breaks. With all four pieces: flight, the full power of the four elements, and blows that burn, slow, root and launch.");
+            add("lore.terrabrasilis.supreme_chestplate", "Forged from the four elemental sets at the Forge of the Four. Never breaks. With all four pieces: flight, the full power of the four elements, and blows that burn, slow, root and launch.");
+            add("lore.terrabrasilis.supreme_leggings", "Forged from the four elemental sets at the Forge of the Four. Never breaks. With all four pieces: flight, the full power of the four elements, and blows that burn, slow, root and launch.");
+            add("lore.terrabrasilis.supreme_boots", "Forged from the four elemental sets at the Forge of the Four. Never breaks. With all four pieces: flight, the full power of the four elements, and blows that burn, slow, root and launch.");
             add("lore.terrabrasilis.matinta_feather", "Template for the Air infusion. Given by the Matinta Pereira; with an opal, infuses Niobium Steel with Air.");
             add("lore.terrabrasilis.curupira_seed", "Template for the Forest infusion. The Curupira gives it for an offering; can be copied with alexandrite.");
             add("lore.terrabrasilis.rope_tobacco", "Leaves twisted over a string: the offering the Matinta Pereira asks for. Give it to the old woman when she comes to collect.");
@@ -372,6 +387,11 @@ public final class ModLangProviders {
             add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
             addItem(ModItems.MATINTA_FEATHER, "Matinta's Feather");
+            addItem(ModItems.HEART_OF_THE_FOUR, "Heart of the Four");
+            addItem(ModItems.SUPREME_HELMET, "Supreme Helmet");
+            addItem(ModItems.SUPREME_CHESTPLATE, "Supreme Chestplate");
+            addItem(ModItems.SUPREME_LEGGINGS, "Supreme Leggings");
+            addItem(ModItems.SUPREME_BOOTS, "Supreme Boots");
             addItem(ModItems.MATINTA_SPAWN_EGG, "Matinta Pereira Spawn Egg");
             addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "Verdant");

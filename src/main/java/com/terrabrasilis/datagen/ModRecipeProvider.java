@@ -130,6 +130,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("OPO").pattern("OFO").pattern("OOO")
                 .unlockedBy("has_matinta_feather", has(ModItems.MATINTA_FEATHER.get()))
                 .save(output, key("matinta_feather_duplication"));
+        // Coração dos Quatro: os quatro moldes nos lados, as quatro gemas nos cantos, aço no centro
+        shaped(RecipeCategory.MISC, ModItems.HEART_OF_THE_FOUR.get())
+                .define('E', ModItems.BOITATA_EYE.get()).define('C', ModItems.IARA_COMB.get())
+                .define('S', ModItems.CURUPIRA_SEED.get()).define('F', ModItems.MATINTA_FEATHER.get())
+                .define('t', ModItems.TOPAZ.get()).define('u', ModItems.TOURMALINE.get())
+                .define('a', ModItems.ALEXANDRITE.get()).define('o', ModItems.OPAL.get())
+                .define('N', ModItems.NIOBIUM_STEEL_INGOT.get())
+                .pattern("tEu").pattern("CNS").pattern("aFo")
+                .unlockedBy("has_matinta_feather", has(ModItems.MATINTA_FEATHER.get()))
+                .save(output, key("heart_of_the_four"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */
