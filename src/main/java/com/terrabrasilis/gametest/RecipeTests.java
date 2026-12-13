@@ -36,6 +36,24 @@ final class RecipeTests {
             h.assertFalse(r.isPresent(), "fornalha comum não deveria fundir nióbio bruto");
             h.succeed();
         });
+        ModGameTests.test("rope_tobacco_recipe", h -> {
+            ItemLike string = Items.STRING;
+            ItemLike air = Items.AIR;
+            ItemStack a = craft(h, 3, 2, Items.FERN, Items.FERN, Items.FERN, air, string, air).orElse(ItemStack.EMPTY);
+            h.assertTrue(a.is(ModItems.ROPE_TOBACCO.get()) && a.getCount() == 1, "3 samambaias sobre a linha → 1 fumo, deu " + a);
+            ItemStack b = craft(h, 3, 2, Items.OAK_LEAVES, Items.DEAD_BUSH, Items.DRIED_KELP, air, string, air).orElse(ItemStack.EMPTY);
+            h.assertTrue(b.is(ModItems.ROPE_TOBACCO.get()), "folha + arbusto morto + alga seca → fumo, deu " + b);
+            h.assertTrue(craft(h, 3, 1, Items.FERN, Items.FERN, Items.FERN).isEmpty(), "sem a linha não dá");
+            h.assertValueEqual(new ItemStack(ModItems.ROPE_TOBACCO.get()).getMaxStackSize(), 16, "pilha de 16");
+            h.succeed();
+        });
+        ModGameTests.test("tobacco_leaves_tag", h -> {
+            for (ItemLike i : new ItemLike[]{Items.FERN, Items.LARGE_FERN, Items.DEAD_BUSH, Items.DRIED_KELP, Items.OAK_LEAVES, Items.JUNGLE_LEAVES}) {
+                h.assertTrue(new ItemStack(i).is(com.terrabrasilis.registry.ModTags.Items.TOBACCO_LEAVES), i + " é folha de fumo");
+            }
+            h.assertFalse(new ItemStack(Items.STRING).is(com.terrabrasilis.registry.ModTags.Items.TOBACCO_LEAVES), "linha não é folha de fumo");
+            h.succeed();
+        });
         ModGameTests.test("storage_blocks_roundtrip", h -> {
             ItemLike ingot = ModItems.NIOBIUM_STEEL_INGOT.get();
             ItemStack block = craft(h, 3, 3, ingot, ingot, ingot, ingot, ingot, ingot, ingot, ingot, ingot).orElse(ItemStack.EMPTY);

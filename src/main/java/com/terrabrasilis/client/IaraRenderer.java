@@ -51,6 +51,7 @@ public class IaraRenderer<R extends EntityRenderState & GeoRenderState> extends 
     @Override
     public void captureDefaultRenderState(IaraEntity iara, Void relatedObject, R state, float partialTick) {
         super.captureDefaultRenderState(iara, relatedObject, state, partialTick);
+        GuideSceneClock.apply(iara, state);
         state.addGeckolibData(SWIM_AMOUNT, iara.getSwimAmount(partialTick));
         state.addGeckolibData(SWIM_PITCH, Mth.lerp(partialTick, iara.xRotO, iara.getXRot()));
         state.addGeckolibData(MONSTER, iara.getState() == IaraState.GRABBING);

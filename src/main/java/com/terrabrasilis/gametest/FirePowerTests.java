@@ -1,5 +1,6 @@
 package com.terrabrasilis.gametest;
 
+import com.terrabrasilis.elemento.FirePowers;
 import com.terrabrasilis.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,6 +27,13 @@ final class FirePowerTests {
             h.assertTrue(hitPig(h, ModItems.NIOBIUM_STEEL_SWORD.get(), true, 1), "espada de fogo deveria incendiar o porco");
             h.assertFalse(hitPig(h, ModItems.NIOBIUM_STEEL_SWORD.get(), false, 3), "espada sem elemento não incendeia");
             h.assertTrue(hitPig(h, ModItems.NIOBIUM_STEEL_MACHETE.get(), true, 5), "facão de fogo deveria incendiar o porco");
+            h.succeed();
+        });
+        ModGameTests.test("fire_bonus_vs_air_creature", h -> {
+            float fire = AirPowerTests.hitLoss(h, EntityTypes.PHANTOM, 1, fire(ModItems.NIOBIUM_STEEL_SWORD.get()));
+            float plain = AirPowerTests.hitLoss(h, EntityTypes.PHANTOM, 6, new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get()));
+            h.assertTrue(plain > 0 && Math.abs(fire - plain * FirePowers.AIR_CREATURE_BONUS) < 0.05f,
+                    "contra phantom: " + fire + " deveria ser 1,5× " + plain);
             h.succeed();
         });
         ModGameTests.test("fire_pickaxe_smelts_iron", h -> {

@@ -28,7 +28,9 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gema da Mata, das cavernas verdejantes. Verde de dia, vermelha à noite. Com a Semente do Curupira, infunde o Aço de Nióbio.");
             add("lore.terrabrasilis.boitata_eye", "Molde da infusão do Fogo. Cai do Boitatá e pode ser copiado com topázios.");
             add("lore.terrabrasilis.iara_comb", "Molde da infusão da Água. Cai da Iara e pode ser copiado com turmalinas.");
+            add("lore.terrabrasilis.matinta_feather", "Molde da infusão do Ar. Dada pela Matinta Pereira; com uma opala, infunde o Aço de Nióbio com o Ar.");
             add("lore.terrabrasilis.curupira_seed", "Molde da infusão da Mata. O Curupira dá em troca de uma oferenda e pode ser copiada com alexandritas.");
+            add("lore.terrabrasilis.rope_tobacco", "Folhas torcidas sobre uma linha: a oferenda que a Matinta Pereira cobra. Entregue à velha quando ela vier buscar.");
             add("lore.terrabrasilis.offering_basket", "Entregue ao Curupira para ganhar uma semente em paz. Também é comida, mas aí não sobra oferenda.");
             add("lore.terrabrasilis.niobium_steel_sword", "Espada entre o ferro e o diamante. Aceita a infusão de um elemento.");
             add("lore.terrabrasilis.niobium_steel_shovel", "Pá entre o ferro e o diamante. Aceita a infusão de um elemento.");
@@ -57,6 +59,10 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite_ore", "Só nas cavernas verdejantes. Picareta de ferro ou melhor.");
             add("lore.terrabrasilis.deepslate_alexandrite_ore", "Alexandrita na ardósia profunda das cavernas verdejantes.");
             add("lore.terrabrasilis.alexandrite_block", "Nove alexandritas guardadas num bloco. No inventário, muda de cor com a hora.");
+            add("lore.terrabrasilis.opal", "Gema do Ar, das savanas e dos badlands. Com a Pena da Matinta, infunde o Aço de Nióbio.");
+            add("lore.terrabrasilis.opal_ore", "Só nas savanas e nos badlands. Picareta de ferro ou melhor.");
+            add("lore.terrabrasilis.deepslate_opal_ore", "Opala na ardósia profunda das savanas e dos badlands.");
+            add("lore.terrabrasilis.opal_block", "Nove opalas guardadas num bloco.");
             add("lore.terrabrasilis.curupira_footprint", "Aponta para longe da Árvore Oca. Ande contra as pegadas para achar o Curupira.");
             add("lore.terrabrasilis.curupira_root", "O lar do Curupira, dentro da Árvore Oca. Não quebra.");
             add("lore.terrabrasilis.lava_crust", "Lava endurecida pelas botas da Água. Racha e volta a ser lava em poucos segundos.");
@@ -72,6 +78,10 @@ public final class ModLangProviders {
             addItem(ModItems.ALEXANDRITE_ORE, "Minério de Alexandrita");
             addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Minério de Alexandrita de Ardósia Profunda");
             addItem(ModItems.ALEXANDRITE_BLOCK, "Bloco de Alexandrita");
+            addItem(ModItems.OPAL, "Opala");
+            addItem(ModItems.OPAL_ORE, "Minério de Opala");
+            addItem(ModItems.DEEPSLATE_OPAL_ORE, "Minério de Opala de Ardósia");
+            addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
             addItem(ModItems.TOPAZ, "Topázio");
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
@@ -91,13 +101,18 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.element.mata", "Mata");
+            add("jade.terrabrasilis.element.air", "Ar");
             addItem(ModItems.OFFERING_BASKET, "Cesta de Oferenda");
+            addItem(ModItems.ROPE_TOBACCO, "Fumo de Corda");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Ovo Gerador do Curupira");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Pegada do Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Raiz do Curupira");
             add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
+            addItem(ModItems.MATINTA_FEATHER, "Pena da Matinta");
+            addItem(ModItems.MATINTA_SPAWN_EGG, "Ovo Gerador da Matinta");
+            addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "da Mata");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Espada de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Picareta de Aço de Nióbio da Mata");
@@ -109,6 +124,17 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.mata", "Peitoral de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_leggings.mata", "Calças de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_boots.mata", "Botas de Aço de Nióbio da Mata");
+            add("element.terrabrasilis.air", "do Ar");
+            add("item.terrabrasilis.niobium_steel_sword.air", "Espada de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_pickaxe.air", "Picareta de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_axe.air", "Machado de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_shovel.air", "Pá de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_hoe.air", "Enxada de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_machete.air", "Facão de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_helmet.air", "Capacete de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_chestplate.air", "Peitoral de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_leggings.air", "Calças de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_boots.air", "Botas de Aço de Nióbio do Ar");
             add("jei.terrabrasilis.info.curupira_seed", "Dada pelo Curupira em troca de uma Cesta de Oferenda, ou dropada quando ele é derrotado. "
                     + "Ele mora numa Árvore Oca nas selvas e florestas escuras: as pegadas dele apontam para longe da árvore, então ande "
                     + "contra elas. É o molde da infusão da mata.");
@@ -127,6 +153,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.curupira.offered_today", "Já recebeu oferenda hoje");
             add("jade.terrabrasilis.footprint", "Aponta para longe do Curupira");
             add("config.jade.plugin_terrabrasilis.curupira", "Curupira: estado e oferenda");
+            add("jade.terrabrasilis.matinta.perched", "Assobiando — prometa fumo (clique com a mão vazia)");
+            add("jade.terrabrasilis.matinta.collecting", "Veio buscar o fumo prometido");
+            add("jade.terrabrasilis.matinta.fighting", "Lutando");
+            add("jade.terrabrasilis.matinta.winding_up", "Preparando o assobio!");
+            add("jade.terrabrasilis.matinta.leaving", "Indo embora");
+            add("config.jade.plugin_terrabrasilis.matinta", "Matinta: estado");
             add("config.jade.plugin_terrabrasilis.footprint", "Pegada do Curupira");
             add("jade.terrabrasilis.saci.owner", "Dono: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Dono: (fora do jogo)");
@@ -199,6 +231,13 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
             add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
             add("subtitles.terrabrasilis.saci.vanish", "Saci some num redemoinho");
+            addEntityType(com.terrabrasilis.registry.ModEntities.WIND_GUST, "Rajada de Vento");
+            add("subtitles.terrabrasilis.matinta.whistle", "Matinta assobia");
+            add("subtitles.terrabrasilis.matinta.screech", "Matinta grita");
+            add("subtitles.terrabrasilis.matinta.wind", "Rajada de vento da Matinta");
+            add("message.terrabrasilis.matinta.cannot_sleep", "O assobio da Matinta não deixa você dormir");
+            add("message.terrabrasilis.matinta.promise", "Amanhã venha buscar seu Fumo de Corda");
+            add("message.terrabrasilis.matinta.hint", "Dizem que ela só vai embora se alguém prometer fumo: chegue perto e clique nela com a mão vazia");
             // páginas de informação do JEI (como conseguir o que não tem receita)
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
                     + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
@@ -250,7 +289,9 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gem of the Forest, from lush caves. Green by day, red by night. With Curupira's Seed, infuses Niobium Steel.");
             add("lore.terrabrasilis.boitata_eye", "Template for the Fire infusion. Dropped by the Boitatá; can be copied with topaz.");
             add("lore.terrabrasilis.iara_comb", "Template for the Water infusion. Dropped by the Iara; can be copied with tourmaline.");
+            add("lore.terrabrasilis.matinta_feather", "Template for the Air infusion. Given by the Matinta Pereira; with an opal, infuses Niobium Steel with Air.");
             add("lore.terrabrasilis.curupira_seed", "Template for the Forest infusion. The Curupira gives it for an offering; can be copied with alexandrite.");
+            add("lore.terrabrasilis.rope_tobacco", "Leaves twisted over a string: the offering the Matinta Pereira asks for. Give it to the old woman when she comes to collect.");
             add("lore.terrabrasilis.offering_basket", "Give it to the Curupira to earn a seed in peace. It is also food, but then there is no offering left.");
             add("lore.terrabrasilis.niobium_steel_sword", "A sword between iron and diamond. Accepts an elemental infusion.");
             add("lore.terrabrasilis.niobium_steel_shovel", "A shovel between iron and diamond. Accepts an elemental infusion.");
@@ -279,6 +320,10 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite_ore", "Only in lush caves. Iron pickaxe or better.");
             add("lore.terrabrasilis.deepslate_alexandrite_ore", "Alexandrite in the deepslate of lush caves.");
             add("lore.terrabrasilis.alexandrite_block", "Nine alexandrite stored as a block. In the inventory it changes color with the time of day.");
+            add("lore.terrabrasilis.opal", "Gem of Air, from savannas and badlands. With the Matinta's Feather, infuses Niobium Steel.");
+            add("lore.terrabrasilis.opal_ore", "Only in savannas and badlands. Iron pickaxe or better.");
+            add("lore.terrabrasilis.deepslate_opal_ore", "Opal in the deepslate of savannas and badlands.");
+            add("lore.terrabrasilis.opal_block", "Nine opals stored as a block.");
             add("lore.terrabrasilis.curupira_footprint", "Points away from the Hollow Tree. Walk against the footprints to find the Curupira.");
             add("lore.terrabrasilis.curupira_root", "The Curupira's home, inside the Hollow Tree. Cannot be broken.");
             add("lore.terrabrasilis.lava_crust", "Lava hardened by Water boots. It cracks and turns back into lava within seconds.");
@@ -294,6 +339,10 @@ public final class ModLangProviders {
             addItem(ModItems.ALEXANDRITE_ORE, "Alexandrite Ore");
             addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Deepslate Alexandrite Ore");
             addItem(ModItems.ALEXANDRITE_BLOCK, "Block of Alexandrite");
+            addItem(ModItems.OPAL, "Opal");
+            addItem(ModItems.OPAL_ORE, "Opal Ore");
+            addItem(ModItems.DEEPSLATE_OPAL_ORE, "Deepslate Opal Ore");
+            addItem(ModItems.OPAL_BLOCK, "Block of Opal");
             addItem(ModItems.TOPAZ, "Topaz");
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");
@@ -313,13 +362,18 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.element.mata", "Verdant");
+            add("jade.terrabrasilis.element.air", "Air");
             addItem(ModItems.OFFERING_BASKET, "Offering Basket");
+            addItem(ModItems.ROPE_TOBACCO, "Rope Tobacco");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Curupira Spawn Egg");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Curupira's Footprint");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Curupira's Root");
             add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
+            addItem(ModItems.MATINTA_FEATHER, "Matinta's Feather");
+            addItem(ModItems.MATINTA_SPAWN_EGG, "Matinta Pereira Spawn Egg");
+            addEntityType(com.terrabrasilis.registry.ModEntities.MATINTA, "Matinta Pereira");
             add("element.terrabrasilis.mata", "Verdant");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Verdant Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Verdant Niobium Steel Pickaxe");
@@ -331,6 +385,17 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.mata", "Verdant Niobium Steel Chestplate");
             add("item.terrabrasilis.niobium_steel_leggings.mata", "Verdant Niobium Steel Leggings");
             add("item.terrabrasilis.niobium_steel_boots.mata", "Verdant Niobium Steel Boots");
+            add("element.terrabrasilis.air", "Aerial");
+            add("item.terrabrasilis.niobium_steel_sword.air", "Aerial Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.air", "Aerial Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.air", "Aerial Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.air", "Aerial Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.air", "Aerial Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.air", "Aerial Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.air", "Aerial Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.air", "Aerial Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.air", "Aerial Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.air", "Aerial Niobium Steel Boots");
             add("jei.terrabrasilis.info.curupira_seed", "Given by the Curupira in exchange for an Offering Basket, or dropped when he is defeated. "
                     + "He lives in a Hollow Tree in jungles and dark forests: his footprints point away from the tree, so walk "
                     + "against them. It is the template for the verdant infusion.");
@@ -349,6 +414,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.curupira.offered_today", "Already got an offering today");
             add("jade.terrabrasilis.footprint", "Points away from the Curupira");
             add("config.jade.plugin_terrabrasilis.curupira", "Curupira: state and offering");
+            add("jade.terrabrasilis.matinta.perched", "Whistling — promise tobacco (click with an empty hand)");
+            add("jade.terrabrasilis.matinta.collecting", "Came for the promised tobacco");
+            add("jade.terrabrasilis.matinta.fighting", "Fighting");
+            add("jade.terrabrasilis.matinta.winding_up", "Winding up her whistle!");
+            add("jade.terrabrasilis.matinta.leaving", "Leaving");
+            add("config.jade.plugin_terrabrasilis.matinta", "Matinta: state");
             add("config.jade.plugin_terrabrasilis.footprint", "Curupira's footprint");
             add("jade.terrabrasilis.saci.owner", "Owner: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Owner: (offline)");
@@ -421,6 +492,13 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
             add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
             add("subtitles.terrabrasilis.saci.vanish", "Saci vanishes in a whirlwind");
+            addEntityType(com.terrabrasilis.registry.ModEntities.WIND_GUST, "Wind Gust");
+            add("subtitles.terrabrasilis.matinta.whistle", "Matinta whistles");
+            add("subtitles.terrabrasilis.matinta.screech", "Matinta screeches");
+            add("subtitles.terrabrasilis.matinta.wind", "Matinta's gust of wind");
+            add("message.terrabrasilis.matinta.cannot_sleep", "The Matinta's whistle won't let you sleep");
+            add("message.terrabrasilis.matinta.promise", "Tomorrow, come collect your Rope Tobacco");
+            add("message.terrabrasilis.matinta.hint", "They say she only leaves if someone promises her tobacco: go up to her and click her with an empty hand");
             // JEI info pages (how to get items that have no recipe)
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
                     + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "

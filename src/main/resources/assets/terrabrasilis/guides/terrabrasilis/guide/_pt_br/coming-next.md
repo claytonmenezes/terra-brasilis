@@ -7,12 +7,7 @@ navigation:
 
 # O que vem aí
 
-A terra tem quatro elementos, e este almanaque ainda tem páginas em branco.
-
-## O quarto elemento
-
-Dizem que em certas noites um pássaro escuro pousa perto das casas e **assobia até o amanhecer**, e que só vai embora
-se alguém prometer alguma coisa. Os antigos sabem quem ela é, e que de manhã ela volta para cobrar.
+Os quatro elementos já estão nestas páginas, mas o almanaque ainda tem folhas em branco.
 
 ## Uma peça de cada
 

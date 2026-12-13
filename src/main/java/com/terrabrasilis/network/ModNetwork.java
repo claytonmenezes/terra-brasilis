@@ -1,5 +1,6 @@
 package com.terrabrasilis.network;
 
+import com.terrabrasilis.elemento.AirPowers;
 import com.terrabrasilis.saci.DashLogic;
 import com.terrabrasilis.saci.SaciCommands;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,10 @@ public final class ModNetwork {
         registrar.playToServer(DashPayload.TYPE, DashPayload.STREAM_CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) DashLogic.tryDash(player);
+                }));
+        registrar.playToServer(DoubleJumpPayload.TYPE, DoubleJumpPayload.STREAM_CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) AirPowers.tryDoubleJump(player);
                 }));
         registrar.playToServer(SaciCommandPayload.TYPE, SaciCommandPayload.STREAM_CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> {

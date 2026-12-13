@@ -48,14 +48,23 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ALEXANDRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.ALEXANDRITE_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_ALEXANDRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE);
     public static final DeferredItem<BlockItem> ALEXANDRITE_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.ALEXANDRITE_BLOCK);
+    public static final DeferredItem<Item> OPAL = ITEMS.registerSimpleItem("opal");
+    public static final DeferredItem<BlockItem> OPAL_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.OPAL_ORE);
+    public static final DeferredItem<BlockItem> DEEPSLATE_OPAL_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OPAL_ORE);
+    public static final DeferredItem<BlockItem> OPAL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.OPAL_BLOCK);
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     /** Cesta de Oferenda: presente da mata para o Curupira (não empilha); também dá pra comer (12 de fome). */
     public static final DeferredItem<Item> OFFERING_BASKET = ITEMS.registerSimpleItem("offering_basket", p -> p.stacksTo(1)
             .food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.6f).build()));
+    /** Fumo de Corda: a oferenda que a Matinta Pereira cobra (folhas torcidas sobre uma linha). */
+    public static final DeferredItem<Item> ROPE_TOBACCO = ITEMS.registerSimpleItem("rope_tobacco", p -> p.stacksTo(16));
     /** Semente do Curupira: molde da infusão da mata na mesa de ferraria. */
     public static final DeferredItem<Item> CURUPIRA_SEED = ITEMS.registerItem("curupira_seed", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    /** Pena da Matinta: molde da infusão do ar na mesa de ferraria. */
+    public static final DeferredItem<Item> MATINTA_FEATHER = ITEMS.registerItem("matinta_feather", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     /** Pente da Iara: molde da infusão de água na mesa de ferraria. */
     public static final DeferredItem<Item> IARA_COMB = ITEMS.registerItem("iara_comb", Item::new,
@@ -120,6 +129,8 @@ public final class ModItems {
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.IARA.get()));
     public static final DeferredItem<SpawnEggItem> CURUPIRA_SPAWN_EGG = ITEMS.registerItem("curupira_spawn_egg",
             SpawnEggItem::new, p -> p.spawnEgg(ModEntities.CURUPIRA.get()));
+    public static final DeferredItem<SpawnEggItem> MATINTA_SPAWN_EGG = ITEMS.registerItem("matinta_spawn_egg",
+            SpawnEggItem::new, p -> p.spawnEgg(ModEntities.MATINTA.get()));
 
     private ModItems() {}
 

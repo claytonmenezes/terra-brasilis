@@ -21,9 +21,9 @@ folclore brasileiro que guardam a terra e os poderes dos elementos que elas pode
 2. **[O Saci](saci.md)** — o moleque de uma perna só rouba suas coisas. Capture-o e ele vira seu servo.
 3. **[Os Elementos](elements.md)** — cada elemento tem uma gema e uma criatura guardiã. A criatura guarda o molde
    de que você precisa para infundir o equipamento de Aço de Nióbio na mesa de ferraria.
-4. **[Fogo](fire.md)**, **[Água](water.md)** e **[Mata](mata.md)** — um capítulo por elemento: onde está a gema,
+4. **[Fogo](fire.md)**, **[Água](water.md)**, **[Mata](mata.md)** e **[Ar](air.md)** — um capítulo por elemento: onde está a gema,
    como encontrar a guardiã, como é a luta e o que os poderes fazem.
-5. **[O que vem aí](coming-next.md)** — o quarto elemento e a bruxa que espera no fim.
+5. **[O que vem aí](coming-next.md)** — o poder de uma peça de cada elemento e a bruxa que espera no fim.
 
 ## Como ler este almanaque
 
@@ -33,7 +33,7 @@ folclore brasileiro que guardam a terra e os poderes dos elementos que elas pode
 - Os tempos estão em segundos; um dia do jogo dura 20 minutos.
 
 <OptionalSection modId="jei">
-  O JEI está instalado: ele lista todas as receitas deste mod, inclusive as três infusões.
+  O JEI está instalado: ele lista todas as receitas deste mod, inclusive as quatro infusões.
 </OptionalSection>
 
 <OptionalSection modId="jade">

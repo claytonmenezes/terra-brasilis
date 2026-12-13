@@ -22,6 +22,13 @@
           "model": "terrabrasilis:item/niobium_steel_boots_mata"
         },
         "when": "mata"
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "terrabrasilis:item/niobium_steel_boots_air"
+        },
+        "when": "air"
       }
     ],
     "component": "terrabrasilis:element",

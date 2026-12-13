@@ -10,7 +10,8 @@ import net.minecraft.util.StringRepresentable;
 public enum Element implements StringRepresentable {
     FIRE("fire"),
     WATER("water"),
-    MATA("mata");
+    MATA("mata"),
+    AIR("air");
 
     public static final Codec<Element> CODEC = StringRepresentable.fromEnum(Element::values);
     public static final StreamCodec<ByteBuf, Element> STREAM_CODEC =

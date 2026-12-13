@@ -52,6 +52,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
         storage(ModItems.TOPAZ.get(), ModItems.TOPAZ_BLOCK.get());
         storage(ModItems.ALEXANDRITE.get(), ModItems.ALEXANDRITE_BLOCK.get());
+        storage(ModItems.OPAL.get(), ModItems.OPAL_BLOCK.get());
         storage(ModItems.TOURMALINE.get(), ModItems.TOURMALINE_BLOCK.get());
     }
 
@@ -106,6 +107,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("HSG").pattern("WBW").pattern("WWW")
                 .unlockedBy("has_honey", has(Items.HONEY_BOTTLE))
                 .save(output, key("offering_basket"));
+        // Sem desbloqueio por inventário: a promessa à Matinta libera a receita (gatilho impossível = nunca dispara sozinho).
+        shaped(RecipeCategory.MISC, ModItems.ROPE_TOBACCO.get())
+                .define('L', tag(ModTags.Items.TOBACCO_LEAVES)).define('S', Items.STRING)
+                .pattern("LLL").pattern(" S ")
+                .unlockedBy("never", net.minecraft.advancements.triggers.CriteriaTriggers.IMPOSSIBLE.createCriterion(
+                        new net.minecraft.advancements.triggers.ImpossibleTrigger.TriggerInstance()))
+                .save(output, key("rope_tobacco"));
         output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
                 Ingredient.of(ModItems.CURUPIRA_SEED.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
                 Ingredient.of(ModItems.ALEXANDRITE.get()), Element.MATA), null);
@@ -114,6 +122,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("ASA").pattern("AMA").pattern("AAA")
                 .unlockedBy("has_curupira_seed", has(ModItems.CURUPIRA_SEED.get()))
                 .save(output, key("curupira_seed_duplication"));
+        output.accept(key("air_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
+                Ingredient.of(ModItems.MATINTA_FEATHER.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
+                Ingredient.of(ModItems.OPAL.get()), Element.AIR), null);
+        shaped(RecipeCategory.MISC, ModItems.MATINTA_FEATHER.get(), 2)
+                .define('O', ModItems.OPAL.get()).define('P', ModItems.MATINTA_FEATHER.get()).define('F', Items.FEATHER)
+                .pattern("OPO").pattern("OFO").pattern("OOO")
+                .unlockedBy("has_matinta_feather", has(ModItems.MATINTA_FEATHER.get()))
+                .save(output, key("matinta_feather_duplication"));
     }
 
     /** 9 itens ↔ 1 bloco, com IDs no namespace do mod ({@code <bloco>} e {@code <item>_from_<bloco>}). */

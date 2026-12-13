@@ -33,6 +33,7 @@ public final class ModKeyMappings {
     public static void register(IEventBus modBus) {
         modBus.addListener(ModKeyMappings::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(ModKeyMappings::onClientTick);
+        NeoForge.EVENT_BUS.addListener(AirDoubleJumpInput::onClientTick);
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {

@@ -2,6 +2,7 @@ package com.terrabrasilis.elemento;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModItems;
+import com.terrabrasilis.registry.ModTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +19,8 @@ public final class FirePowers {
     public static final float IGNITE_SECONDS = 4.0f;
     /** Cada peça de armadura de fogo tira 20% do dano de fogo; as 4 juntas anulam. */
     public static final float REDUCTION_PER_PIECE = 0.20f;
+    /** Arma de fogo contra criatura do ar: +50% de dano. */
+    public static final float AIR_CREATURE_BONUS = 1.5f;
 
     private FirePowers() {}
 
@@ -41,6 +44,15 @@ public final class FirePowers {
             event.setCanceled(true);
         } else if (pieces > 0) {
             event.setAmount(event.getAmount() * (1.0f - REDUCTION_PER_PIECE * pieces));
+        }
+    }
+
+    /** Espada, machado e Facão de fogo: +50% de dano em criaturas do ar. */
+    @SubscribeEvent
+    public static void onIncomingHit(LivingIncomingDamageEvent event) {
+        if (event.getSource().getDirectEntity() instanceof Player attacker && isFireWeapon(attacker.getMainHandItem())
+                && event.getEntity().getType().builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES)) {
+            event.setAmount(event.getAmount() * AIR_CREATURE_BONUS);
         }
     }
 

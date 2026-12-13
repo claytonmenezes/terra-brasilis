@@ -76,6 +76,31 @@
           "property": "minecraft:display_context"
         },
         "when": "mata"
+      },
+      {
+        "model": {
+          "type": "minecraft:select",
+          "cases": [
+            {
+              "model": {
+                "type": "minecraft:model",
+                "model": "terrabrasilis:item/niobium_steel_sword_air"
+              },
+              "when": [
+                "gui",
+                "ground",
+                "fixed",
+                "on_shelf"
+              ]
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "terrabrasilis:item/niobium_steel_sword_in_hand_air"
+          },
+          "property": "minecraft:display_context"
+        },
+        "when": "air"
       }
     ],
     "component": "terrabrasilis:element",

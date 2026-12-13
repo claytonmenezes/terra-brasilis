@@ -26,6 +26,7 @@ public class SaciRenderer<R extends EntityRenderState & GeoRenderState> extends 
     @Override
     public void captureDefaultRenderState(SaciEntity saci, Void data, R state, float partialTick) {
         super.captureDefaultRenderState(saci, data, state, partialTick);
+        GuideSceneClock.apply(saci, state);
         state.addGeckolibData(HATLESS, !saci.hasHat());
     }
 

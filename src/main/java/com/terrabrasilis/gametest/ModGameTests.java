@@ -66,8 +66,12 @@ public final class ModGameTests {
         WaterPowerTests.register();
         IaraTests.register();
         AlexandriteTests.register();
+        OpalTests.register();
         MataPowerTests.register();
         CurupiraTests.register();
+        AirPowerTests.register();
+        MatintaTests.register();
+        MatintaFightTests.register();
         JadeTests.register();
         GuideTests.register();
         FUNCTIONS.register(modBus);

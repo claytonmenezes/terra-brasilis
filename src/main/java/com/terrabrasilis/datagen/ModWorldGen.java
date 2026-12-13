@@ -16,6 +16,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
@@ -75,6 +76,15 @@ public final class ModWorldGen {
     /** Veios de alexandrita por chunk de caverna verdejante (medido e ajustado na Task 15). */
     static final int ALEXANDRITE_VEINS_PER_CHUNK = 10;
     static final int ALEXANDRITE_VEIN_SIZE = 3;
+    public static final ResourceKey<Feature> OPAL_ORE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("opal_ore"));
+    public static final ResourceKey<PlacedFeature> OPAL_ORE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("opal_ore"));
+    public static final ResourceKey<BiomeModifier> ADD_OPAL_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_opal_ore"));
+    /** Veios de opala por chunk de savana/badlands (meta ~1 veio a cada 2 chunks; ajustado na Task 16). */
+    static final int OPAL_VEINS_PER_CHUNK = 2;
+    static final int OPAL_VEIN_SIZE = 3;
+    /** Biomas secos onde a opala nasce. */
+    static final List<ResourceKey<Biome>> OPAL_BIOMES = List.of(Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.WINDSWEPT_SAVANNA,
+            Biomes.BADLANDS, Biomes.ERODED_BADLANDS, Biomes.WOODED_BADLANDS);
     public static final ResourceKey<Feature> HOLLOW_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("curupira_hollow_tree"));
     public static final ResourceKey<PlacedFeature> HOLLOW_TREE_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("curupira_hollow_tree"));
     public static final ResourceKey<BiomeModifier> ADD_HOLLOW_TREE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_curupira_hollow_tree"));
@@ -97,6 +107,10 @@ public final class ModWorldGen {
                 BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.ALEXANDRITE_ORE.get().defaultBlockState()),
                 BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get().defaultBlockState())),
                 ALEXANDRITE_VEIN_SIZE));
+        ctx.register(OPAL_ORE_FEATURE, new OreFeature(List.of(
+                BlockReplacement.replace(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), ModBlocks.OPAL_ORE.get().defaultBlockState()),
+                BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_OPAL_ORE.get().defaultBlockState())),
+                OPAL_VEIN_SIZE));
         ctx.register(HOLLOW_TREE_FEATURE, new com.terrabrasilis.curupira.HollowTreeFeature());
         ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
         ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
@@ -113,6 +127,9 @@ public final class ModWorldGen {
         var alexandrite = ctx.lookup(Registries.FEATURE).getOrThrow(ALEXANDRITE_ORE_FEATURE);
         ctx.register(ALEXANDRITE_ORE_PLACED, new PlacedFeature(alexandrite, orePlacement(ALEXANDRITE_VEINS_PER_CHUNK,
                 HeightRangePlacement.uniform(VerticalAnchor.absolute(-56), VerticalAnchor.absolute(64)))));
+        var opal = ctx.lookup(Registries.FEATURE).getOrThrow(OPAL_ORE_FEATURE);
+        ctx.register(OPAL_ORE_PLACED, new PlacedFeature(opal, orePlacement(OPAL_VEINS_PER_CHUNK,
+                HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(96)))));
         var hollowTree = ctx.lookup(Registries.FEATURE).getOrThrow(HOLLOW_TREE_FEATURE);
         ctx.register(HOLLOW_TREE_PLACED, new PlacedFeature(hollowTree, List.of(RarityFilter.onAverageOnceEvery(HOLLOW_TREE_RARITY),
                 InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome())));
@@ -139,6 +156,8 @@ public final class ModWorldGen {
         var placed = ctx.lookup(Registries.PLACED_FEATURE);
         ctx.register(ADD_ALEXANDRITE, addOre(HolderSet.direct(biomes.getOrThrow(Biomes.LUSH_CAVES)),
                 HolderSet.direct(placed.getOrThrow(ALEXANDRITE_ORE_PLACED))));
+        ctx.register(ADD_OPAL_ORE, addOre(HolderSet.direct(OPAL_BIOMES.stream().map(biomes::getOrThrow).toList()),
+                HolderSet.direct(placed.getOrThrow(OPAL_ORE_PLACED))));
         // Árvore Oca do Curupira: selvas e floresta escura
         ctx.register(ADD_HOLLOW_TREE, new BiomeModifiers.AddFeaturesBiomeModifier(HolderSet.direct(
                 biomes.getOrThrow(Biomes.JUNGLE), biomes.getOrThrow(Biomes.SPARSE_JUNGLE), biomes.getOrThrow(Biomes.BAMBOO_JUNGLE),
@@ -162,6 +181,11 @@ public final class ModWorldGen {
                 HolderSet.direct(biomes.getOrThrow(Biomes.PLAINS), biomes.getOrThrow(Biomes.SUNFLOWER_PLAINS))));
         ctx.register(SPAWN_SACI, BiomeModifiers.AddSpawnsBiomeModifier.singleSpawn(saciBiomes,
                 new Weighted<>(new MobSpawnSettings.SpawnerData(ModEntities.SACI.get(), ConstantInt.of(1)), SACI_SPAWN_WEIGHT)));
+    }
+
+    /** A opala só gera nestes biomas (savanas e badlands). */
+    public static boolean isOpalBiome(Holder<Biome> biome) {
+        return OPAL_BIOMES.stream().anyMatch(biome::is);
     }
 
     private static BiomeModifier addOre(HolderSet<Biome> biomes, HolderSet<PlacedFeature> features) {

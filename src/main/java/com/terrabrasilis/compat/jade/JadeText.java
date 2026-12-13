@@ -64,6 +64,21 @@ public final class JadeText {
         return lines;
     }
 
+    /** Matinta: o que ela está fazendo; lutando, avisa do preparo do assobio (a hora de bater nela). */
+    public static List<Component> matintaLines(com.terrabrasilis.matinta.MatintaState state, boolean windingUp) {
+        List<Component> lines = new ArrayList<>();
+        switch (state) {
+            case PERCHED -> lines.add(Component.translatable(P + "matinta.perched"));
+            case COLLECTING -> lines.add(Component.translatable(P + "matinta.collecting"));
+            case FIGHTING -> {
+                lines.add(Component.translatable(P + "matinta.fighting"));
+                if (windingUp) lines.add(Component.translatable(P + "matinta.winding_up"));
+            }
+            case LEAVING -> lines.add(Component.translatable(P + "matinta.leaving"));
+        }
+        return lines;
+    }
+
     /** Pegada do Curupira: ensina a lenda. */
     public static Component footprint() {
         return Component.translatable(P + "footprint");
@@ -88,6 +103,7 @@ public final class JadeText {
                         case FIRE -> ChatFormatting.GOLD;
                         case WATER -> ChatFormatting.AQUA;
                         case MATA -> ChatFormatting.GREEN;
+                        case AIR -> ChatFormatting.AQUA;
                     });
             lines.add(pieces >= 4 ? Component.translatable(P + "armor.full", name)
                     : Component.translatable(P + "armor.pieces", name, pieces));

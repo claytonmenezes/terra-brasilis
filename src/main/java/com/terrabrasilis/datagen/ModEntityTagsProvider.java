@@ -20,11 +20,15 @@ public class ModEntityTagsProvider extends EntityTypeTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(ModTags.Entities.BOSSES).add(key(com.terrabrasilis.registry.ModEntities.BOITATA.get()),
-                key(com.terrabrasilis.registry.ModEntities.IARA.get()), key(com.terrabrasilis.registry.ModEntities.CURUPIRA.get()));
+                key(com.terrabrasilis.registry.ModEntities.IARA.get()), key(com.terrabrasilis.registry.ModEntities.CURUPIRA.get()),
+                key(ModEntities.MATINTA.get()));
         tag(ModTags.Entities.WATER_CREATURES).add(key(EntityTypes.DROWNED), key(EntityTypes.GUARDIAN),
                 key(EntityTypes.ELDER_GUARDIAN), key(com.terrabrasilis.registry.ModEntities.IARA.get()));
         tag(ModTags.Entities.FIRE_CREATURES).add(key(EntityTypes.BLAZE), key(EntityTypes.MAGMA_CUBE), key(EntityTypes.STRIDER),
                 key(EntityTypes.GHAST), key(ModEntities.BOITATA.get()));
+        tag(ModTags.Entities.MATA_CREATURES).add(key(ModEntities.CURUPIRA.get()), key(EntityTypes.BOGGED));
+        tag(ModTags.Entities.AIR_CREATURES).add(key(EntityTypes.PHANTOM), key(EntityTypes.VEX), key(EntityTypes.BREEZE),
+                key(ModEntities.MATINTA.get()));
     }
 
     private static ResourceKey<EntityType<?>> key(EntityType<?> type) {

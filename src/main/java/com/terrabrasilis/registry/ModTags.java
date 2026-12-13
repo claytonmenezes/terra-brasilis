@@ -24,6 +24,8 @@ public final class ModTags {
         public static final TagKey<Block> STORAGE_BLOCKS_TOPAZ = common("storage_blocks/topaz");
         public static final TagKey<Block> ORES_ALEXANDRITE = common("ores/alexandrite");
         public static final TagKey<Block> STORAGE_BLOCKS_ALEXANDRITE = common("storage_blocks/alexandrite");
+        public static final TagKey<Block> ORES_OPAL = common("ores/opal");
+        public static final TagKey<Block> STORAGE_BLOCKS_OPAL = common("storage_blocks/opal");
         public static final TagKey<Block> STORAGE_BLOCKS_TOURMALINE = common("storage_blocks/tourmaline");
 
         private Blocks() {}
@@ -52,8 +54,14 @@ public final class ModTags {
         public static final TagKey<Item> GEMS_ALEXANDRITE = common("gems/alexandrite");
         public static final TagKey<Item> ORES_ALEXANDRITE = common("ores/alexandrite");
         public static final TagKey<Item> STORAGE_BLOCKS_ALEXANDRITE = common("storage_blocks/alexandrite");
+        public static final TagKey<Item> GEMS_OPAL = common("gems/opal");
+        public static final TagKey<Item> ORES_OPAL = common("ores/opal");
+        public static final TagKey<Item> STORAGE_BLOCKS_OPAL = common("storage_blocks/opal");
         public static final TagKey<Item> GEMS_TOURMALINE = common("gems/tourmaline");
         public static final TagKey<Item> STORAGE_BLOCKS_TOURMALINE = common("storage_blocks/tourmaline");
+
+        /** Folhas que servem para torcer o Fumo de Corda. */
+        public static final TagKey<Item> TOBACCO_LEAVES = TagKey.create(Registries.ITEM, TerraBrasilis.id("tobacco_leaves"));
 
         private Items() {}
 
@@ -69,6 +77,11 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> BOSSES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("bosses"));
         /** Criaturas da água: a mata as vence (+50% de dano das armas da mata). */
         public static final TagKey<EntityType<?>> WATER_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("water_creatures"));
+
+        /** Criaturas da mata: o ar as vence (+50% de dano das armas do ar). */
+        public static final TagKey<EntityType<?>> MATA_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("mata_creatures"));
+        /** Criaturas do ar: o fogo as vence (+50% de dano das armas de fogo). */
+        public static final TagKey<EntityType<?>> AIR_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("air_creatures"));
 
         private Entities() {}
     }

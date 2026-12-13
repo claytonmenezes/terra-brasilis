@@ -33,4 +33,10 @@ public class CurupiraRenderer<R extends EntityRenderState & GeoRenderState> exte
     public RenderType getRenderType(R state, Identifier texture) {
         return RenderTypes.entityTranslucent(texture);
     }
+
+    @Override
+    public void captureDefaultRenderState(CurupiraEntity curupira, Void data, R state, float partialTick) {
+        super.captureDefaultRenderState(curupira, data, state, partialTick);
+        GuideSceneClock.apply(curupira, state);
+    }
 }

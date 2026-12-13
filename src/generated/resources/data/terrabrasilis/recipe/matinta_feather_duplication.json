@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "F": "minecraft:feather",
+    "O": "terrabrasilis:opal",
+    "P": "terrabrasilis:matinta_feather"
+  },
+  "pattern": [
+    "OPO",
+    "OFO",
+    "OOO"
+  ],
+  "result": {
+    "count": 2,
+    "id": "terrabrasilis:matinta_feather"
+  }
+}
