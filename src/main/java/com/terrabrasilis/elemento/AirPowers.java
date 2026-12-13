@@ -34,7 +34,6 @@ public final class AirPowers {
 
     private AirPowers() {}
 
-
     /** Espada, machado e Facão do ar: +50% de dano em criaturas da mata. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -111,18 +110,26 @@ public final class AirPowers {
     }
 
     /**
-     * Pulo duplo pedido pelo cliente: só com o set completo, fora do chão, fora da água e da lava, sem montaria, sem élitro
-     * aberto, sem voo de criativo e uma vez por salto. Dá o impulso de um pulo normal e zera a distância de queda.
+     * Regras do pulo duplo que valem dos dois lados (cliente e servidor): set completo, fora do chão, fora da água e da lava,
+     * sem montaria, sem élitro aberto, sem voo de criativo, fora de escada/trepadeira/andaime, sem ser espectador nem estar
+     * dormindo. O "uma vez por salto" cada lado controla por conta própria.
+     */
+    public static boolean canDoubleJump(Player player) {
+        return hasFullSet(player) && !player.onGround() && !player.isInWater() && !player.isInLava() && !player.isPassenger()
+                && !player.isFallFlying() && !player.getAbilities().flying && !player.onClimbable() && !player.isSpectator()
+                && !player.isSleeping();
+    }
+
+    /**
+     * Pulo duplo pedido pelo cliente: aceita só dentro de {@link #canDoubleJump} e uma vez por salto. Marca o salto, zera a
+     * distância de queda e põe a velocidade do pulo no servidor, mas não a manda ao cliente: o cliente já aplicou o impulso
+     * (previsão) e é ele quem move o jogador; um pacote de velocidade com a velocidade horizontal (velha) do servidor cortaria
+     * o impulso dele.
      */
     public static boolean tryDoubleJump(ServerPlayer player) {
-        if (!hasFullSet(player) || player.onGround() || player.isInWater() || player.isInLava() || player.isPassenger()
-                || player.isFallFlying() || player.getAbilities().flying || player.getData(ModAttachments.AIR_JUMP_USED)) {
-            return false;
-        }
+        if (!canDoubleJump(player) || player.getData(ModAttachments.AIR_JUMP_USED)) return false;
         player.setData(ModAttachments.AIR_JUMP_USED, true);
         applyDoubleJump(player);
-        // o jogador é movido pelo cliente: syncVelocity manda a velocidade nova a ele
-        player.syncVelocity = true;
         return true;
     }
 

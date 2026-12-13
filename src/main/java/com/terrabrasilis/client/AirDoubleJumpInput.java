@@ -38,8 +38,7 @@ public final class AirDoubleJumpInput {
         }
         if (!pressed || !airborneBefore || usedThisAirtime || mc.gui.screen() != null) return;
         // criativo: o duplo toque no pulo liga o voo do vanilla; não interferir
-        if (player.getAbilities().mayfly || player.isInWater() || player.isInLava() || player.isFallFlying()
-                || player.isPassenger() || !AirPowers.hasFullSet(player)) return;
+        if (player.getAbilities().mayfly || !AirPowers.canDoubleJump(player)) return;
         usedThisAirtime = true;
         AirPowers.applyDoubleJump(player);
         ClientPacketDistributor.sendToServer(DoubleJumpPayload.INSTANCE);

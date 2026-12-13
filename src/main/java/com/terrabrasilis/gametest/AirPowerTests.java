@@ -7,6 +7,7 @@ import com.terrabrasilis.registry.ModEntities;
 import com.terrabrasilis.registry.ModItems;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -166,6 +168,20 @@ final class AirPowerTests {
             h.assertValueEqual(p.fallDistance, 0.0, "distância de queda zerada");
             h.succeed();
         });
+        ModGameTests.test("double_jump_sends_no_motion", h -> {
+            // o cliente já aplicou o impulso (e é quem move o jogador): o servidor não manda velocidade, que cortaria a horizontal.
+            // No 26.3 a velocidade só vai ao próprio jogador pelo syncVelocity (ServerEntity.sendChanges); o jogador falso não é
+            // rastreado, então o teste olha a marca, além do canal.
+            ServerPlayer p = airborne(h, 2, 4);
+            EmbeddedChannel channel = (EmbeddedChannel) p.connection.getConnection().channel();
+            channel.outboundMessages().clear();
+            h.assertTrue(AirPowers.tryDoubleJump(p), "pulo duplo aceito");
+            h.assertFalse(p.syncVelocity, "o pulo duplo não deveria pedir sincronização de velocidade");
+            h.assertFalse(channel.outboundMessages().stream()
+                            .anyMatch(m -> m instanceof ClientboundSetEntityMotionPacket mp && mp.id() == p.getId()),
+                    "o servidor não deveria mandar pacote de velocidade ao jogador do pulo duplo");
+            h.succeed();
+        });
         ModGameTests.test("double_jump_server_validates", h -> {
             ServerPlayer grounded = airborne(h, 1, 4);
             grounded.setOnGround(true);
@@ -187,6 +203,21 @@ final class AirPowerTests {
             flying.getAbilities().mayfly = true;
             flying.getAbilities().flying = true;
             h.assertFalse(AirPowers.tryDoubleJump(flying), "voando no criativo: recusado");
+
+            // dentro de uma escada (presa num bloco ao sul), fora do chão
+            h.setBlock(new BlockPos(2, 3, 6), Blocks.STONE);
+            h.setBlock(new BlockPos(2, 3, 5), Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
+            ServerPlayer climbing = airborne(h, 2, 5, 4);
+            h.assertTrue(climbing.onClimbable(), "o jogador deveria estar na escada");
+            h.assertFalse(AirPowers.tryDoubleJump(climbing), "na escada: recusado");
+
+            // o jogador falso tem o modo fixo na criação; o espectador voa: desliga o voo para testar só o espectador
+            ServerPlayer spectator = TestUtil.connectedPlayer(h, GameType.SPECTATOR, new BlockPos(5, 3, 5));
+            dress(spectator, 4);
+            spectator.setOnGround(false);
+            spectator.getAbilities().flying = false;
+            h.assertTrue(spectator.isSpectator(), "o jogador deveria ser espectador");
+            h.assertFalse(AirPowers.tryDoubleJump(spectator), "espectador: recusado");
             h.succeed();
         });
     }
@@ -212,7 +243,11 @@ final class AirPowerTests {
 
     /** Jogador de sobrevivência a 2 blocos do chão, fora do chão, com {@code airPieces} peças do ar. */
     private static ServerPlayer airborne(GameTestHelper h, int x, int airPieces) {
-        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(x, 3, 2));
+        return airborne(h, x, 2, airPieces);
+    }
+
+    private static ServerPlayer airborne(GameTestHelper h, int x, int z, int airPieces) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(x, 3, z));
         dress(p, airPieces);
         p.setOnGround(false);
         p.fallDistance = 1.5;
