@@ -391,7 +391,7 @@ ITEMS = {
 }
 
 
-# As ferramentas agora são modelos 3D (art/*_in_hand.bbmodel) e os ícones saem do render deles
+# As ferramentas agora são modelos 3D (art/gen_tools_3d.py) e os ícones saem do render deles
 # (art/fit_icons.py). Os desenhos 2D acima ficam como referência; passe --tools-2d para regerá-los.
 def build():
     imgs = {n: render(s, h) for n, (s, h) in ITEMS.items()} if "--tools-2d" in sys.argv else {}

@@ -27,7 +27,7 @@ public class ModModelProvider extends ModelProvider {
     }
 
     /**
-     * Modelo 3D nas mãos (feito no Blockbench: art/<id>_in_hand.bbmodel -> models/item/<id>_in_hand.json)
+     * Modelo 3D nas mãos (gerado por art/gen_tools_3d.py em models/item/<id>_in_hand.json)
      * e ícone 2D no inventário/chão/moldura (mesmo esquema da luneta vanilla).
      */
     private static void generate3dInHand(ItemModelGenerators items, Item item) {

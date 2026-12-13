@@ -1,6 +1,6 @@
 """Recorta para 16x16 os ícones renderizados dos modelos 3D (pixel_art do Blockbench MCP).
 
-Os renders vêm de art/<id>_in_hand.bbmodel com: view "back", size 24, pixels_per_unit 1,
+Os renders vêm dos modelos models/item/<id>_in_hand.json (gerados por art/gen_tools_3d.py) abertos no Blockbench, com: view "back", size 24, pixels_per_unit 1,
 style "outlined", outline "inner", inner_lines "none", palette "none", alpha_threshold 0.3.
 Se o desenho couber, fica centralizado; se não, a cabeça (canto de cima/direita) é preservada
 e o que sobra corta na ponta do cabo (canto de baixo/esquerda).
