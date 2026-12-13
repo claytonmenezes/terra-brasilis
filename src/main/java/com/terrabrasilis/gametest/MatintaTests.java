@@ -166,6 +166,61 @@ final class MatintaTests {
             s.clear(h);
             h.succeed();
         });
+        ModGameTests.test("visit_group_roll_spares_ineligible", h -> {
+            Scene s = scene(h);
+            ServerPlayer a = visitor(h, s, false);
+            ServerPlayer b = visitor(h, s, false);
+            b.setPos(a.getX() - 100, a.getY(), a.getZ()); // b longe quando a rola ao anoitecer
+            setBed(b, s.bed.offset(200, 0, 0)); // b está explorando, longe da própria cama
+            MatintaVisits.registerExtraPlayer(a);
+            MatintaVisits.registerExtraPlayer(b);
+            try {
+                long today = MatintaVisits.today(h.getLevel());
+                h.assertFalse(MatintaVisits.rollNight(a, never()), "a rolou (e falhou)");
+                h.assertValueEqual(a.getData(ModAttachments.MATINTA_LAST_ROLL_DAY), today, "a noite de a foi sorteada");
+                b.setPos(a.getX() - 10, a.getY(), a.getZ()); // mais tarde b passa perto de a
+                h.assertFalse(MatintaVisits.rollNight(b, never()), "b passa perto do grupo já sorteado");
+                h.assertFalse(b.getData(ModAttachments.MATINTA_LAST_ROLL_DAY) == today, "b não podia ser visitado: a noite dele não foi gasta");
+                // b se afasta de a e chega na própria cama à meia-noite: é sorteado
+                a.setPos(a.getX() + 100, a.getY(), a.getZ());
+                setBed(b, s.bed);
+                int before = b.getData(ModAttachments.MATINTA_MISSED_NIGHTS);
+                h.assertFalse(MatintaVisits.rollNight(b, never()), "b rolou (e falhou)");
+                h.assertValueEqual(b.getData(ModAttachments.MATINTA_MISSED_NIGHTS), before + 1, "b foi sorteado nesta noite");
+                h.assertValueEqual(b.getData(ModAttachments.MATINTA_LAST_ROLL_DAY), today, "noite de b marcada");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(a);
+                MatintaVisits.unregisterExtraPlayer(b);
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("visit_rest_survives_vanished_bird", h -> {
+            Scene s = scene(h);
+            ServerPlayer a = visitor(h, s, false);
+            ServerPlayer b = visitor(h, s, false);
+            b.setPos(a.getX() - 10, a.getY(), a.getZ());
+            MatintaVisits.registerExtraPlayer(a);
+            MatintaVisits.registerExtraPlayer(b);
+            try {
+                long today = MatintaVisits.today(h.getLevel());
+                MatintaEntity bird = MatintaVisits.startVisit(a).orElseThrow();
+                bird.discard(); // sumiu sem ir embora (saiu do jogo, chunk descarregado, Pacífico)
+                for (ServerPlayer p : List.of(a, b)) {
+                    long last = p.getData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY);
+                    h.assertValueEqual(last, today, "o encontro já conta desde a chegada");
+                    long first = p.getData(ModAttachments.MATINTA_FIRST_DAY);
+                    for (int d = 1; d <= 4; d++) {
+                        h.assertFalse(MatintaVisits.canVisit(today + d, first, last, true, true, false, 0, false), "folga: dia +" + d);
+                    }
+                }
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(a);
+                MatintaVisits.unregisterExtraPlayer(b);
+                s.clear(h);
+            }
+            h.succeed();
+        });
         ModGameTests.test("visit_rules", h -> {
             long day = 100, first = 90, never = Long.MIN_VALUE;
             double near = 10 * 10, edge = 48 * 48;
@@ -239,6 +294,7 @@ final class MatintaTests {
                 h.assertTrue(trySleep(p1, s.bed) != null, "o primeiro não dorme");
                 h.assertTrue(trySleep(p2, BlockPos.containing(p2.position())) != null, "o segundo não dorme");
                 MatintaEntity bird = birds(h, s).getFirst();
+                for (ServerPlayer p : List.of(p1, p2)) p.setData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY, Long.MIN_VALUE);
                 bird.perchedTick(MORNING, true);
                 h.assertValueEqual(bird.getState(), MatintaState.LEAVING, "amanheceu: foi embora");
                 for (ServerPlayer p : List.of(p1, p2)) {
@@ -261,6 +317,7 @@ final class MatintaTests {
             long today = MatintaVisits.today(h.getLevel());
             // de manhã
             MatintaEntity bird = MatintaVisits.startVisit(p).orElseThrow();
+            p.setData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY, Long.MIN_VALUE); // a saída também grava
             bird.perchedTick(MIDNIGHT, true);
             h.assertValueEqual(bird.getState(), MatintaState.PERCHED, "de noite fica");
             h.assertTrue(MatintaVisits.sleepBlocker(h.getLevel(), s.bed).isPresent(), "não deixa dormir");
@@ -270,8 +327,8 @@ final class MatintaTests {
             h.assertValueEqual(p.getData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY), today, "encontro gravado");
             bird.discard();
             // sozinho
-            p.setData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY, Long.MIN_VALUE);
             MatintaEntity alone = MatintaVisits.startVisit(p).orElseThrow();
+            p.setData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY, Long.MIN_VALUE);
             for (int i = 0; i < MatintaEntity.ALONE_TICKS - 1; i++) alone.perchedTick(MIDNIGHT, false);
             alone.perchedTick(MIDNIGHT, true);
             for (int i = 0; i < MatintaEntity.ALONE_TICKS - 1; i++) alone.perchedTick(MIDNIGHT, false);

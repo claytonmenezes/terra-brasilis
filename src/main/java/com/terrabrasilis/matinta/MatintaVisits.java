@@ -113,8 +113,9 @@ public final class MatintaVisits {
         List<ServerPlayer> group = group(player);
         for (ServerPlayer m : group) {
             if (m.getData(ModAttachments.MATINTA_LAST_ROLL_DAY) == day) {
-                // o grupo já foi sorteado nesta noite: a noite dele também conta como sorteada
-                player.setData(ModAttachments.MATINTA_LAST_ROLL_DAY, day);
+                // o grupo já foi sorteado nesta noite: a noite dele também conta, mas só se ele podia ser visitado
+                // (quem só passou perto continua podendo ser sorteado ao chegar na própria cama)
+                if (canVisitNow(player)) player.setData(ModAttachments.MATINTA_LAST_ROLL_DAY, day);
                 return false;
             }
         }
@@ -209,8 +210,12 @@ public final class MatintaVisits {
         bird.setYHeadRot(yaw);
         bird.setYBodyRot(yaw);
         bird.setState(MatintaState.PERCHED);
-        bird.addVisitors(group(player));
+        List<ServerPlayer> group = group(player);
+        bird.addVisitors(group);
         level.addFreshEntity(bird);
+        // a folga começa já: se o pássaro sumir sem ir embora (saiu do jogo, chunk descarregado, Pacífico) ela vale;
+        // o amanhecer cai no mesmo dia da noite, então o endVisit grava o mesmo valor
+        for (ServerPlayer m : group) endEncounter(m);
         return Optional.of(bird);
     }
 
