@@ -8,7 +8,12 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.terrabrasilis.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
@@ -42,6 +48,10 @@ public class MatintaEntity extends Monster implements GeoEntity {
     public static final float MAX_HEALTH = 120f;
     /** Indo embora, sobe voando por tantos ticks e some (sem drop). */
     public static final int LEAVE_TICKS = 60;
+    /** Pousada: vai embora depois de tantos ticks seguidos sem jogador a até {@link #ALONE_RADIUS} blocos. */
+    public static final int ALONE_TICKS = 200, ALONE_RADIUS = 64;
+    /** Pousada: assobia a cada 60–100 ticks. */
+    public static final int WHISTLE_MIN = 60, WHISTLE_MAX = 100;
     private static final double LEAVE_RISE = 0.25, LEAVE_DRIFT = 0.12;
     private static final EntityDimensions BIRD = EntityDimensions.scalable(0.5f, 0.5f);
     private static final EntityDimensions CRONE = EntityDimensions.scalable(0.6f, 1.8f);
@@ -54,6 +64,10 @@ public class MatintaEntity extends Monster implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID debtor;
     private int leaveTicks;
+    // visita (pousada); não é salvo: o pássaro pousado não é salvo com o chunk
+    private final List<ServerPlayer> visitors = new ArrayList<>();
+    private final Set<UUID> hinted = new HashSet<>();
+    private int aloneTicks, whistleIn;
 
     public MatintaEntity(EntityType<? extends MatintaEntity> type, Level level) {
         super(type, level);
@@ -114,9 +128,55 @@ public class MatintaEntity extends Monster implements GeoEntity {
         }
     }
 
+    /** Jogadores do grupo visitado nesta visita (o encontro termina para eles quando ela vai embora sozinha). */
+    public List<ServerPlayer> getVisitors() {
+        return List.copyOf(visitors);
+    }
+
+    public void addVisitors(Collection<ServerPlayer> players) {
+        for (ServerPlayer p : players) if (!visitors.contains(p)) visitors.add(p);
+    }
+
+    /** Marca que o jogador já viu a dica do sono nesta visita; verdadeiro só na primeira vez. */
+    public boolean markHinted(UUID player) {
+        return hinted.add(player);
+    }
+
+    /**
+     * Um tick da forma pousada, com os fatos de fora: hora do relógio do Mundo Superior e se há jogador a até 64
+     * blocos. Amanheceu ou 200 ticks seguidos sem ninguém: vai embora; senão assobia a cada 60–100 ticks.
+     */
+    public void perchedTick(long clockTime, boolean playerNear) {
+        if (getState() != MatintaState.PERCHED) return;
+        aloneTicks = playerNear ? 0 : aloneTicks + 1;
+        if (!MatintaVisits.isNight(clockTime) || aloneTicks >= ALONE_TICKS) {
+            endVisit();
+            return;
+        }
+        if (--whistleIn <= 0) {
+            playSound(ModSounds.MATINTA_WHISTLE.get(), 2f, 0.95f + random.nextFloat() * 0.1f);
+            whistleIn = WHISTLE_MIN + random.nextInt(WHISTLE_MAX - WHISTLE_MIN + 1);
+        }
+    }
+
+    /** A visita acabou sem promessa (amanheceu ou ficou sozinha): o encontro termina para os visitados e ela vai embora. */
+    public void endVisit() {
+        for (ServerPlayer p : visitors) {
+            ServerPlayer live = p.level().getServer().getPlayerList().getPlayer(p.getUUID());
+            MatintaVisits.endEncounter(live != null ? live : p); // quem reentrou é outro objeto
+        }
+        visitors.clear();
+        leave();
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (getState() == MatintaState.PERCHED && level() instanceof ServerLevel level) {
+            Player near = level.getNearestPlayer(this, ALONE_RADIUS);
+            if (near != null) getLookControl().setLookAt(near, 30f, 30f);
+            perchedTick(level.getOverworldClockTime(), near != null);
+        }
         if (getState() == MatintaState.LEAVING) {
             // sobe em diagonal para onde está olhando; o tamanho de pássaro não bate a cabeça no beiral
             Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(LEAVE_DRIFT);
@@ -140,6 +200,12 @@ public class MatintaEntity extends Monster implements GeoEntity {
     @Override
     public boolean removeWhenFarAway(double distanceSqr) {
         return false;
+    }
+
+    /** Fora da luta não é salva com o chunk: os dados do jogador mandam e o agendador a recria. */
+    @Override
+    public boolean shouldBeSaved() {
+        return getState() == MatintaState.FIGHTING && super.shouldBeSaved();
     }
 
     @Override

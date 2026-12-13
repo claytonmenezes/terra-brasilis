@@ -198,6 +198,8 @@
   "lore.terrabrasilis.tourmaline_cluster": "Cresce debaixo d'água no leito dos rios. Dá 2–4 turmalinas com picareta.",
   "lore.terrabrasilis.tourmaline_gravel": "Cascalho do leito dos rios. Cai como cascalho e dá 1 turmalina.",
   "message.terrabrasilis.forest_wrath": "A mata está furiosa…",
+  "message.terrabrasilis.matinta.cannot_sleep": "Um assobio agudo não deixa você dormir.",
+  "message.terrabrasilis.matinta.hint": "Diz a lenda que a Matinta só para de assobiar quando alguém promete fumo. Chegue perto do pássaro, de mão vazia.",
   "message.terrabrasilis.saci.attack_refused": "O Saci não machuca ninguém",
   "message.terrabrasilis.saci.away": "Seu Saci volta já",
   "message.terrabrasilis.saci.in_bottle": "Seu Saci está na garrafa",

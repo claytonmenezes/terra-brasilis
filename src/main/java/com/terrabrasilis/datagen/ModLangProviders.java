@@ -228,6 +228,8 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.matinta.whistle", "Matinta assobia");
             add("subtitles.terrabrasilis.matinta.screech", "Matinta grita");
             add("subtitles.terrabrasilis.matinta.wind", "Rajada de vento da Matinta");
+            add("message.terrabrasilis.matinta.cannot_sleep", "Um assobio agudo não deixa você dormir.");
+            add("message.terrabrasilis.matinta.hint", "Diz a lenda que a Matinta só para de assobiar quando alguém promete fumo. Chegue perto do pássaro, de mão vazia.");
             // páginas de informação do JEI (como conseguir o que não tem receita)
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
                     + "quando a ira da mata transborda: derrubar troncos e pôr fogo perto das árvores deixam a mata furiosa. "
@@ -479,6 +481,8 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.matinta.whistle", "Matinta whistles");
             add("subtitles.terrabrasilis.matinta.screech", "Matinta screeches");
             add("subtitles.terrabrasilis.matinta.wind", "Matinta's gust of wind");
+            add("message.terrabrasilis.matinta.cannot_sleep", "A shrill whistle keeps you awake.");
+            add("message.terrabrasilis.matinta.hint", "They say the Matinta only stops whistling when someone promises her tobacco. Go up to the bird, empty-handed.");
             // JEI info pages (how to get items that have no recipe)
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "
                     + "forest when the forest's wrath overflows: chopping logs and setting fires near trees make the forest furious. "

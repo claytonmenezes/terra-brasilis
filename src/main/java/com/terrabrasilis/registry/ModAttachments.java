@@ -53,6 +53,20 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> WRATH_DECAY_AT = ATTACHMENTS.register(
             "wrath_decay_at", () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("decay_at")).copyOnDeath().build());
 
+    /** Matinta: dia (do Mundo Superior) em que o último encontro terminou; começa a folga de 5 noites. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_LAST_ENCOUNTER_DAY = ATTACHMENTS.register(
+            "matinta_last_encounter_day", () -> AttachmentType.builder(() -> Long.MIN_VALUE)
+                    .serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+    /** Matinta: primeiro dia do jogador no mundo (-1 = ainda não visto); nada de visita nas 3 primeiras noites. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_FIRST_DAY = ATTACHMENTS.register(
+            "matinta_first_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+    /** Matinta: noites sorteadas sem visita desde o último encontro (cada uma soma 10 pontos de chance). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MATINTA_MISSED_NIGHTS = ATTACHMENTS.register(
+            "matinta_missed_nights", () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("nights")).copyOnDeath().build());
+    /** Matinta: dia da noite já sorteada (-1 = nenhuma); no máximo um sorteio por noite. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_LAST_ROLL_DAY = ATTACHMENTS.register(
+            "matinta_last_roll_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {
