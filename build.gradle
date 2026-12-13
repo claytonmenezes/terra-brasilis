@@ -76,6 +76,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Cliente que abre direto no Almanaque e recarrega as páginas ao salvar (pré-visualização ao vivo do GuideME)
+        guide {
+            client()
+            systemProperty 'guideme.terrabrasilis.guide.sources', file('src/main/resources/assets/terrabrasilis/guides/terrabrasilis/guide').absolutePath
+            systemProperty 'guideme.showOnStartup', 'terrabrasilis:guide!terrabrasilis:index.md'
+        }
+
         data {
             clientData()
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
@@ -129,6 +136,8 @@ dependencies {
     // Jade: mesmo esquema do JEI — balões do plugin compat/jade; o mod funciona sem Jade (@WailaPlugin)
     compileOnly "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:jade:${jade_version}"
+    // GuideME: o Almanaque (assets/terrabrasilis/guideme_guides + guides/) não usa a API; só roda em dev
+    localRuntime "maven.modrinth:guideme:${guideme_version}"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar

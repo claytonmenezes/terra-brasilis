@@ -25,6 +25,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MATA_PHOTO_TICKS = ATTACHMENTS.register(
             "mata_photo_ticks", () -> AttachmentType.builder(() -> 0).build());
 
+    /** O jogador já recebeu o Almanaque (guia do GuideME) na primeira entrada; salvo e mantido na morte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GUIDE_GIVEN = ATTACHMENTS.register(
+            "guide_given", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("given")).copyOnDeath().build());
+
     /** Barra de ira do Curupira (0–1); não é salva; sincronizada só com o próprio jogador (HUD). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> CURUPIRA_WRATH = ATTACHMENTS.register(
             "curupira_wrath", () -> AttachmentType.builder(() -> 0f)
