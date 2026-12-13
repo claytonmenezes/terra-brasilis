@@ -228,32 +228,28 @@ def sieve_img():
 HAT = [
     "................",
     "................",
-    "................",
-    "....oooooooo....",
-    "...oRRrrrrrro...",
-    "..oRrrrrrrrrdo..",
-    "..oRrrrrrrrrdoo.",
-    ".oddddddddddrdo.",
-    ".oOOOOOOOOOOrdo.",
-    "..ooooooooooordo",
-    "............ordo",
-    "............ordo",
-    "............odo.",
-    ".............o..",
-    "................",
+    "...ooo..........",
+    "..o454oooo......",
+    ".o3443455oo.....",
+    ".o23o34455oo....",
+    ".o2o.o344555o...",
+    ".oo..o3344555o..",
+    ".....o23344555o.",
+    "....o223344455o.",
+    "...o1223344445o.",
+    "..o55555555555o.",
+    "..o34444444443o.",
+    "..o12222222221o.",
+    "...ooooooooooo..",
     "................",
 ]
-HAT_PAL = {
-    "o": OUTLINE,
-    "R": RAMPS["red"][3],
-    "r": RAMPS["red"][2],
-    "d": RAMPS["red"][1],
-    "O": RAMPS["red"][0],
-}
+SACI_RED = ["#3a0410", "#780b18", "#9c111b", "#bf1b1e", "#dc3324", "#f0583a"]
+SACI_SKIN = ["#22100f", "#48231a", "#5d3020", "#743f27", "#8c5030"]
+HAT_PAL = {"o": "#2a0308", "1": SACI_RED[1], "2": SACI_RED[2], "3": SACI_RED[3], "4": SACI_RED[4], "5": SACI_RED[5]}
 
 
 def hat_img():
-    """Ícone do gorro: carapuça vermelha com a cauda caindo pela lateral (como o modelo 3D)."""
+    """Ícone do gorro: carapuça vermelha com a ponta caindo de lado (como o modelo 3D)."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
     for y, row in enumerate(HAT):
@@ -263,20 +259,37 @@ def hat_img():
     return img
 
 
+EGG = [
+    "................",
+    "......oooo......",
+    ".....o4554o.....",
+    "....o344554o....",
+    "....o334445o....",
+    "...o22333444o...",
+    "...o11111111o...",
+    "..okkkkkkkkkko..",
+    "..oKEYksskYEKo..",
+    "..osKKsSSsKKso..",
+    "..ossssSSsssso..",
+    "..okWkWWkWWkko..",
+    "..oskkkkkkkkso..",
+    "...oksssssko....",
+    "....oooooooo....",
+    "................",
+]
+EGG_PAL = {"o": "#14080a", "1": SACI_RED[0], "2": SACI_RED[1], "3": SACI_RED[3], "4": SACI_RED[4], "5": SACI_RED[5],
+           "k": SACI_SKIN[1], "s": SACI_SKIN[3], "S": SACI_SKIN[4], "K": "#0a0304", "E": "#ff3a14", "Y": "#ffe066",
+           "W": "#f2ecd8"}
+
+
 def egg_img():
-    """Ovo de spawn: marrom-escuro com pintas vermelhas (o gorro) e um redemoinho claro."""
-    cx, cy = 7.5, 8.8
-
-    def shape(a, d, x, y):
-        ry = 6.2 if y < cy else 5.4
-        rx = 4.6 if y < cy else 5.3
-        return "brown" if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 else None
-
-    img = render(shape)
+    """Ovo de spawn: a cara do Saci (gorro vermelho, olhos de brasa, sorriso de dentes) em forma de ovo."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = img.load()
-    for (x, y) in ((6, 4), (7, 4), (6, 5), (9, 8), (10, 8), (10, 9), (5, 10), (5, 11), (8, 12), (9, 12)):
-        px[x, y] = hexc(RAMPS["red"][2] if y < 9 else RAMPS["red"][1])
-    px[6, 3] = hexc(RAMPS["red"][3])
+    for y, row in enumerate(EGG):
+        for x, ch in enumerate(row[:16]):
+            if ch in EGG_PAL:
+                px[x, y] = hexc(EGG_PAL[ch])
     return img
 
 

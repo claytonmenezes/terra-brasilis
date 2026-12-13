@@ -164,13 +164,13 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         setState(SaciState.STEAL);
         ItemStack taken = StealLogic.steal(player, getRandom());
         if (taken.isEmpty()) {
-            triggerAnim("main", "laugh");
+            triggerAnim("action", "laugh");
             playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
             startVanish();
             return;
         }
         stolen = taken;
-        triggerAnim("main", "steal");
+        triggerAnim("action", "steal");
         playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
         setState(SaciState.FLEE);
         getNavigation().stop();
@@ -231,7 +231,7 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
         entityData.set(DATA_HAS_HAT, true);
         setState(SaciState.FLEE);
         getNavigation().stop();
-        triggerAnim("main", "laugh");
+        triggerAnim("action", "laugh");
         playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.3f);
         if (level() instanceof ServerLevel server) whirlwindParticles(server);
     }
@@ -517,7 +517,11 @@ public class SaciEntity extends PathfinderMob implements GeoEntity {
             SaciEntity saci = test.animatable();
             if (saci.getState() == SaciState.VANISH) return test.setAndContinue(ANIM_VANISH);
             return test.setAndContinue(!saci.onGround() || test.isMoving() ? ANIM_HOP : ANIM_IDLE);
-        }).triggerableAnim("steal", ANIM_STEAL).triggerableAnim("laugh", ANIM_LAUGH));
+        }));
+        // risada e roubo num controlador próprio: no GeckoLib 5.5 um controlador com animação disparada não volta
+        // a consultar o estado quando ela acaba, e o Saci ficava congelado depois de rir (ex.: ao recuperar o gorro)
+        controllers.add(new AnimationController<SaciEntity>("action", 0, test -> PlayState.STOP)
+                .triggerableAnim("steal", ANIM_STEAL).triggerableAnim("laugh", ANIM_LAUGH));
     }
 
     @Override
