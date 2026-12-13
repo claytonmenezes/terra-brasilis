@@ -54,6 +54,7 @@ final class MatintaTests {
         // as visitas primeiro: são síncronas e precisam de nenhuma outra Matinta por perto (as dos testes de baixo ficam)
         registerVisits();
         registerPromise();
+        registerCollection();
         ModGameTests.test("matinta_egg_spawns_collecting", h -> {
             BlockPos ground = new BlockPos(3, 0, 3);
             h.setBlock(ground, Blocks.STONE);
@@ -130,10 +131,12 @@ final class MatintaTests {
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("terrabrasilis", "rope_tobacco"));
 
     static void registerPromise() {
+        // o pássaro vem pelo startVisit, não pelo sorteio: o sorteio recusa se houver outra Matinta a 64 blocos, e os
+        // testes da entidade (ovo, saída) deixam uma por alguns ticks em arenas vizinhas
         ModGameTests.test("promise_with_empty_hand", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
             MatintaEntity bird = birds(h, s).getFirst();
             h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida antes");
             h.assertFalse(p.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "receita ainda desconhecida");
@@ -151,7 +154,7 @@ final class MatintaTests {
         ModGameTests.test("promise_needs_empty_hand", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
             MatintaEntity bird = birds(h, s).getFirst();
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
             h.assertFalse(bird.interact(p, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "com item na mão passa direto");
@@ -165,7 +168,7 @@ final class MatintaTests {
             Scene s = scene(h);
             ServerPlayer a = visitor(h, s, true);
             ServerPlayer b = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.rollNight(a, always()), "o pássaro veio");
+            h.assertTrue(MatintaVisits.startVisit(a).isPresent(), "o pássaro veio");
             MatintaEntity bird = birds(h, s).getFirst();
             h.assertTrue(bird.interact(a, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "a prometeu");
             h.assertTrue(MatintaVisits.hasDebt(a), "a deve");
@@ -177,7 +180,7 @@ final class MatintaTests {
         ModGameTests.test("attacking_bird_starts_fight", h -> {
             Scene s = scene(h);
             ServerPlayer p = visitor(h, s, true);
-            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            h.assertTrue(MatintaVisits.startVisit(p).isPresent(), "o pássaro veio");
             MatintaEntity bird = birds(h, s).getFirst();
             bird.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 1f);
             h.assertValueEqual(bird.getState(), MatintaState.PERCHED, "dano que não é de jogador não luta");
@@ -188,6 +191,252 @@ final class MatintaTests {
             s.clear(h);
             h.succeed();
         });
+    }
+
+    /**
+     * Dia bem longe do relógio do teste (que anda e é mexido pela Iara): a cobrança criada com esse relógio só
+     * anoitece no dia {@link #FAR_DAY}, que o relógio de verdade nunca alcança durante a suíte.
+     */
+    static final long FAR_DAY = 1000;
+    static final long FAR_MORNING = FAR_DAY * 24000 + 1000, FAR_AFTERNOON = FAR_DAY * 24000 + 9000;
+    static final long FAR_DUSK = FAR_DAY * 24000 + MatintaVisits.DUSK;
+
+    static void registerCollection() {
+        ModGameTests.test("collection_rules", h -> {
+            long day = 11, debt = 10;
+            h.assertTrue(MatintaVisits.shouldCollect(day, debt, false, true, true, false), "manhã seguinte à promessa");
+            h.assertFalse(MatintaVisits.shouldCollect(debt, debt, false, true, true, false), "mesma manhã da promessa");
+            h.assertFalse(MatintaVisits.shouldCollect(day, debt, false, false, true, false), "à tarde não inicia");
+            h.assertFalse(MatintaVisits.shouldCollect(day, debt, false, true, false, false), "fora do Mundo Superior");
+            h.assertFalse(MatintaVisits.shouldCollect(day, debt, false, true, true, true), "já tem cobradora");
+            h.assertFalse(MatintaVisits.shouldCollect(day, debt, true, true, true, false), "fugiu da luta: vem a bruxa, não a velha");
+            h.assertFalse(MatintaVisits.shouldCollect(day, -1, false, true, true, false), "sem dívida");
+            h.assertTrue(MatintaVisits.shouldCollect(day + 5, debt, false, true, true, false), "dias depois, ainda cobra");
+            h.succeed();
+        });
+        ModGameTests.test("collection_spawns_crone", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            try {
+                MatintaEntity crone = MatintaVisits.startCollection(p).orElseThrow();
+                h.assertValueEqual(crone.getState(), MatintaState.COLLECTING, "a velha cobrando");
+                h.assertValueEqual(crone.getDebtor().orElse(null), p.getUUID(), "cobra o devedor");
+                double d = crone.position().distanceTo(p.position());
+                h.assertTrue(d >= MatintaVisits.COLLECT_MIN && d <= MatintaVisits.COLLECT_MAX, "a 6–10 blocos: " + d);
+                h.assertTrue(h.getLevel().getBlockState(crone.blockPosition().below()).is(Blocks.STONE), "de pé no chão");
+                h.assertFalse(crone.shouldBeSaved(), "não é salva com o chunk");
+                crone.discard();
+                // no ar, sem chão nenhum por perto: não aparece (tenta de novo mais tarde)
+                p.setPos(p.getX(), p.getY() + 60, p.getZ());
+                h.assertTrue(MatintaVisits.startCollection(p).isEmpty(), "sem chão, sem velha");
+            } finally {
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("pay_gives_feather", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            try {
+                MatintaEntity crone = MatintaVisits.startCollection(p).orElseThrow();
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ROPE_TOBACCO.get(), 3));
+                p.setData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY, Long.MIN_VALUE);
+                h.assertTrue(crone.interact(p, InteractionHand.MAIN_HAND, crone.position()).consumesAction(), "o clique valeu");
+                h.assertValueEqual(count(p, ModItems.ROPE_TOBACCO.get()), 2, "um fumo a menos");
+                h.assertValueEqual(count(p, ModItems.MATINTA_FEATHER.get()), 1, "uma pena a mais");
+                h.assertFalse(MatintaVisits.hasDebt(p), "dívida paga");
+                h.assertFalse(p.getData(ModAttachments.MATINTA_DEBT_FLED), "sem marca de fuga");
+                h.assertValueEqual(p.getData(ModAttachments.MATINTA_LAST_ENCOUNTER_DAY), MatintaVisits.today(h.getLevel()), "encontro terminou");
+                h.assertValueEqual(crone.getState(), MatintaState.LEAVING, "vira pássaro e vai embora");
+                // inventário cheio: a pena cai aos pés, nada some
+                ServerPlayer full = debtor(h, s);
+                MatintaEntity other = MatintaVisits.startCollection(full).orElseThrow();
+                for (int i = 0; i < full.getInventory().getNonEquipmentItems().size(); i++) {
+                    full.getInventory().setItem(i, new ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+                }
+                full.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ROPE_TOBACCO.get(), 2));
+                h.assertTrue(other.interact(full, InteractionHand.MAIN_HAND, other.position()).consumesAction(), "pagou cheio");
+                h.assertValueEqual(count(full, ModItems.ROPE_TOBACCO.get()), 1, "um fumo a menos (cheio)");
+                List<ItemEntity> dropped = h.getLevel().getEntitiesOfClass(ItemEntity.class, full.getBoundingBox().inflate(3),
+                        e -> e.getItem().is(ModItems.MATINTA_FEATHER.get()));
+                h.assertValueEqual(dropped.size(), 1, "a pena caiu aos pés");
+                dropped.forEach(ItemEntity::discard);
+            } finally {
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("pay_only_by_debtor_item", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer a = debtor(h, s);
+            ServerPlayer b = TestUtil.player(h, GameType.SURVIVAL, s.rel);
+            MatintaVisits.registerExtraPlayer(a);
+            try {
+                MatintaEntity crone = MatintaVisits.startCollection(a).orElseThrow();
+                h.assertFalse(crone.interact(a, InteractionHand.MAIN_HAND, crone.position()).consumesAction(), "mão vazia não paga");
+                a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
+                h.assertFalse(crone.interact(a, InteractionHand.MAIN_HAND, crone.position()).consumesAction(), "graveto não paga");
+                h.assertTrue(MatintaVisits.hasDebt(a), "a dívida continua");
+                h.assertValueEqual(crone.getState(), MatintaState.COLLECTING, "continua cobrando");
+                b.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ROPE_TOBACCO.get()));
+                h.assertTrue(crone.interact(b, InteractionHand.MAIN_HAND, crone.position()).consumesAction(), "outro paga com fumo");
+                h.assertFalse(MatintaVisits.hasDebt(a), "a dívida do devedor foi paga");
+                h.assertValueEqual(count(b, ModItems.ROPE_TOBACCO.get()), 0, "o fumo de quem pagou foi");
+                h.assertValueEqual(count(b, ModItems.MATINTA_FEATHER.get()), 1, "a pena vai para quem pagou");
+                h.assertValueEqual(count(a, ModItems.MATINTA_FEATHER.get()), 0, "o devedor não ganha pena");
+                h.assertValueEqual(crone.getState(), MatintaState.LEAVING, "foi embora");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(a);
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("unpaid_at_dusk_fights", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            try {
+                MatintaEntity crone = MatintaVisits.startCollection(p, FAR_MORNING).orElseThrow();
+                crone.collectingTick(FAR_DUSK - 1, p);
+                h.assertValueEqual(crone.getState(), MatintaState.COLLECTING, "de tarde ainda cobra");
+                crone.collectingTick(FAR_DUSK, p);
+                h.assertValueEqual(crone.getState(), MatintaState.FIGHTING, "anoiteceu: luta");
+                h.assertTrue(crone.getTarget() == p, "alvo = o devedor");
+                h.assertTrue(MatintaVisits.hasDebt(p), "a dívida continua");
+            } finally {
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("hitting_crone_fights", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            ServerPlayer other = TestUtil.player(h, GameType.SURVIVAL, s.rel);
+            try {
+                MatintaEntity crone = MatintaVisits.startCollection(p).orElseThrow();
+                crone.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 1f);
+                h.assertValueEqual(crone.getState(), MatintaState.COLLECTING, "dano que não é de jogador não luta");
+                crone.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(other), 1f);
+                h.assertValueEqual(crone.getState(), MatintaState.FIGHTING, "luta");
+                h.assertTrue(crone.getTarget() == other, "alvo = o agressor");
+                h.assertTrue(MatintaVisits.hasDebt(p), "a dívida continua");
+                crone.startFight(p);
+                h.assertTrue(crone.getTarget() == other, "já lutando: o alvo não troca");
+                crone.leave();
+                crone.startFight(p);
+                h.assertValueEqual(crone.getState(), MatintaState.LEAVING, "indo embora: não volta a lutar");
+            } finally {
+                s.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("collector_follows_debtor", h -> {
+            // síncrono (um tick de jogo só): plataformas e velhas que ficassem no mundo por vários ticks cobririam as
+            // colunas e chegariam a 64 blocos das cenas de visita dos testes vizinhos. O tick de verdade da velha é
+            // chamado à mão; o agendador, com a hora passada de fora.
+            Platform home = platform(h, 40);
+            Platform far = platform(h, 140);
+            ServerPlayer p = debtor(h, home);
+            MatintaVisits.registerExtraPlayer(p);
+            try {
+                p.setData(ModAttachments.MATINTA_DEBT_DAY, FAR_DAY - 1);
+                MatintaEntity first = MatintaVisits.collectNow(p, FAR_MORNING).orElseThrow();
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_MORNING).isEmpty(), "uma cobradora só");
+                first.tick();
+                h.assertFalse(first.isRemoved(), "devedor perto: ela fica");
+                h.assertTrue(first.getCollecting() == p, "segue o devedor");
+                Vec3 to = Vec3.atBottomCenterOf(far.a);
+                p.setPos(to.x, to.y, to.z); // teleportado 100 blocos (para cima: a coluna já está carregada)
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_AFTERNOON).isEmpty(), "enquanto a antiga existe, não vem outra");
+                for (int t = 0; t < 100 && !first.isRemoved(); t++) first.tick();
+                h.assertTrue(first.isRemoved(), "a do lugar antigo sumiu");
+                // de tarde: a cobrança começou hoje, então ela ainda reaparece até o anoitecer
+                MatintaEntity again = MatintaVisits.collectNow(p, FAR_AFTERNOON).orElseThrow();
+                double d = again.position().distanceTo(p.position());
+                h.assertTrue(d >= MatintaVisits.COLLECT_MIN && d <= MatintaVisits.COLLECT_MAX, "a 6–10 blocos: " + d);
+                h.assertValueEqual(again.getState(), MatintaState.COLLECTING, "cobrando");
+                h.assertValueEqual(h.getLevel().getEntitiesOfClass(MatintaEntity.class, new AABB(home.a).inflate(16),
+                        m -> !m.isRemoved()).size(), 0, "nenhuma no lugar antigo");
+                // à tarde, num dia em que a cobrança não começou, não aparece
+                p.setData(ModAttachments.MATINTA_COLLECT_DAY, -1L);
+                again.discard();
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_AFTERNOON).isEmpty(), "à tarde não começa");
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_DUSK).isEmpty(), "nem ao anoitecer");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(p);
+                home.clear(h);
+                far.clear(h);
+            }
+            h.succeed();
+        });
+        ModGameTests.test("debt_survives_relog_and_dimension", h -> {
+            Platform s = platform(h, 40);
+            ServerPlayer p = debtor(h, s);
+            MatintaVisits.registerExtraPlayer(p);
+            try {
+                long debt = FAR_DAY - 3;
+                p.setData(ModAttachments.MATINTA_DEBT_DAY, debt);
+                // salvo com o jogador (sair e voltar)
+                var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+                p.saveWithoutId(out);
+                ServerPlayer relogged = TestUtil.player(h, GameType.SURVIVAL, s.rel);
+                relogged.load(TagValueInput.create(ProblemReporter.DISCARDING, h.getLevel().registryAccess(), out.buildResult()));
+                h.assertValueEqual(relogged.getData(ModAttachments.MATINTA_DEBT_DAY), debt, "a dívida voltou com o jogador");
+                // copiado na morte
+                ServerPlayer respawned = TestUtil.player(h, GameType.SURVIVAL, s.rel);
+                net.neoforged.neoforge.attachment.AttachmentInternals.onPlayerClone(
+                        new net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone(respawned, p, true));
+                h.assertValueEqual(respawned.getData(ModAttachments.MATINTA_DEBT_DAY), debt, "a dívida sobrevive à morte");
+                // no Nether de manhã, depois à tarde no Mundo Superior: só a primeira manhã no Mundo Superior cobra
+                h.assertFalse(MatintaVisits.shouldCollect(debt + 1, debt, false, true, false, false), "manhã no Nether");
+                h.assertFalse(MatintaVisits.shouldCollect(debt + 2, debt, false, false, true, false), "tarde no Mundo Superior");
+                h.assertTrue(MatintaVisits.shouldCollect(debt + 3, debt, false, true, true, false), "manhã no Mundo Superior, dias depois");
+                // uma só cobradora por devedor
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_MORNING).isPresent(), "a cobradora veio");
+                h.assertTrue(MatintaVisits.collectNow(p, FAR_MORNING).isEmpty(), "não vem outra");
+                h.assertTrue(MatintaVisits.collectorPresent(p), "há cobradora para ele");
+                h.assertValueEqual(h.getLevel().getEntitiesOfClass(MatintaEntity.class, new AABB(s.a).inflate(16),
+                        m -> !m.isRemoved()).size(), 1, "uma só");
+            } finally {
+                MatintaVisits.unregisterExtraPlayer(p);
+                s.clear(h);
+            }
+            h.succeed();
+        });
+    }
+
+    /** Chão de pedra 21×21 no alto da arena (acima do teto de barreiras), com o jogador em {@code a}. */
+    record Platform(BlockPos a, BlockPos rel, List<BlockPos> placed) {
+        void clear(GameTestHelper h) {
+            for (BlockPos p : placed) h.getLevel().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+            for (MatintaEntity m : h.getLevel().getEntitiesOfClass(MatintaEntity.class, new AABB(a).inflate(20))) m.discard();
+        }
+    }
+
+    static Platform platform(GameTestHelper h, int height) {
+        BlockPos rel = new BlockPos(0, height, 0);
+        BlockPos a = h.absolutePos(rel);
+        List<BlockPos> placed = new ArrayList<>();
+        for (int dx = -10; dx <= 10; dx++) {
+            for (int dz = -10; dz <= 10; dz++) {
+                BlockPos pos = a.offset(dx, -1, dz);
+                h.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+                placed.add(pos);
+            }
+        }
+        return new Platform(a, rel, placed);
+    }
+
+    static int count(ServerPlayer p, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (ItemStack st : p.getInventory().getNonEquipmentItems()) if (st.is(item)) n += st.getCount();
+        return n;
+    }
+
+    /** Jogador em sobrevivência no meio da plataforma, com dívida (o dia não importa: o relógio do teste é outro). */
+    static ServerPlayer debtor(GameTestHelper h, Platform s) {
+        ServerPlayer p = TestUtil.player(h, GameType.SURVIVAL, s.rel);
+        p.setData(ModAttachments.MATINTA_DEBT_DAY, MatintaVisits.today(h.getLevel()));
+        return p;
     }
 
     static void registerVisits() {

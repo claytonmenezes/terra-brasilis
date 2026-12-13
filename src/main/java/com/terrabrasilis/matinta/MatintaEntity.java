@@ -7,6 +7,8 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
+import com.terrabrasilis.matinta.goal.CollectDebtGoal;
+import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,6 +74,9 @@ public class MatintaEntity extends Monster implements GeoEntity {
     private final List<ServerPlayer> visitors = new ArrayList<>();
     private final Set<UUID> hinted = new HashSet<>();
     private int aloneTicks, whistleIn;
+    // cobrança; não é salvo: a velha cobrando não é salva com o chunk
+    private long duskAt = Long.MAX_VALUE;
+    private @Nullable ServerPlayer collecting;
 
     public MatintaEntity(EntityType<? extends MatintaEntity> type, Level level) {
         super(type, level);
@@ -88,6 +93,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new CollectDebtGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12f));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
@@ -132,15 +138,30 @@ public class MatintaEntity extends Monster implements GeoEntity {
         }
     }
 
-    /** Começa a luta contra quem atacou o pássaro (o comportamento da luta é da Task 11); não grava dívida. */
-    public void startFight(LivingEntity target) {
+    /**
+     * Começa a luta (o comportamento da luta é da Task 11); não mexe na dívida. Nada acontece se ela já luta ou vai
+     * embora, ou se o alvo não existe ou morreu.
+     */
+    public void startFight(@Nullable LivingEntity target) {
+        MatintaState state = getState();
+        if (state == MatintaState.FIGHTING || state == MatintaState.LEAVING || target == null || !target.isAlive()) return;
+        collecting = null;
+        getNavigation().stop();
         setState(MatintaState.FIGHTING);
         setTarget(target);
     }
 
-    /** Pousada, clicada com a mão vazia: o jogador promete fumo. Com item na mão ou em outra forma, nada acontece. */
+    /**
+     * Pousada, clicada com a mão vazia: o jogador promete fumo. Cobrando alguém, clicada com o Fumo de Corda na mão
+     * (por qualquer jogador): paga a dívida do devedor. Fora disso, nada acontece.
+     */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (getState() == MatintaState.COLLECTING && hand == InteractionHand.MAIN_HAND && debtor != null
+                && player.getMainHandItem().is(ModItems.ROPE_TOBACCO.get())) {
+            if (player instanceof ServerPlayer sp) MatintaVisits.pay(sp, this);
+            return InteractionResult.SUCCESS;
+        }
         if (getState() != MatintaState.PERCHED || hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
             return super.mobInteract(player, hand);
         }
@@ -148,11 +169,15 @@ public class MatintaEntity extends Monster implements GeoEntity {
         return InteractionResult.SUCCESS;
     }
 
-    /** Dano de jogador no pássaro pousado é provocação: vira luta. */
+    /** Dano de jogador no pássaro pousado ou na velha cobrando é provocação: vira luta contra o agressor. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
-        if (getState() == MatintaState.PERCHED && source.getEntity() instanceof Player attacker && isAlive()) startFight(attacker);
+        MatintaState state = getState();
+        if ((state == MatintaState.PERCHED || state == MatintaState.COLLECTING) && source.getEntity() instanceof Player attacker
+                && isAlive()) {
+            startFight(attacker);
+        }
         return hurt;
     }
 
@@ -197,9 +222,39 @@ public class MatintaEntity extends Monster implements GeoEntity {
         leave();
     }
 
+    /** Quando a velha cobrando desiste de esperar: o primeiro anoitecer depois de ela chegar (hora do relógio). */
+    public void setDuskAt(long clockTime) {
+        this.duskAt = clockTime;
+    }
+
+    /** O devedor que ela está seguindo agora (resolvido a cada tick da cobrança); nulo fora dela. */
+    public @Nullable ServerPlayer getCollecting() {
+        return collecting;
+    }
+
+    /**
+     * Um tick da cobrança, com os fatos de fora: hora do relógio do Mundo Superior e o devedor no jogo (nulo se saiu).
+     * Devedor fora do jogo, em outra dimensão ou a mais de {@link MatintaVisits#COLLECT_LEASH} blocos: ela some (o
+     * agendador a faz reaparecer perto dele). Anoiteceu sem pagamento: luta com o devedor, e a dívida continua.
+     */
+    public void collectingTick(long clockTime, @Nullable ServerPlayer debtorPlayer) {
+        if (getState() != MatintaState.COLLECTING) return;
+        double leash = MatintaVisits.COLLECT_LEASH;
+        if (debtorPlayer == null || debtorPlayer.level() != level() || distanceToSqr(debtorPlayer) > leash * leash) {
+            collecting = null;
+            discard();
+            return;
+        }
+        collecting = debtorPlayer;
+        if (clockTime >= duskAt) startFight(debtorPlayer);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (getState() == MatintaState.COLLECTING && debtor != null && level() instanceof ServerLevel level) {
+            collectingTick(level.getOverworldClockTime(), MatintaVisits.findPlayer(level.getServer(), debtor).orElse(null));
+        }
         if (getState() == MatintaState.PERCHED && level() instanceof ServerLevel level) {
             Player near = level.getNearestPlayer(this, ALONE_RADIUS);
             if (near != null) getLookControl().setLookAt(near, 30f, 30f);

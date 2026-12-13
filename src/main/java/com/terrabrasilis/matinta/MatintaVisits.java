@@ -3,18 +3,23 @@ package com.terrabrasilis.matinta;
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModAttachments;
 import com.terrabrasilis.registry.ModEntities;
+import com.terrabrasilis.registry.ModItems;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -55,6 +60,13 @@ public final class MatintaVisits {
     public static final long NIGHT_START = 13000, NIGHT_END = 23000;
     /** De quantos em quantos ticks o agendador olha cada jogador. */
     public static final int CHECK_INTERVAL = 100;
+    /** Cobrança: a velha aparece a 6–10 blocos do devedor e some se ele ficar a mais de 32. */
+    public static final int COLLECT_MIN = 6, COLLECT_MAX = 10;
+    public static final int COLLECT_LEASH = 32;
+    /** Manhã (a cobrança começa) e anoitecer (sem pagamento, luta), na hora do dia do Mundo Superior. */
+    public static final long MORNING_END = 6000, DUSK = 12000;
+    /** Quantos blocos acima e abaixo do devedor a velha procura chão. */
+    static final int COLLECT_DY = 4;
     /** Até quantos blocos acima de um chão vizinho o poleiro ainda é clicável de lá. */
     static final double MAX_PERCH_RISE = 3;
 
@@ -101,7 +113,11 @@ public final class MatintaVisits {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         long clock = p.level().getOverworldClockTime();
         if (p.getData(ModAttachments.MATINTA_FIRST_DAY) < 0) p.setData(ModAttachments.MATINTA_FIRST_DAY, Math.floorDiv(clock, 24000L));
-        if (p.tickCount % CHECK_INTERVAL != 0 || !isNight(clock)) return;
+        if (p.tickCount % CHECK_INTERVAL != 0) return;
+        if (!isNight(clock)) {
+            if (hasDebt(p)) collectNow(p, clock);
+            return;
+        }
         if (p.getData(ModAttachments.MATINTA_LAST_ROLL_DAY) == Math.floorDiv(clock, 24000L)) return;
         if (p.level().dimension() != Level.OVERWORLD) return;
         rollNight(p, p.getRandom());
@@ -237,6 +253,132 @@ public final class MatintaVisits {
 
     public static boolean hasDebt(ServerPlayer player) {
         return player.getData(ModAttachments.MATINTA_DEBT_DAY) >= 0;
+    }
+
+    // ---- a cobrança ----
+
+    /**
+     * Começa a cobrança agora? Dívida de um dia anterior, sem a marca de fuga (aí volta a bruxa, não a velha), de manhã,
+     * no Mundo Superior e sem outra cobradora (ou luta) já em curso para este devedor.
+     */
+    public static boolean shouldCollect(long day, long debtDay, boolean fled, boolean morning, boolean overworld,
+                                        boolean collectorPresent) {
+        return debtDay >= 0 && day > debtDay && !fled && morning && overworld && !collectorPresent;
+    }
+
+    /**
+     * O agendador da cobrança com a hora passada de fora. "Manhã" é [0, 6000); no dia em que a cobrança já começou,
+     * vale até o anoitecer, para ela reaparecer perto do devedor que se afastou, mudou de dimensão ou saiu e voltou.
+     */
+    public static Optional<MatintaEntity> collectNow(ServerPlayer player, long clockTime) {
+        ServerLevel level = player.level();
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return Optional.empty(); // ela sumiria na hora
+        long day = Math.floorDiv(clockTime, 24000L), time = Math.floorMod(clockTime, 24000L);
+        boolean startedToday = player.getData(ModAttachments.MATINTA_COLLECT_DAY) == day;
+        boolean morning = time < MORNING_END || (startedToday && time < DUSK);
+        long debtDay = player.getData(ModAttachments.MATINTA_DEBT_DAY);
+        boolean fled = player.getData(ModAttachments.MATINTA_DEBT_FLED);
+        boolean overworld = level.dimension() == Level.OVERWORLD;
+        // a busca pela cobradora (entidades) só quando o resto já passou
+        if (!shouldCollect(day, debtDay, fled, morning, overworld, false)) return Optional.empty();
+        if (!shouldCollect(day, debtDay, fled, morning, overworld, collectorPresent(player))) return Optional.empty();
+        return startCollection(player, clockTime);
+    }
+
+    /** Já há uma Matinta cobrando ou lutando com este devedor (em qualquer nível). */
+    public static boolean collectorPresent(ServerPlayer player) {
+        UUID id = player.getUUID();
+        for (ServerLevel level : player.level().getServer().getAllLevels()) {
+            if (!level.getEntities(ModEntities.MATINTA.get(), m -> m.isAlive() && m.getDebtor().filter(id::equals).isPresent()
+                    && (m.getState() == MatintaState.COLLECTING || m.getState() == MatintaState.FIGHTING)).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A velha aparece a 6–10 blocos do devedor, cobrando; vazio se não há chão por perto (tenta de novo depois). */
+    public static Optional<MatintaEntity> startCollection(ServerPlayer player) {
+        return startCollection(player, player.level().getOverworldClockTime());
+    }
+
+    /** {@link #startCollection(ServerPlayer)} com a hora de fora: ela anoitece no primeiro anoitecer depois dela. */
+    public static Optional<MatintaEntity> startCollection(ServerPlayer player, long clockTime) {
+        ServerLevel level = player.level();
+        Optional<BlockPos> spot = findCollectSpot(level, player.position(), player.getRandom());
+        if (spot.isEmpty()) return Optional.empty();
+        MatintaEntity crone = ModEntities.MATINTA.get().create(level, EntitySpawnReason.EVENT);
+        if (crone == null) return Optional.empty();
+        BlockPos pos = spot.get();
+        double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
+        float yaw = (float) (Mth.atan2(player.getZ() - z, player.getX() - x) * Mth.RAD_TO_DEG) - 90f;
+        crone.snapTo(x, y, z, yaw, 0);
+        crone.setYHeadRot(yaw);
+        crone.setYBodyRot(yaw);
+        crone.setState(MatintaState.COLLECTING);
+        crone.setDebtor(player.getUUID());
+        crone.setDuskAt(duskAfter(clockTime));
+        level.addFreshEntity(crone);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 1, z, 12, 0.3, 0.6, 0.3, 0.02);
+        player.setData(ModAttachments.MATINTA_COLLECT_DAY, Math.floorDiv(clockTime, 24000L));
+        return Optional.of(crone);
+    }
+
+    /** O primeiro anoitecer (12000) a partir da hora dada: o de hoje, ou o de amanhã se já passou. */
+    public static long duskAfter(long clockTime) {
+        long day = Math.floorDiv(clockTime, 24000L);
+        return Math.floorMod(clockTime, 24000L) < DUSK ? day * 24000L + DUSK : (day + 1) * 24000L + DUSK;
+    }
+
+    /** Lugar onde um jogador fica de pé (fora d'água) a 6–10 blocos de {@code around}, até 4 acima ou abaixo. */
+    public static Optional<BlockPos> findCollectSpot(ServerLevel level, Vec3 around, RandomSource rng) {
+        List<BlockPos> found = new ArrayList<>();
+        BlockPos c = BlockPos.containing(around);
+        double min2 = (double) COLLECT_MIN * COLLECT_MIN, max2 = (double) COLLECT_MAX * COLLECT_MAX;
+        for (int dx = -COLLECT_MAX; dx <= COLLECT_MAX; dx++) {
+            for (int dz = -COLLECT_MAX; dz <= COLLECT_MAX; dz++) {
+                int x = c.getX() + dx, z = c.getZ() + dz;
+                if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue;
+                for (int dy = COLLECT_DY; dy >= -COLLECT_DY; dy--) {
+                    BlockPos pos = new BlockPos(x, c.getY() + dy, z);
+                    double d2 = around.distanceToSqr(x + 0.5, pos.getY(), z + 0.5);
+                    if (d2 < min2 || d2 > max2) continue;
+                    if (canStand(level, pos) && level.getFluidState(pos).isEmpty()) {
+                        found.add(pos);
+                        break; // o chão mais alto da coluna
+                    }
+                }
+            }
+        }
+        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(rng.nextInt(found.size())));
+    }
+
+    /**
+     * Pagar: quem clicou (o devedor ou qualquer outro) entrega 1 Fumo de Corda e ganha 1 Pena da Matinta (no inventário
+     * ou aos pés); a dívida do devedor acaba, o encontro termina e ela vai embora como pássaro. Se o devedor não está
+     * no jogo (ela some no tick seguinte), nada acontece: o fumo não é gasto sem quitar a dívida.
+     */
+    public static void pay(ServerPlayer payer, MatintaEntity crone) {
+        Optional<ServerPlayer> debtor = crone.getDebtor()
+                .flatMap(id -> id.equals(payer.getUUID()) ? Optional.of(payer) : findPlayer(payer.level().getServer(), id));
+        if (debtor.isEmpty() || crone.getState() != MatintaState.COLLECTING) return;
+        if (!payer.hasInfiniteMaterials()) payer.getMainHandItem().shrink(1);
+        ItemStack feather = new ItemStack(ModItems.MATINTA_FEATHER.get());
+        payer.getInventory().add(feather); // tira do stack o que coube
+        if (!feather.isEmpty()) payer.spawnAtLocation(payer.level(), feather);
+        ServerPlayer d = debtor.get();
+        d.setData(ModAttachments.MATINTA_DEBT_DAY, -1L);
+        d.setData(ModAttachments.MATINTA_DEBT_FLED, false);
+        endEncounter(d);
+        crone.leave();
+    }
+
+    /** O jogador com esse UUID no servidor (ou entre os jogadores falsos dos testes); vazio se não está no jogo. */
+    public static Optional<ServerPlayer> findPlayer(MinecraftServer server, UUID id) {
+        ServerPlayer p = server.getPlayerList().getPlayer(id);
+        if (p != null) return Optional.of(p);
+        for (ServerPlayer e : new ArrayList<>(EXTRA_PLAYERS)) if (!e.isRemoved() && e.getUUID().equals(id)) return Optional.of(e);
+        return Optional.empty();
     }
 
     /** O encontro deste jogador terminou hoje: começa a folga. */

@@ -74,6 +74,13 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> MATINTA_DEBT_FLED = ATTACHMENTS.register(
             "matinta_debt_fled", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("fled")).copyOnDeath().build());
 
+    /**
+     * Matinta: dia em que a cobrança deste devedor começou (-1 = nenhum). Nesse dia ela pode reaparecer perto dele até
+     * o anoitecer mesmo fora da manhã (ele se afastou, mudou de dimensão ou saiu e voltou).
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_COLLECT_DAY = ATTACHMENTS.register(
+            "matinta_collect_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {
