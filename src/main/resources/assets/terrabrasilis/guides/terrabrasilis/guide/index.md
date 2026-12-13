@@ -21,9 +21,9 @@ Brazilian folklore that guard the land, and the elemental powers they can give t
 2. **[The Saci](saci.md)** — the one-legged trickster steals from you. Catch him and he becomes your servant.
 3. **[The Elements](elements.md)** — each element has a gem and a guardian creature. The creature holds the template
    you need to infuse Niobium Steel gear at a smithing table.
-4. **[Fire](fire.md)**, **[Water](water.md)** and **[Forest](mata.md)** — one chapter per element: where the gem is,
+4. **[Fire](fire.md)**, **[Water](water.md)**, **[Forest](mata.md)** and **[Air](air.md)** — one chapter per element: where the gem is,
    how to meet the guardian, how the fight goes and what the powers do.
-5. **[What Comes Next](coming-next.md)** — the fourth element and the witch waiting at the end.
+5. **[What Comes Next](coming-next.md)** — the power of one piece of each element and the witch waiting at the end.
 
 ## Reading this almanac
 
@@ -33,7 +33,7 @@ Brazilian folklore that guard the land, and the elemental powers they can give t
 - Times are given in seconds; one in-game day lasts 20 minutes.
 
 <OptionalSection modId="jei">
-  JEI is installed: it lists every recipe of this mod, including the three infusions.
+  JEI is installed: it lists every recipe of this mod, including the four infusions.
 </OptionalSection>
 
 <OptionalSection modId="jade">

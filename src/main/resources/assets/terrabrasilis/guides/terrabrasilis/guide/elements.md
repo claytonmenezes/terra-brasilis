@@ -15,6 +15,7 @@ creature** that carries the **template** for the infusion.
 | **[Fire](fire.md)**    | <ItemLink id="topaz" />        | Boitatá, the fire serpent | <ItemLink id="boitata_eye" />     |
 | **[Water](water.md)**  | <ItemLink id="tourmaline" />   | Iara, the river siren     | <ItemLink id="iara_comb" />       |
 | **[Forest](mata.md)**  | <ItemLink id="alexandrite" />  | Curupira, the forest keeper | <ItemLink id="curupira_seed" /> |
+| **[Air](air.md)**      | <ItemLink id="opal" />         | Matinta Pereira, the whistling witch | <ItemLink id="matinta_feather" /> |
 
 ## The infusion
 
@@ -43,6 +44,7 @@ one block.
   <Recipe id="boitata_eye_duplication" />
   <Recipe id="iara_comb_duplication" />
   <Recipe id="curupira_seed_duplication" />
+  <Recipe id="matinta_feather_duplication" />
 </Row>
 
 ## Who beats whom
@@ -51,6 +53,8 @@ Elemental **weapons** (sword, axe, Machete) deal **+50% damage** to creatures of
 
 - **Water beats Fire:** blazes, magma cubes, striders, ghasts and the Boitatá.
 - **Forest beats Water:** drowned, guardians, elder guardians and the Iara.
+- **Air beats Forest:** bogged and the Curupira.
+- **Fire beats Air:** phantoms, vexes, breezes and the Matinta.
 
 ## Powers at a glance
 
@@ -59,5 +63,6 @@ Elemental **weapons** (sword, axe, Machete) deal **+50% damage** to creatures of
 | **Fire** | Set the target on fire for 4 s | Smelt what they mine | −20% fire damage | Immune to fire and lava |
 | **Water** | Douse and slow for 3 s | Mine at full speed underwater | +25% swim speed, more breath | Never drown, see underwater |
 | **Forest** | Root the target for 1 s | Axe replants, hoe and shovel grow plants | Feed you under the sun | Regeneration under the sun, immune to poison |
+| **Air** | Throw the target into the air | Bring the drops straight into your inventory | −25% fall damage | No fall damage, double jump |
 
 A full set also protects you from its own guardian: details in each chapter.

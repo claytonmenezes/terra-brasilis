@@ -7,12 +7,7 @@ navigation:
 
 # What Comes Next
 
-The land has four elements, and this almanac still has blank pages.
-
-## The fourth element
-
-They say that on some nights a dark bird lands near the houses and **whistles until dawn**, and that it only goes away
-if someone promises it something. The old folks know who she is, and that she comes back in the morning to collect.
+All four elements are in these pages now, but the almanac still has blank leaves.
 
 ## One piece of each
 

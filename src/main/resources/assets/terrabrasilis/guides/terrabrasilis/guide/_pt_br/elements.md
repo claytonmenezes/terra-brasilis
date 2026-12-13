@@ -15,6 +15,7 @@ O Aço de Nióbio pode guardar o poder de um elemento. Cada elemento tem uma **g
 | **[Fogo](fire.md)**   | <ItemLink id="topaz" />        | Boitatá, a cobra de fogo   | <ItemLink id="boitata_eye" />   |
 | **[Água](water.md)**  | <ItemLink id="tourmaline" />   | Iara, a sereia do rio      | <ItemLink id="iara_comb" />     |
 | **[Mata](mata.md)**   | <ItemLink id="alexandrite" />  | Curupira, o guardião da mata | <ItemLink id="curupira_seed" /> |
+| **[Ar](air.md)**      | <ItemLink id="opal" />         | Matinta Pereira, a bruxa que assobia | <ItemLink id="matinta_feather" /> |
 
 ## A infusão
 
@@ -43,6 +44,7 @@ bloco.
   <Recipe id="boitata_eye_duplication" />
   <Recipe id="iara_comb_duplication" />
   <Recipe id="curupira_seed_duplication" />
+  <Recipe id="matinta_feather_duplication" />
 </Row>
 
 ## Quem vence quem
@@ -51,6 +53,8 @@ As **armas** de um elemento (espada, machado, Facão) dão **+50% de dano** nas 
 
 - **Água vence Fogo:** blazes, cubos de magma, lavagantes, ghasts e o Boitatá.
 - **Mata vence Água:** afogados, guardiões, guardiões anciões e a Iara.
+- **Ar vence Mata:** atolados e o Curupira.
+- **Fogo vence Ar:** phantoms, vexes, breezes e a Matinta.
 
 ## Os poderes num relance
 
@@ -59,5 +63,6 @@ As **armas** de um elemento (espada, machado, Facão) dão **+50% de dano** nas 
 | **Fogo** | Põem fogo no alvo por 4 s | Fundem o que mineram | −20% de dano de fogo | Imune a fogo e lava |
 | **Água** | Apagam e deixam lento por 3 s | Mineram em velocidade normal debaixo d'água | +25% de nado, mais fôlego | Não se afoga, enxerga debaixo d'água |
 | **Mata** | Enraízam o alvo por 1 s | Machado replanta, enxada e pá fazem as plantas crescer | Alimentam você sob o sol | Regeneração sob o sol, imune a veneno |
+| **Ar** | Jogam o alvo para o alto | Trazem os drops direto para o inventário | −25% de dano de queda | Sem dano de queda, pulo duplo |
 
 O set completo também protege você da própria guardiã: os detalhes estão em cada capítulo.
