@@ -69,6 +69,7 @@ public final class ModGameTests {
         OpalTests.register();
         MataPowerTests.register();
         CurupiraTests.register();
+        AirPowerTests.register();
         JadeTests.register();
         GuideTests.register();
         FUNCTIONS.register(modBus);
