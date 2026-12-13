@@ -7,6 +7,7 @@ Itens do Curupira: Semente do Curupira, Cesta de Oferenda, Pegada (bloco fino, d
 """
 import io
 import sys
+import math
 import zipfile
 from pathlib import Path
 
@@ -44,29 +45,34 @@ def vanilla(name):
 GEM = [
     "................",
     "................",
-    ".....oooooo.....",
-    "....ohhllggo....",
-    "...ohWhllggmo...",
-    "..ohhhllggmmdo..",
-    "..ohllggvgmmdo..",
-    "..olllggggmmdo..",
-    "..olggggvmmddo..",
-    "..oggggmmmmddo..",
-    "...ogmmmmmddo...",
-    "....ommmdddo....",
-    ".....oooooo.....",
-    "................",
+    "....oooooooo....",
+    "...ohWhhllggo...",
+    "..ohWhhllggmmo..",
+    ".ohhhlllgggmmdo.",
+    ".odmmggllggmmdo.",
+    ".olhlgmlgmgmddo.",
+    "..olhlgmgmmddo..",
+    "...olhgmgmddo...",
+    "....olgmmddo....",
+    ".....olmddo.....",
+    "......omdo......",
+    ".......oo.......",
     "................",
     "................",
 ]
+assert all(len(r) == 16 for r in GEM) and len(GEM) == 16
 
-CHIP = ["hl.", "lgm", ".md"]
+# minério: lascas de cristal com brilho, sombra e um pixel magenta (a cor que a pedra ganha à noite)
+ORE_P = dict(DAY, N="#c42d5e")
+CHIP_A = [".hW.", "hlgd", "lgmd", ".ddo"]
+CHIP_B = ["hW..", "lgN.", ".gmd", "..do"]
+CHIP_C = [".hW.", "hlNd", "lgmd", ".ddo"]
 
 
 def ore(base):
     img = vanilla(base)
-    for x, y in ((2, 2), (10, 3), (6, 8), (12, 11), (3, 12)):
-        paint(img, CHIP, DAY, x, y)
+    for chip, x, y in ((CHIP_A, 1, 1), (CHIP_C, 10, 2), (CHIP_B, 6, 6), (CHIP_A, 12, 9), (CHIP_B, 2, 10), (CHIP_A, 7, 12)):
+        paint(img, chip, ORE_P, x, y)
     return img
 
 
@@ -173,10 +179,24 @@ def footprint():
 
 
 def root_block():
+    """Raiz do Curupira: terra com raízes grossas atravessando o bloco e veios de brasa que brilham fraco."""
     img = vanilla("rooted_dirt")
     px = img.load()
-    for x, y in ((3, 3), (4, 4), (5, 5), (10, 2), (11, 3), (9, 9), (10, 10), (11, 11), (4, 11), (5, 12)):
-        px[x, y] = hexc("#e0a040")  # veios de raiz que brilham fraco
+    light, mid, dark, ember = hexc("#cfa06a"), hexc("#a47442"), hexc("#5a3a20"), hexc("#ffb040")
+    wave = lambda t, ph: round(2.6 * math.sin(2 * math.pi * t / 16 + ph))   # ondula e emenda entre blocos
+    strands = (
+        [(x, 4 + wave(x, 0)) for x in range(16)],        # raiz deitada
+        [(10 + wave(y, 1.3), y) for y in range(16)],     # raiz em pé
+    )
+    for i, strand in enumerate(strands):
+        for n, (x, y) in enumerate(strand):
+            sx, sy = (x, y + 1) if i == 0 else (x + 1, y)
+            dx, dy = (x, y + 2) if i == 0 else (x + 2, y)
+            px[dx % 16, dy % 16] = dark                       # sombra fina embaixo/à direita
+            px[sx % 16, sy % 16] = mid
+            px[x % 16, y % 16] = light if n % 5 else hexc("#e0b888")
+    for x, y in ((2, 4), (11, 6), (6, 9), (7, 13), (13, 11), (10, 1)):
+        px[x, y] = ember
     return img
 
 
