@@ -87,6 +87,9 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_ORE, "Minério de Opala");
             addItem(ModItems.DEEPSLATE_OPAL_ORE, "Minério de Opala de Ardósia");
             addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
+            addItem(ModItems.FOUR_FORGE, "Forja dos Quatro");
+            add("container.terrabrasilis.four_forge", "Forja dos Quatro");
+            add("lore.terrabrasilis.four_forge", "Funde as quatro versões elementais da mesma peça de armadura, mais um Coração dos Quatro, na peça suprema.");
             addItem(ModItems.TOPAZ, "Topázio");
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
@@ -358,6 +361,9 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_ORE, "Opal Ore");
             addItem(ModItems.DEEPSLATE_OPAL_ORE, "Deepslate Opal Ore");
             addItem(ModItems.OPAL_BLOCK, "Block of Opal");
+            addItem(ModItems.FOUR_FORGE, "Forge of the Four");
+            add("container.terrabrasilis.four_forge", "Forge of the Four");
+            add("lore.terrabrasilis.four_forge", "Fuses the four elemental versions of the same armor piece, plus a Heart of the Four, into the supreme piece.");
             addItem(ModItems.TOPAZ, "Topaz");
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");

@@ -95,6 +95,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.OPAL_ORE.get());
         blocks.createTrivialCube(ModBlocks.DEEPSLATE_OPAL_ORE.get());
         blocks.createTrivialCube(ModBlocks.OPAL_BLOCK.get());
+        blocks.createTrivialCube(ModBlocks.FOUR_FORGE.get());
         items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
         var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();

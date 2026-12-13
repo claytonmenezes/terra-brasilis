@@ -55,6 +55,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(ModTags.Blocks.C_STORAGE_BLOCKS).addTag(ModTags.Blocks.STORAGE_BLOCKS_ALEXANDRITE);
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(key(ModBlocks.OPAL_ORE), key(ModBlocks.DEEPSLATE_OPAL_ORE), key(ModBlocks.OPAL_BLOCK));
         tag(BlockTags.NEEDS_IRON_TOOL).add(key(ModBlocks.OPAL_ORE), key(ModBlocks.DEEPSLATE_OPAL_ORE), key(ModBlocks.OPAL_BLOCK));
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(key(ModBlocks.FOUR_FORGE));
+        tag(BlockTags.NEEDS_IRON_TOOL).add(key(ModBlocks.FOUR_FORGE));
         tag(ModTags.Blocks.ORES_OPAL).add(key(ModBlocks.OPAL_ORE), key(ModBlocks.DEEPSLATE_OPAL_ORE));
         tag(BlockTags.ORES).addTag(ModTags.Blocks.ORES_OPAL);
         tag(ModTags.Blocks.ORES_IN_GROUND_STONE).add(key(ModBlocks.OPAL_ORE));

@@ -53,6 +53,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> OPAL_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.OPAL_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_OPAL_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_OPAL_ORE);
     public static final DeferredItem<BlockItem> OPAL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.OPAL_BLOCK);
+    public static final DeferredItem<BlockItem> FOUR_FORGE = ITEMS.registerSimpleBlockItem(ModBlocks.FOUR_FORGE);
     /** Olho do Boitatá: molde da infusão de fogo na mesa de ferraria. */
     public static final DeferredItem<Item> BOITATA_EYE = ITEMS.registerItem("boitata_eye", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
