@@ -22,6 +22,7 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
     private static final Identifier FIRE_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_fire.png");
     private static final Identifier WATER_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_water.png");
     private static final Identifier MATA_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_mata.png");
+    private static final Identifier AIR_TEXTURE = TerraBrasilis.id("textures/armor/niobium_steel_armor_air.png");
 
     public NiobiumArmorRenderer() {
         super(new DefaultedGeoModel<NiobiumArmorItem>(TerraBrasilis.id("niobium_steel_armor")) {
@@ -38,6 +39,7 @@ public class NiobiumArmorRenderer extends GeoArmorRenderer<NiobiumArmorItem, Hum
                     case FIRE -> FIRE_TEXTURE;
                     case WATER -> WATER_TEXTURE;
                     case MATA -> MATA_TEXTURE;
+                    case AIR -> AIR_TEXTURE;
                 };
             }
         });

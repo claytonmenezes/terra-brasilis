@@ -121,6 +121,45 @@ final class InfusionTests {
             h.assertTrue(out.is(ModItems.CURUPIRA_SEED.get()) && out.getCount() == 2, "1 semente + 7 alexandrita + musgo → 2 sementes");
             h.succeed();
         });
+        ModGameTests.test("air_infusion", h -> {
+            ItemStack base = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            base.enchant(h.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 3);
+            ItemStack out = infuseAir(h, base).orElseThrow(() -> new IllegalStateException("infusão do ar não casou"));
+            h.assertTrue(out.get(ModDataComponents.ELEMENT.get()) == Element.AIR, "resultado deveria ser do ar");
+            h.assertValueEqual(out.getEnchantments().size(), 1, "mantém o encantamento");
+            h.assertValueEqual(out.get(DataComponents.ITEM_NAME), Component.translatable("item.terrabrasilis.niobium_steel_sword.air"),
+                    "nome com o elemento ar");
+            h.succeed();
+        });
+        ModGameTests.test("air_infusion_rejects_elemental_base", h -> {
+            h.assertTrue(infuseAir(h, ElementTests.fire(new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get()))).isEmpty(), "fogo recusado");
+            ItemStack mata = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            mata.set(ModDataComponents.ELEMENT.get(), Element.MATA);
+            h.assertTrue(infuseAir(h, mata).isEmpty(), "mata recusada");
+            h.succeed();
+        });
+        ModGameTests.test("matinta_feather_duplication", h -> {
+            Item o = ModItems.OPAL.get();
+            ItemStack out = RecipeTests.craft(h, 3, 3, o, ModItems.MATINTA_FEATHER.get(), o, o, Items.FEATHER, o, o, o, o)
+                    .orElse(ItemStack.EMPTY);
+            h.assertTrue(out.is(ModItems.MATINTA_FEATHER.get()) && out.getCount() == 2, "1 pena + 7 opalas + pena comum → 2 penas");
+            h.succeed();
+        });
+        ModGameTests.test("mata_creatures_tag", h -> {
+            h.assertTrue(com.terrabrasilis.registry.ModEntities.CURUPIRA.get().builtInRegistryHolder().is(ModTags.Entities.MATA_CREATURES), "curupira");
+            h.assertTrue(net.minecraft.world.entity.EntityTypes.BOGGED.builtInRegistryHolder().is(ModTags.Entities.MATA_CREATURES), "bogged");
+            h.assertFalse(net.minecraft.world.entity.EntityTypes.CREAKING.builtInRegistryHolder().is(ModTags.Entities.MATA_CREATURES), "creaking fica de fora");
+            h.assertFalse(net.minecraft.world.entity.EntityTypes.ZOMBIE.builtInRegistryHolder().is(ModTags.Entities.MATA_CREATURES), "zumbi não");
+            h.succeed();
+        });
+        ModGameTests.test("air_creatures_tag", h -> {
+            for (var type : new net.minecraft.world.entity.EntityType<?>[] {net.minecraft.world.entity.EntityTypes.PHANTOM,
+                    net.minecraft.world.entity.EntityTypes.VEX, net.minecraft.world.entity.EntityTypes.BREEZE}) {
+                h.assertTrue(type.builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES), type + " é criatura do ar");
+            }
+            h.assertFalse(net.minecraft.world.entity.EntityTypes.ZOMBIE.builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES), "zumbi não");
+            h.succeed();
+        });
         ModGameTests.test("water_creatures_tag", h -> {
             for (var type : new net.minecraft.world.entity.EntityType<?>[] {net.minecraft.world.entity.EntityTypes.DROWNED,
                     net.minecraft.world.entity.EntityTypes.GUARDIAN, net.minecraft.world.entity.EntityTypes.ELDER_GUARDIAN,
@@ -135,6 +174,13 @@ final class InfusionTests {
     /** Semente + base + alexandrita na mesa de ferraria. */
     static Optional<ItemStack> infuseMata(GameTestHelper h, ItemStack base) {
         SmithingRecipeInput input = new SmithingRecipeInput(new ItemStack(ModItems.CURUPIRA_SEED.get()), base, new ItemStack(ModItems.ALEXANDRITE.get()));
+        return h.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, h.getLevel())
+                .map(r -> r.value().assemble(input));
+    }
+
+    /** Pena + base + opala na mesa de ferraria. */
+    static Optional<ItemStack> infuseAir(GameTestHelper h, ItemStack base) {
+        SmithingRecipeInput input = new SmithingRecipeInput(new ItemStack(ModItems.MATINTA_FEATHER.get()), base, new ItemStack(ModItems.OPAL.get()));
         return h.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.SMITHING, input, h.getLevel())
                 .map(r -> r.value().assemble(input));
     }

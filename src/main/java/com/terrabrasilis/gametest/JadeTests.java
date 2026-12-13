@@ -162,6 +162,13 @@ final class JadeTests {
             assertKey(h, (Component) arg(lines.get(0), 0), "jade.terrabrasilis.element.mata");
             h.succeed();
         });
+        ModGameTests.test("jade_armor_air", h -> {
+            Zombie z = dressed(h, 1, Element.AIR, Element.AIR, null, null);
+            List<Component> lines = JadeText.armorLines(z);
+            h.assertValueEqual(lines.size(), 1, "2 peças do ar: " + lines);
+            assertKey(h, (Component) arg(lines.get(0), 0), "jade.terrabrasilis.element.air");
+            h.succeed();
+        });
         ModGameTests.test("jade_armor_mixed_elements", h -> {
             Zombie z = dressed(h, 1, Element.FIRE, Element.FIRE, Element.WATER, Element.WATER);
             List<Component> lines = JadeText.armorLines(z);

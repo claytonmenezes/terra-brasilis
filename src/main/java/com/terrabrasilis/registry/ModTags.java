@@ -75,6 +75,11 @@ public final class ModTags {
         /** Criaturas da água: a mata as vence (+50% de dano das armas da mata). */
         public static final TagKey<EntityType<?>> WATER_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("water_creatures"));
 
+        /** Criaturas da mata: o ar as vence (+50% de dano das armas do ar). */
+        public static final TagKey<EntityType<?>> MATA_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("mata_creatures"));
+        /** Criaturas do ar: o fogo as vence (+50% de dano das armas de fogo). */
+        public static final TagKey<EntityType<?>> AIR_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("air_creatures"));
+
         private Entities() {}
     }
 }

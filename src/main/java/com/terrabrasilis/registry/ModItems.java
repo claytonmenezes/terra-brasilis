@@ -61,6 +61,9 @@ public final class ModItems {
     /** Semente do Curupira: molde da infusão da mata na mesa de ferraria. */
     public static final DeferredItem<Item> CURUPIRA_SEED = ITEMS.registerItem("curupira_seed", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
+    /** Pena da Matinta: molde da infusão do ar na mesa de ferraria. */
+    public static final DeferredItem<Item> MATINTA_FEATHER = ITEMS.registerItem("matinta_feather", Item::new,
+            p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     /** Pente da Iara: molde da infusão de água na mesa de ferraria. */
     public static final DeferredItem<Item> IARA_COMB = ITEMS.registerItem("iara_comb", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));

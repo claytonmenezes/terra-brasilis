@@ -88,6 +88,7 @@ public final class JadeText {
                         case FIRE -> ChatFormatting.GOLD;
                         case WATER -> ChatFormatting.AQUA;
                         case MATA -> ChatFormatting.GREEN;
+                        case AIR -> ChatFormatting.AQUA;
                     });
             lines.add(pieces >= 4 ? Component.translatable(P + "armor.full", name)
                     : Component.translatable(P + "armor.pieces", name, pieces));

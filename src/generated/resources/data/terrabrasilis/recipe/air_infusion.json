@@ -1,0 +1,7 @@
+{
+  "type": "terrabrasilis:element_infusion",
+  "addition": "terrabrasilis:opal",
+  "base": "#terrabrasilis:upgradeable/niobium_steel",
+  "element": "air",
+  "template": "terrabrasilis:matinta_feather"
+}

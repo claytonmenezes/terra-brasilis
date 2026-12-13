@@ -25,6 +25,8 @@ public class ModEntityTagsProvider extends EntityTypeTagsProvider {
                 key(EntityTypes.ELDER_GUARDIAN), key(com.terrabrasilis.registry.ModEntities.IARA.get()));
         tag(ModTags.Entities.FIRE_CREATURES).add(key(EntityTypes.BLAZE), key(EntityTypes.MAGMA_CUBE), key(EntityTypes.STRIDER),
                 key(EntityTypes.GHAST), key(ModEntities.BOITATA.get()));
+        tag(ModTags.Entities.MATA_CREATURES).add(key(ModEntities.CURUPIRA.get()), key(EntityTypes.BOGGED));
+        tag(ModTags.Entities.AIR_CREATURES).add(key(EntityTypes.PHANTOM), key(EntityTypes.VEX), key(EntityTypes.BREEZE));
     }
 
     private static ResourceKey<EntityType<?>> key(EntityType<?> type) {

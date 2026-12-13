@@ -28,6 +28,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gema da Mata, das cavernas verdejantes. Verde de dia, vermelha à noite. Com a Semente do Curupira, infunde o Aço de Nióbio.");
             add("lore.terrabrasilis.boitata_eye", "Molde da infusão do Fogo. Cai do Boitatá e pode ser copiado com topázios.");
             add("lore.terrabrasilis.iara_comb", "Molde da infusão da Água. Cai da Iara e pode ser copiado com turmalinas.");
+            add("lore.terrabrasilis.matinta_feather", "Molde da infusão do Ar. Dada pela Matinta Pereira; com uma opala, infunde o Aço de Nióbio com o Ar.");
             add("lore.terrabrasilis.curupira_seed", "Molde da infusão da Mata. O Curupira dá em troca de uma oferenda e pode ser copiada com alexandritas.");
             add("lore.terrabrasilis.offering_basket", "Entregue ao Curupira para ganhar uma semente em paz. Também é comida, mas aí não sobra oferenda.");
             add("lore.terrabrasilis.niobium_steel_sword", "Espada entre o ferro e o diamante. Aceita a infusão de um elemento.");
@@ -99,6 +100,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.element.mata", "Mata");
+            add("jade.terrabrasilis.element.air", "Ar");
             addItem(ModItems.OFFERING_BASKET, "Cesta de Oferenda");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Ovo Gerador do Curupira");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
@@ -106,6 +108,7 @@ public final class ModLangProviders {
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Raiz do Curupira");
             add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
+            addItem(ModItems.MATINTA_FEATHER, "Pena da Matinta");
             add("element.terrabrasilis.mata", "da Mata");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Espada de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Picareta de Aço de Nióbio da Mata");
@@ -117,6 +120,17 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.mata", "Peitoral de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_leggings.mata", "Calças de Aço de Nióbio da Mata");
             add("item.terrabrasilis.niobium_steel_boots.mata", "Botas de Aço de Nióbio da Mata");
+            add("element.terrabrasilis.air", "do Ar");
+            add("item.terrabrasilis.niobium_steel_sword.air", "Espada de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_pickaxe.air", "Picareta de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_axe.air", "Machado de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_shovel.air", "Pá de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_hoe.air", "Enxada de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_machete.air", "Facão de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_helmet.air", "Capacete de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_chestplate.air", "Peitoral de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_leggings.air", "Calças de Aço de Nióbio do Ar");
+            add("item.terrabrasilis.niobium_steel_boots.air", "Botas de Aço de Nióbio do Ar");
             add("jei.terrabrasilis.info.curupira_seed", "Dada pelo Curupira em troca de uma Cesta de Oferenda, ou dropada quando ele é derrotado. "
                     + "Ele mora numa Árvore Oca nas selvas e florestas escuras: as pegadas dele apontam para longe da árvore, então ande "
                     + "contra elas. É o molde da infusão da mata.");
@@ -258,6 +272,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite", "Gem of the Forest, from lush caves. Green by day, red by night. With Curupira's Seed, infuses Niobium Steel.");
             add("lore.terrabrasilis.boitata_eye", "Template for the Fire infusion. Dropped by the Boitatá; can be copied with topaz.");
             add("lore.terrabrasilis.iara_comb", "Template for the Water infusion. Dropped by the Iara; can be copied with tourmaline.");
+            add("lore.terrabrasilis.matinta_feather", "Template for the Air infusion. Given by the Matinta Pereira; with an opal, infuses Niobium Steel with Air.");
             add("lore.terrabrasilis.curupira_seed", "Template for the Forest infusion. The Curupira gives it for an offering; can be copied with alexandrite.");
             add("lore.terrabrasilis.offering_basket", "Give it to the Curupira to earn a seed in peace. It is also food, but then there is no offering left.");
             add("lore.terrabrasilis.niobium_steel_sword", "A sword between iron and diamond. Accepts an elemental infusion.");
@@ -329,6 +344,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.element.mata", "Verdant");
+            add("jade.terrabrasilis.element.air", "Air");
             addItem(ModItems.OFFERING_BASKET, "Offering Basket");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Curupira Spawn Egg");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
@@ -336,6 +352,7 @@ public final class ModLangProviders {
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Curupira's Root");
             add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
+            addItem(ModItems.MATINTA_FEATHER, "Matinta's Feather");
             add("element.terrabrasilis.mata", "Verdant");
             add("item.terrabrasilis.niobium_steel_sword.mata", "Verdant Niobium Steel Sword");
             add("item.terrabrasilis.niobium_steel_pickaxe.mata", "Verdant Niobium Steel Pickaxe");
@@ -347,6 +364,17 @@ public final class ModLangProviders {
             add("item.terrabrasilis.niobium_steel_chestplate.mata", "Verdant Niobium Steel Chestplate");
             add("item.terrabrasilis.niobium_steel_leggings.mata", "Verdant Niobium Steel Leggings");
             add("item.terrabrasilis.niobium_steel_boots.mata", "Verdant Niobium Steel Boots");
+            add("element.terrabrasilis.air", "Aerial");
+            add("item.terrabrasilis.niobium_steel_sword.air", "Aerial Niobium Steel Sword");
+            add("item.terrabrasilis.niobium_steel_pickaxe.air", "Aerial Niobium Steel Pickaxe");
+            add("item.terrabrasilis.niobium_steel_axe.air", "Aerial Niobium Steel Axe");
+            add("item.terrabrasilis.niobium_steel_shovel.air", "Aerial Niobium Steel Shovel");
+            add("item.terrabrasilis.niobium_steel_hoe.air", "Aerial Niobium Steel Hoe");
+            add("item.terrabrasilis.niobium_steel_machete.air", "Aerial Niobium Steel Machete");
+            add("item.terrabrasilis.niobium_steel_helmet.air", "Aerial Niobium Steel Helmet");
+            add("item.terrabrasilis.niobium_steel_chestplate.air", "Aerial Niobium Steel Chestplate");
+            add("item.terrabrasilis.niobium_steel_leggings.air", "Aerial Niobium Steel Leggings");
+            add("item.terrabrasilis.niobium_steel_boots.air", "Aerial Niobium Steel Boots");
             add("jei.terrabrasilis.info.curupira_seed", "Given by the Curupira in exchange for an Offering Basket, or dropped when he is defeated. "
                     + "He lives in a Hollow Tree in jungles and dark forests: his footprints point away from the tree, so walk "
                     + "against them. It is the template for the verdant infusion.");
