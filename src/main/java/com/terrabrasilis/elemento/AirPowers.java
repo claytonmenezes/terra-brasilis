@@ -37,7 +37,8 @@ public final class AirPowers {
     /** Espada, machado e Facão do ar: +50% de dano em criaturas da mata. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isAirWeapon(attacker.getMainHandItem())
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isAirWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))
                 && event.getEntity().getType().builtInRegistryHolder().is(ModTags.Entities.MATA_CREATURES)) {
             event.setAmount(event.getAmount() * MATA_CREATURE_BONUS);
         }
@@ -46,7 +47,8 @@ public final class AirPowers {
     /** Rajada: todo golpe arremessa o alvo (roda depois do empurrão normal do golpe, que zeraria a subida). */
     @SubscribeEvent
     public static void onDamageDealt(LivingDamageEvent.Post event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isAirWeapon(attacker.getMainHandItem())) {
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isAirWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))) {
             launch(event.getEntity(), attacker);
         }
     }
@@ -115,7 +117,7 @@ public final class AirPowers {
      * dormindo. O "uma vez por salto" cada lado controla por conta própria.
      */
     public static boolean canDoubleJump(Player player) {
-        return hasFullSet(player) && !player.onGround() && !player.isInWater() && !player.isInLava() && !player.isPassenger()
+        return hasFullSet(player) && !com.terrabrasilis.suprema.SupremePowers.hasFullSet(player) && !player.onGround() && !player.isInWater() && !player.isInLava() && !player.isPassenger()
                 && !player.isFallFlying() && !player.getAbilities().flying && !player.onClimbable() && !player.isSpectator()
                 && !player.isSleeping();
     }

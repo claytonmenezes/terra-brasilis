@@ -20,8 +20,12 @@ public final class Elements {
         return get(stack) == element;
     }
 
-    /** Quantas peças de armadura vestidas (cabeça, peito, pernas, pés) têm o elemento. */
+    /**
+     * Quantas peças de armadura vestidas (cabeça, peito, pernas, pés) têm o elemento. A Armadura Suprema completa conta
+     * como quatro peças de cada elemento; peças supremas avulsas não contam.
+     */
     public static int countWorn(LivingEntity entity, Element element) {
+        if (com.terrabrasilis.suprema.SupremePowers.hasFullSet(entity)) return 4;
         int n = 0;
         for (EquipmentSlot slot : ARMOR) {
             if (is(entity.getItemBySlot(slot), element)) n++;

@@ -161,18 +161,24 @@ public final class MataPowers {
 
     /** Prende no lugar (sem andar nem pular); chefes só ficam com Lentidão I. */
     public static void root(LivingEntity target, int ticks) {
+        root(target, ticks, true);
+    }
+
+    /** {@code stop} falso: só o efeito, sem zerar a velocidade (o golpe da Suprema também arremessa o alvo). */
+    public static void root(LivingEntity target, int ticks, boolean stop) {
         if (target.getType().builtInRegistryHolder().is(ModTags.Entities.BOSSES)) {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BOSS_SLOW_TICKS, 0));
             return;
         }
         target.addEffect(new MobEffectInstance(ModEffects.ROOTED, ticks, 0));
-        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        if (stop) target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
     }
 
     /** Espada, machado e Facão da mata: +50% de dano em criaturas da água. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isMataWeapon(attacker.getMainHandItem())
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isMataWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))
                 && event.getEntity().getType().builtInRegistryHolder().is(ModTags.Entities.WATER_CREATURES)) {
             event.setAmount(event.getAmount() * WATER_CREATURE_BONUS);
         }
@@ -181,8 +187,9 @@ public final class MataPowers {
     /** Enraizar: o golpe prende o alvo. */
     @SubscribeEvent
     public static void onDamageDealt(LivingDamageEvent.Post event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isMataWeapon(attacker.getMainHandItem())) {
-            root(event.getEntity(), ROOT_TICKS);
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isMataWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))) {
+            root(event.getEntity(), ROOT_TICKS, !com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker));
         }
     }
 

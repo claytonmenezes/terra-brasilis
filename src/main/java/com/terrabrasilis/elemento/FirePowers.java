@@ -29,7 +29,7 @@ public final class FirePowers {
     public static void onDamageDealt(LivingDamageEvent.Post event) {
         if (!(event.getSource().getDirectEntity() instanceof Player attacker)) return;
         ItemStack weapon = attacker.getMainHandItem();
-        if (isFireWeapon(weapon)) {
+        if (isFireWeapon(weapon) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker)) {
             LivingEntity target = event.getEntity();
             target.igniteForSeconds(IGNITE_SECONDS);
         }
@@ -50,7 +50,8 @@ public final class FirePowers {
     /** Espada, machado e Facão de fogo: +50% de dano em criaturas do ar. */
     @SubscribeEvent
     public static void onIncomingHit(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isFireWeapon(attacker.getMainHandItem())
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isFireWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))
                 && event.getEntity().getType().builtInRegistryHolder().is(ModTags.Entities.AIR_CREATURES)) {
             event.setAmount(event.getAmount() * AIR_CREATURE_BONUS);
         }

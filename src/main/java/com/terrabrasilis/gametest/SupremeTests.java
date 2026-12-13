@@ -29,7 +29,17 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityTypes;
+import com.terrabrasilis.elemento.MataPowers;
+import com.terrabrasilis.elemento.WaterPowers;
+import com.terrabrasilis.matinta.MatintaEntity;
+import com.terrabrasilis.registry.ModAttachments;
+import com.terrabrasilis.registry.ModEffects;
+import com.terrabrasilis.registry.ModEntities;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -94,7 +104,161 @@ final class SupremeTests {
         return menu;
     }
 
+    /** Vida que um mob perde com um golpe de um jogador com (ou sem) a Suprema completa. */
+    private static float hitLoss(GameTestHelper h, EntityType<? extends Mob> type, int x, ItemStack weapon, boolean supreme) {
+        Mob mob = h.spawnWithNoFreeWill(type, new BlockPos(x, 1, 2));
+        float before = mob.getHealth();
+        ServerPlayer p = MataPowerTests.attacker(h, x, weapon);
+        if (supreme) dress(p, 4);
+        p.attack(mob);
+        float loss = before - mob.getHealth();
+        mob.discard();
+        return loss;
+    }
+
+    private static ServerPlayer wearer(GameTestHelper h, GameType mode, int pieces) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, mode, new BlockPos(1, 1, 1));
+        dress(p, pieces);
+        SupremePowers.tick(p);
+        return p;
+    }
+
+    private static void registerPowers() {
+        ModGameTests.test("supreme_grants_flight", h -> {
+            ServerPlayer p = wearer(h, GameType.SURVIVAL, 3);
+            h.assertFalse(p.mayFly(), "três peças: sem voo");
+            dress(p, 4);
+            SupremePowers.tick(p);
+            h.assertTrue(p.mayFly(), "quatro peças: voo em sobrevivência");
+            h.assertTrue(p.getAttributeValue(NeoForgeMod.SWIM_SPEED) >= 2.0 - 1e-6, "nado de quatro peças de água");
+            dress(p, 3);
+            SupremePowers.tick(p);
+            h.assertFalse(p.mayFly(), "tirou uma peça: sem voo");
+            h.assertTrue(Math.abs(p.getAttributeValue(NeoForgeMod.SWIM_SPEED) - 1.0) < 1e-6, "o nado volta ao normal");
+            h.succeed();
+        });
+        ModGameTests.test("removing_piece_stops_flight_without_fall_damage", h -> {
+            ServerPlayer p = wearer(h, GameType.SURVIVAL, 4);
+            p.setPos(p.getX(), p.getY() + 10, p.getZ());
+            p.setOnGround(false);
+            p.getAbilities().flying = true;
+            dress(p, 3);
+            SupremePowers.tick(p);
+            h.assertFalse(p.getAbilities().flying, "o voo acaba na hora");
+            float before = p.getHealth();
+            p.causeFallDamage(30.0, 1.0f, p.damageSources().fall());
+            h.assertValueEqual(p.getHealth(), before, "a queda logo depois de perder o voo não fere");
+            p.causeFallDamage(30.0, 1.0f, p.damageSources().fall());
+            h.assertTrue(p.getHealth() < before, "a queda seguinte fere normalmente");
+            h.succeed();
+        });
+        ModGameTests.test("creative_player_keeps_flight_without_armor", h -> {
+            ServerPlayer p = wearer(h, GameType.CREATIVE, 4);
+            p.getAbilities().flying = true;
+            dress(p, 0);
+            SupremePowers.tick(p);
+            h.assertTrue(p.mayFly(), "criativo continua podendo voar");
+            h.assertTrue(p.getAbilities().flying, "e continua voando");
+            h.assertFalse(p.getData(ModAttachments.SUPREME_SAFE_FALL), "sem queda protegida pendente");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_counts_as_four_of_each_element", h -> {
+            ServerPlayer p = wearer(h, GameType.SURVIVAL, 4);
+            for (Element e : Element.values()) h.assertValueEqual(Elements.countWorn(p, e), 4, "conta como quatro peças de " + e);
+            h.assertTrue(WaterPowers.hasFullWaterSet(p), "vale como set de água contra a Iara");
+            h.assertTrue(MataPowers.hasFullMataSet(p), "vale como set da mata contra o Curupira");
+            h.assertTrue(AirPowers.hasFullSet(p), "vale como set do ar contra a Matinta");
+            dress(p, 3);
+            h.assertValueEqual(Elements.countWorn(p, Element.WATER), 0, "três supremas não contam como água");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_immune_to_fire_and_fall", h -> {
+            ServerPlayer p = wearer(h, GameType.SURVIVAL, 4);
+            float before = p.getHealth();
+            p.hurtServer(h.getLevel(), p.damageSources().lava(), 4f);
+            h.assertValueEqual(p.getHealth(), before, "lava não fere");
+            p.causeFallDamage(30.0, 1.0f, p.damageSources().fall());
+            h.assertValueEqual(p.getHealth(), before, "queda não fere");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_has_no_double_jump", h -> {
+            ServerPlayer p = wearer(h, GameType.SURVIVAL, 4);
+            p.setPos(p.getX(), p.getY() + 5, p.getZ());
+            p.setOnGround(false);
+            h.assertFalse(AirPowers.canDoubleJump(p), "a Suprema voa: sem pulo duplo");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_fist_applies_four_effects", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+            ServerPlayer p = MataPowerTests.attacker(h, 2, ItemStack.EMPTY);
+            dress(p, 4);
+            p.attack(z);
+            h.assertTrue(z.getRemainingFireTicks() > 0, "em chamas");
+            h.assertTrue(z.hasEffect(MobEffects.SLOWNESS), "lento");
+            h.assertTrue(z.hasEffect(ModEffects.ROOTED), "enraizado");
+            h.assertTrue(z.getDeltaMovement().y > 0.5, "arremessado para o alto");
+            h.succeed();
+        });
+        ModGameTests.test("plain_fist_applies_nothing", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+            ServerPlayer p = MataPowerTests.attacker(h, 2, ItemStack.EMPTY);
+            dress(p, 3);
+            p.attack(z);
+            h.assertTrue(z.getRemainingFireTicks() <= 0 && !z.hasEffect(MobEffects.SLOWNESS) && !z.hasEffect(ModEffects.ROOTED),
+                    "três peças: golpe comum");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_with_water_sword_still_burns", h -> {
+            Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+            ItemStack sword = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            sword.set(ModDataComponents.ELEMENT.get(), Element.WATER);
+            ServerPlayer p = MataPowerTests.attacker(h, 2, sword);
+            dress(p, 4);
+            p.attack(z);
+            h.assertTrue(z.getRemainingFireTicks() > 0, "a espada de água não apaga o fogo do próprio golpe");
+            h.assertValueEqual(z.getEffect(MobEffects.SLOWNESS).getAmplifier(), 0, "uma só lentidão, nível I");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_bonus_on_element_creatures", h -> {
+            ItemStack sword = new ItemStack(Items.IRON_SWORD);
+            float plain = hitLoss(h, EntityTypes.BLAZE, 2, sword.copy(), false);
+            float supreme = hitLoss(h, EntityTypes.BLAZE, 2, sword.copy(), true);
+            h.assertTrue(Math.abs(supreme / plain - 1.5f) < 0.01f, "blaze: +50% (" + plain + " → " + supreme + ")");
+            float pig0 = hitLoss(h, EntityTypes.PIG, 2, sword.copy(), false);
+            float pig1 = hitLoss(h, EntityTypes.PIG, 2, sword.copy(), true);
+            h.assertValueEqual(pig1, pig0, "porco: sem bônus");
+            h.succeed();
+        });
+        ModGameTests.test("supreme_bonus_does_not_stack_with_weapon_bonus", h -> {
+            ItemStack water = new ItemStack(ModItems.NIOBIUM_STEEL_SWORD.get());
+            water.set(ModDataComponents.ELEMENT.get(), Element.WATER);
+            float weapon = hitLoss(h, EntityTypes.BLAZE, 2, water.copy(), false);
+            float both = hitLoss(h, EntityTypes.BLAZE, 2, water.copy(), true);
+            h.assertValueEqual(both, weapon, "espada de água + Suprema num blaze: um só +50%");
+            h.succeed();
+        });
+        ModGameTests.test("guardian_damage_halved", h -> {
+            MatintaEntity matinta = h.spawnWithNoFreeWill(ModEntities.MATINTA.get(), new BlockPos(3, 1, 3));
+            Zombie zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+            ServerPlayer a = wearer(h, GameType.SURVIVAL, 4), b = wearer(h, GameType.SURVIVAL, 4), c = wearer(h, GameType.SURVIVAL, 3);
+            a.hurtServer(h.getLevel(), a.damageSources().mobAttack(zombie), 12f);
+            b.hurtServer(h.getLevel(), b.damageSources().mobAttack(matinta), 12f);
+            float fromZombie = a.getMaxHealth() - a.getHealth(), fromGuardian = b.getMaxHealth() - b.getHealth();
+            matinta.discard();
+            h.assertTrue(fromZombie > 0, "o zumbi fere (" + fromZombie + ")");
+            h.assertTrue(Math.abs(fromGuardian / fromZombie - 0.5f) < 0.01f, "a guardiã dá metade (" + fromZombie + " → " + fromGuardian + ")");
+            MatintaEntity m2 = h.spawnWithNoFreeWill(ModEntities.MATINTA.get(), new BlockPos(3, 1, 3));
+            ServerPlayer d = wearer(h, GameType.SURVIVAL, 3);
+            c.hurtServer(h.getLevel(), c.damageSources().mobAttack(zombie), 12f);
+            d.hurtServer(h.getLevel(), d.damageSources().mobAttack(m2), 12f);
+            m2.discard();
+            h.assertValueEqual(d.getHealth(), c.getHealth(), "três peças: a guardiã fere igual a qualquer um");
+            h.succeed();
+        });
+    }
+
     static void register() {
+        registerPowers();
         ModGameTests.test("forge_four_helmets_make_supreme_helmet", h -> {
             for (int i = 0; i < 4; i++) {
                 ItemStack out = FourForge.result(four(i), heart());
