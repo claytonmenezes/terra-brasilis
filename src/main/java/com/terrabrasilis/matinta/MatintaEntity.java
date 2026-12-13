@@ -22,7 +22,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -126,6 +130,30 @@ public class MatintaEntity extends Monster implements GeoEntity {
             level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.5, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
             playSound(ModSounds.MATINTA_WIND.get(), 1f, 1f);
         }
+    }
+
+    /** Começa a luta contra quem atacou o pássaro (o comportamento da luta é da Task 11); não grava dívida. */
+    public void startFight(LivingEntity target) {
+        setState(MatintaState.FIGHTING);
+        setTarget(target);
+    }
+
+    /** Pousada, clicada com a mão vazia: o jogador promete fumo. Com item na mão ou em outra forma, nada acontece. */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (getState() != MatintaState.PERCHED || hand != InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty()) {
+            return super.mobInteract(player, hand);
+        }
+        if (player instanceof ServerPlayer sp) MatintaVisits.promise(sp, this);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Dano de jogador no pássaro pousado é provocação: vira luta. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (getState() == MatintaState.PERCHED && source.getEntity() instanceof Player attacker && isAlive()) startFight(attacker);
+        return hurt;
     }
 
     /** Jogadores do grupo visitado nesta visita (o encontro termina para eles quando ela vai embora sozinha). */

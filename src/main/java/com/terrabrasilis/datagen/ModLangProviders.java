@@ -229,6 +229,7 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.matinta.screech", "Matinta grita");
             add("subtitles.terrabrasilis.matinta.wind", "Rajada de vento da Matinta");
             add("message.terrabrasilis.matinta.cannot_sleep", "O assobio da Matinta não deixa você dormir");
+            add("message.terrabrasilis.matinta.promise", "Amanhã venha buscar seu Fumo de Corda");
             add("message.terrabrasilis.matinta.hint", "Dizem que ela só vai embora se alguém prometer fumo: chegue perto e clique nela com a mão vazia");
             // páginas de informação do JEI (como conseguir o que não tem receita)
             add("jei.terrabrasilis.info.boitata_eye", "Cai do Boitatá derrotado (1 a 2 olhos). O Boitatá surge à noite numa floresta "
@@ -482,6 +483,7 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.matinta.screech", "Matinta screeches");
             add("subtitles.terrabrasilis.matinta.wind", "Matinta's gust of wind");
             add("message.terrabrasilis.matinta.cannot_sleep", "The Matinta's whistle won't let you sleep");
+            add("message.terrabrasilis.matinta.promise", "Tomorrow, come collect your Rope Tobacco");
             add("message.terrabrasilis.matinta.hint", "They say she only leaves if someone promises her tobacco: go up to her and click her with an empty hand");
             // JEI info pages (how to get items that have no recipe)
             add("jei.terrabrasilis.info.boitata_eye", "Dropped by a defeated Boitatá (1 to 2 eyes). The Boitatá rises at night in a "

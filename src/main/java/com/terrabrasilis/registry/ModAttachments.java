@@ -67,6 +67,13 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_LAST_ROLL_DAY = ATTACHMENTS.register(
             "matinta_last_roll_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
 
+    /** Matinta: dia (do Mundo Superior) em que o jogador prometeu o fumo; -1 = sem dívida. Só acaba pagando ou com a morte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_DEBT_DAY = ATTACHMENTS.register(
+            "matinta_debt_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+    /** Matinta: o devedor fugiu da luta com a dívida; a bruxa volta na noite seguinte (Tasks 10-11). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> MATINTA_DEBT_FLED = ATTACHMENTS.register(
+            "matinta_debt_fled", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("fled")).copyOnDeath().build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {

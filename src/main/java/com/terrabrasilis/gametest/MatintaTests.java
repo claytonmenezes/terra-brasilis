@@ -53,6 +53,7 @@ final class MatintaTests {
     static void register() {
         // as visitas primeiro: são síncronas e precisam de nenhuma outra Matinta por perto (as dos testes de baixo ficam)
         registerVisits();
+        registerPromise();
         ModGameTests.test("matinta_egg_spawns_collecting", h -> {
             BlockPos ground = new BlockPos(3, 0, 3);
             h.setBlock(ground, Blocks.STONE);
@@ -122,6 +123,72 @@ final class MatintaTests {
 
     /** Hora (relógio do Mundo Superior) de meia-noite e de manhã, para os fatos passados ao pássaro. */
     static final long MIDNIGHT = 18000, MORNING = 24000 + 1000;
+
+
+    static final net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> ROPE_TOBACCO_RECIPE =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("terrabrasilis", "rope_tobacco"));
+
+    static void registerPromise() {
+        ModGameTests.test("promise_with_empty_hand", h -> {
+            Scene s = scene(h);
+            ServerPlayer p = visitor(h, s, true);
+            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            MatintaEntity bird = birds(h, s).getFirst();
+            h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida antes");
+            h.assertFalse(p.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "receita ainda desconhecida");
+            h.assertTrue(p.getMainHandItem().isEmpty(), "mão vazia");
+            h.assertTrue(bird.interact(p, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "o clique valeu");
+            h.assertValueEqual(p.getData(ModAttachments.MATINTA_DEBT_DAY), MatintaVisits.today(h.getLevel()), "dívida do dia");
+            h.assertTrue(MatintaVisits.hasDebt(p), "tem dívida");
+            h.assertTrue(p.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "aprendeu o Fumo de Corda");
+            h.assertValueEqual(bird.getState(), MatintaState.LEAVING, "o pássaro vai embora");
+            h.assertTrue(MatintaVisits.sleepBlocker(h.getLevel(), s.bed).isEmpty(), "a cama está livre");
+            h.assertTrue(trySleep(p, s.bed) == null, "pode dormir");
+            s.clear(h);
+            h.succeed();
+        });
+        ModGameTests.test("promise_needs_empty_hand", h -> {
+            Scene s = scene(h);
+            ServerPlayer p = visitor(h, s, true);
+            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            MatintaEntity bird = birds(h, s).getFirst();
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.STICK));
+            h.assertFalse(bird.interact(p, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "com item na mão passa direto");
+            h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida");
+            h.assertFalse(p.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "sem receita");
+            h.assertValueEqual(bird.getState(), MatintaState.PERCHED, "continua pousado");
+            s.clear(h);
+            h.succeed();
+        });
+        ModGameTests.test("promise_debt_only_clicker", h -> {
+            Scene s = scene(h);
+            ServerPlayer a = visitor(h, s, true);
+            ServerPlayer b = visitor(h, s, true);
+            h.assertTrue(MatintaVisits.rollNight(a, always()), "o pássaro veio");
+            MatintaEntity bird = birds(h, s).getFirst();
+            h.assertTrue(bird.interact(a, InteractionHand.MAIN_HAND, bird.position()).consumesAction(), "a prometeu");
+            h.assertTrue(MatintaVisits.hasDebt(a), "a deve");
+            h.assertFalse(MatintaVisits.hasDebt(b), "b não deve");
+            h.assertFalse(b.getRecipeBook().contains(ROPE_TOBACCO_RECIPE), "b não aprendeu a receita");
+            s.clear(h);
+            h.succeed();
+        });
+        ModGameTests.test("attacking_bird_starts_fight", h -> {
+            Scene s = scene(h);
+            ServerPlayer p = visitor(h, s, true);
+            h.assertTrue(MatintaVisits.rollNight(p, always()), "o pássaro veio");
+            MatintaEntity bird = birds(h, s).getFirst();
+            bird.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 1f);
+            h.assertValueEqual(bird.getState(), MatintaState.PERCHED, "dano que não é de jogador não luta");
+            bird.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1f);
+            h.assertValueEqual(bird.getState(), MatintaState.FIGHTING, "luta");
+            h.assertTrue(bird.getTarget() == p, "alvo = o agressor");
+            h.assertFalse(MatintaVisits.hasDebt(p), "sem dívida");
+            s.clear(h);
+            h.succeed();
+        });
+    }
 
     static void registerVisits() {
         ModGameTests.test("visit_chance_grows", h -> {

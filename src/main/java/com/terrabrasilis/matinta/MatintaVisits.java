@@ -11,7 +11,10 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -57,6 +60,7 @@ public final class MatintaVisits {
 
     public static final String MSG_CANNOT_SLEEP = "message.terrabrasilis.matinta.cannot_sleep";
     public static final String MSG_HINT = "message.terrabrasilis.matinta.hint";
+    public static final String MSG_PROMISE = "message.terrabrasilis.matinta.promise";
 
     /** Jogadores falsos dos testes (não entram na lista do nível). */
     private static final Set<ServerPlayer> EXTRA_PLAYERS = Collections.newSetFromMap(new WeakHashMap<>());
@@ -217,6 +221,22 @@ public final class MatintaVisits {
         // o amanhecer cai no mesmo dia da noite, então o endVisit grava o mesmo valor
         for (ServerPlayer m : group) endEncounter(m);
         return Optional.of(bird);
+    }
+
+    /**
+     * A promessa: só quem clicou fica devendo (dia de hoje; quem já devia só atualiza o dia), aprende a receita do Fumo
+     * de Corda e o pássaro vai embora, o que libera as camas de todos.
+     */
+    public static void promise(ServerPlayer player, MatintaEntity bird) {
+        player.setData(ModAttachments.MATINTA_DEBT_DAY, today(player.level()));
+        player.sendSystemMessage(Component.translatable(MSG_PROMISE));
+        ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, TerraBrasilis.id("rope_tobacco"));
+        player.level().getServer().getRecipeManager().byKey(key).ifPresent(r -> player.awardRecipes(List.of(r)));
+        bird.leave();
+    }
+
+    public static boolean hasDebt(ServerPlayer player) {
+        return player.getData(ModAttachments.MATINTA_DEBT_DAY) >= 0;
     }
 
     /** O encontro deste jogador terminou hoje: começa a folga. */
