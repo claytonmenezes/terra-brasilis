@@ -90,6 +90,10 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.DEEPSLATE_ALEXANDRITE_ORE.get());
         blocks.createTrivialCube(ModBlocks.ALEXANDRITE_BLOCK.get());
         alexandriteByTime(items);
+        blocks.createTrivialCube(ModBlocks.OPAL_ORE.get());
+        blocks.createTrivialCube(ModBlocks.DEEPSLATE_OPAL_ORE.get());
+        blocks.createTrivialCube(ModBlocks.OPAL_BLOCK.get());
+        items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
         var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
         var footprintModel = ModelTemplates.CARPET.create(footprint, TextureMapping.wool(footprint), blocks.modelOutput);

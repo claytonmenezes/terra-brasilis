@@ -10,6 +10,9 @@
     "terrabrasilis:alexandrite_ore",
     "terrabrasilis:deepslate_alexandrite_ore",
     "terrabrasilis:alexandrite_block",
+    "terrabrasilis:opal_ore",
+    "terrabrasilis:deepslate_opal_ore",
+    "terrabrasilis:opal_block",
     "terrabrasilis:tourmaline_block"
   ]
 }

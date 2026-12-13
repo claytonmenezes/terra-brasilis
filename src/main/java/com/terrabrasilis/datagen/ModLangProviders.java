@@ -57,6 +57,10 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite_ore", "Só nas cavernas verdejantes. Picareta de ferro ou melhor.");
             add("lore.terrabrasilis.deepslate_alexandrite_ore", "Alexandrita na ardósia profunda das cavernas verdejantes.");
             add("lore.terrabrasilis.alexandrite_block", "Nove alexandritas guardadas num bloco. No inventário, muda de cor com a hora.");
+            add("lore.terrabrasilis.opal", "Gema do Ar, das savanas e dos badlands. Com a Pena da Matinta, infunde o Aço de Nióbio.");
+            add("lore.terrabrasilis.opal_ore", "Só nas savanas e nos badlands. Picareta de ferro ou melhor.");
+            add("lore.terrabrasilis.deepslate_opal_ore", "Opala na ardósia profunda das savanas e dos badlands.");
+            add("lore.terrabrasilis.opal_block", "Nove opalas guardadas num bloco.");
             add("lore.terrabrasilis.curupira_footprint", "Aponta para longe da Árvore Oca. Ande contra as pegadas para achar o Curupira.");
             add("lore.terrabrasilis.curupira_root", "O lar do Curupira, dentro da Árvore Oca. Não quebra.");
             add("lore.terrabrasilis.lava_crust", "Lava endurecida pelas botas da Água. Racha e volta a ser lava em poucos segundos.");
@@ -72,6 +76,10 @@ public final class ModLangProviders {
             addItem(ModItems.ALEXANDRITE_ORE, "Minério de Alexandrita");
             addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Minério de Alexandrita de Ardósia Profunda");
             addItem(ModItems.ALEXANDRITE_BLOCK, "Bloco de Alexandrita");
+            addItem(ModItems.OPAL, "Opala");
+            addItem(ModItems.OPAL_ORE, "Minério de Opala");
+            addItem(ModItems.DEEPSLATE_OPAL_ORE, "Minério de Opala de Ardósia");
+            addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
             addItem(ModItems.TOPAZ, "Topázio");
             addItem(ModItems.TOPAZ_ORE, "Rocha com Topázio");
             addItem(ModItems.TOPAZ_CLUSTER, "Cristal de Topázio");
@@ -279,6 +287,10 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.alexandrite_ore", "Only in lush caves. Iron pickaxe or better.");
             add("lore.terrabrasilis.deepslate_alexandrite_ore", "Alexandrite in the deepslate of lush caves.");
             add("lore.terrabrasilis.alexandrite_block", "Nine alexandrite stored as a block. In the inventory it changes color with the time of day.");
+            add("lore.terrabrasilis.opal", "Gem of Air, from savannas and badlands. With the Matinta's Feather, infuses Niobium Steel.");
+            add("lore.terrabrasilis.opal_ore", "Only in savannas and badlands. Iron pickaxe or better.");
+            add("lore.terrabrasilis.deepslate_opal_ore", "Opal in the deepslate of savannas and badlands.");
+            add("lore.terrabrasilis.opal_block", "Nine opals stored as a block.");
             add("lore.terrabrasilis.curupira_footprint", "Points away from the Hollow Tree. Walk against the footprints to find the Curupira.");
             add("lore.terrabrasilis.curupira_root", "The Curupira's home, inside the Hollow Tree. Cannot be broken.");
             add("lore.terrabrasilis.lava_crust", "Lava hardened by Water boots. It cracks and turns back into lava within seconds.");
@@ -294,6 +306,10 @@ public final class ModLangProviders {
             addItem(ModItems.ALEXANDRITE_ORE, "Alexandrite Ore");
             addItem(ModItems.DEEPSLATE_ALEXANDRITE_ORE, "Deepslate Alexandrite Ore");
             addItem(ModItems.ALEXANDRITE_BLOCK, "Block of Alexandrite");
+            addItem(ModItems.OPAL, "Opal");
+            addItem(ModItems.OPAL_ORE, "Opal Ore");
+            addItem(ModItems.DEEPSLATE_OPAL_ORE, "Deepslate Opal Ore");
+            addItem(ModItems.OPAL_BLOCK, "Block of Opal");
             addItem(ModItems.TOPAZ, "Topaz");
             addItem(ModItems.TOPAZ_ORE, "Topaz Ore");
             addItem(ModItems.TOPAZ_CLUSTER, "Topaz Cluster");

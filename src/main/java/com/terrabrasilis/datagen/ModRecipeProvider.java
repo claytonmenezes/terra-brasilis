@@ -52,6 +52,7 @@ public class ModRecipeProvider extends RecipeProvider {
         storage(ModItems.NIOBIUM_STEEL_INGOT.get(), ModItems.NIOBIUM_STEEL_BLOCK.get());
         storage(ModItems.TOPAZ.get(), ModItems.TOPAZ_BLOCK.get());
         storage(ModItems.ALEXANDRITE.get(), ModItems.ALEXANDRITE_BLOCK.get());
+        storage(ModItems.OPAL.get(), ModItems.OPAL_BLOCK.get());
         storage(ModItems.TOURMALINE.get(), ModItems.TOURMALINE_BLOCK.get());
     }
 

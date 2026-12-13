@@ -24,6 +24,8 @@ public final class ModTags {
         public static final TagKey<Block> STORAGE_BLOCKS_TOPAZ = common("storage_blocks/topaz");
         public static final TagKey<Block> ORES_ALEXANDRITE = common("ores/alexandrite");
         public static final TagKey<Block> STORAGE_BLOCKS_ALEXANDRITE = common("storage_blocks/alexandrite");
+        public static final TagKey<Block> ORES_OPAL = common("ores/opal");
+        public static final TagKey<Block> STORAGE_BLOCKS_OPAL = common("storage_blocks/opal");
         public static final TagKey<Block> STORAGE_BLOCKS_TOURMALINE = common("storage_blocks/tourmaline");
 
         private Blocks() {}
@@ -52,6 +54,9 @@ public final class ModTags {
         public static final TagKey<Item> GEMS_ALEXANDRITE = common("gems/alexandrite");
         public static final TagKey<Item> ORES_ALEXANDRITE = common("ores/alexandrite");
         public static final TagKey<Item> STORAGE_BLOCKS_ALEXANDRITE = common("storage_blocks/alexandrite");
+        public static final TagKey<Item> GEMS_OPAL = common("gems/opal");
+        public static final TagKey<Item> ORES_OPAL = common("ores/opal");
+        public static final TagKey<Item> STORAGE_BLOCKS_OPAL = common("storage_blocks/opal");
         public static final TagKey<Item> GEMS_TOURMALINE = common("gems/tourmaline");
         public static final TagKey<Item> STORAGE_BLOCKS_TOURMALINE = common("storage_blocks/tourmaline");
 

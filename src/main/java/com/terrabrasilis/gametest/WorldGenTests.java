@@ -19,6 +19,8 @@ final class WorldGenTests {
             var modifiers = access.lookupOrThrow(NeoForgeRegistries.Keys.BIOME_MODIFIERS);
             h.assertTrue(modifiers.get(ModWorldGen.ADD_NIOBIUM_ORE).isPresent(), "biome modifier global ausente");
             h.assertTrue(modifiers.get(ModWorldGen.ADD_NIOBIUM_ORE_SAVANNA).isPresent(), "biome modifier da savana ausente");
+            h.assertTrue(placed.get(ModWorldGen.OPAL_ORE_PLACED).isPresent(), "placed feature da opala ausente");
+            h.assertTrue(modifiers.get(ModWorldGen.ADD_OPAL_ORE).isPresent(), "biome modifier da opala ausente");
             h.succeed();
         });
         ModGameTests.test("topaz_only_in_mountains", h -> {

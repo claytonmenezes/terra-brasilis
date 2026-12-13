@@ -70,6 +70,16 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> ALEXANDRITE_BLOCK = BLOCKS.registerSimpleBlock("alexandrite_block",
             p -> p.mapColor(MapColor.COLOR_GREEN).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
 
+    /** Opala: minério dos biomas secos (savanas e badlands); picareta de ferro. */
+    public static final DeferredBlock<Block> OPAL_ORE = BLOCKS.registerSimpleBlock("opal_ore",
+            p -> p.mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(3.0f, 3.0f));
+    public static final DeferredBlock<Block> DEEPSLATE_OPAL_ORE = BLOCKS.registerSimpleBlock("deepslate_opal_ore",
+            p -> p.mapColor(MapColor.DEEPSLATE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().strength(4.5f, 3.0f).sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> OPAL_BLOCK = BLOCKS.registerSimpleBlock("opal_block",
+            p -> p.mapColor(MapColor.QUARTZ).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
+
     /** Pegada do Curupira: aponta para longe da árvore dele; sem colisão, quebra na hora, não dropa. */
     public static final DeferredBlock<CurupiraFootprintBlock> CURUPIRA_FOOTPRINT = BLOCKS.registerBlock("curupira_footprint",
             CurupiraFootprintBlock::new, p -> p.mapColor(MapColor.DIRT).noCollision().instabreak().sound(SoundType.ROOTED_DIRT)

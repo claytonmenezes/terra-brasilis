@@ -2,6 +2,7 @@
   "values": [
     "#c:gems/topaz",
     "#c:gems/alexandrite",
+    "#c:gems/opal",
     "#c:gems/tourmaline"
   ]
 }

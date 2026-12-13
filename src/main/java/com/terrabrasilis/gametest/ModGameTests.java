@@ -66,6 +66,7 @@ public final class ModGameTests {
         WaterPowerTests.register();
         IaraTests.register();
         AlexandriteTests.register();
+        OpalTests.register();
         MataPowerTests.register();
         CurupiraTests.register();
         JadeTests.register();
