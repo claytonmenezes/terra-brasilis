@@ -1,373 +1,227 @@
-"""Gera a armadura 3D de aço de nióbio (GeckoLib): o .geo.json e a textura 64x64 pintada face a face.
+"""Gera a armadura 3D de Aço de Nióbio (GeckoLib): o .geo.json e a textura pintada.
 
-Uso: python3 art/gen_armor.py [--preview saida.png]
-
-Geometria no estilo vanilla (um cubo por parte, UV em "caixa" como uma skin), com os ossos do
-GeckoLib. A textura é desenhada à mão por face: frisos anodizados que CONTORNAM as placas (com
-sombra embaixo, para parecer gravado), juntas escuras entre as placas e viseira em forma de máscara.
-Como o layout é de skin, a textura também pode ser editada à mão no Blockbench (modo Paint).
-
-Letras dos desenhos:
-  .  aço (granulado)        h  brilho        s  sombra        #  junta escura
-  L  friso anodizado (azul -> roxo conforme a posição)          D  sombra do friso
-  k  vazio da viseira (transparente: o rosto do jogador aparece)       g  gema          G  gema escura
+Uso: python3 art/gen_armor.py   (depois rode gen_fire_variants.py, gen_water_variants.py e gen_mata_variants.py)
+Estilo: cubos com muito detalhe (art/modelkit.py), 2 px por unidade. Aço polido azulado em placas sobrepostas,
+frisos anodizados que passam do azul ao roxo (a marca do nióbio) e gemas ciano.
+  - elmo: casco, guarda-nuca, proteções de bochecha e barra nasal deixando o rosto à mostra em T, crista
+    anodizada em degraus e duas aletas varridas para trás nas têmporas;
+  - peitoral: placas de peito, abdômen em lâminas, gola alta, espinha anodizada nas costas, gema no esterno, cinto;
+  - braços: ombreiras em três camadas com aleta e gema, manga e braçadeira;
+  - pernas: coxa, escarcela (placa do quadril), joelheira com rebite; botas com biqueira, cano e aleta no tornozelo.
+As variantes de elemento recolorem tudo que é azul/roxo/ciano saturado (matiz 190–300°, valor >= 0,4): os
+frisos e as gemas daqui ficam sempre dentro dessa faixa; o aço e o couro ficam fora.
+Ossos do GeckoLib (sem pai): armorHead, armorBody, armorRightArm, armorLeftArm, armorRightLeg, armorLeftLeg,
+armorRightBoot, armorLeftBoot. Coordenadas Bedrock: o lado direito do jogador é x negativo.
 """
-import json
-import random
-import sys
+import colorsys
 from pathlib import Path
 
-from PIL import Image
+from modelkit import Kit, hx, mirror, ramp, write_json
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/terrabrasilis"
 GEO = ASSETS / "geckolib/models/armor/niobium_steel_armor.geo.json"
 TEX = ASSETS / "textures/armor/niobium_steel_armor.png"
 
-# ------------------------------------------------------------------ geometria
-# (osso, pivô, [(origem, tamanho, inflate, uv)]) — coordenadas Bedrock (lado direito = x negativo)
-BONES = [
-    ("armorHead", [0, 24, 0], [("elmo", [-4, 24, -4], [8, 8, 8], 1.0, [0, 0])]),
-    ("armorBody", [0, 24, 0], [("peito", [-4, 12, -2], [8, 12, 4], 1.01, [16, 16])]),
-    ("armorRightArm", [-5, 22, 0], [("braco_d", [-8, 12, -2], [4, 12, 4], 1.0, [40, 16]),
-                                    ("ombreira_d", [-9, 21, -3], [6, 4, 6], 0.6, [32, 0])]),
-    ("armorLeftArm", [5, 22, 0], [("braco_e", [4, 12, -2], [4, 12, 4], 1.0, [0, 32]),
-                                  ("ombreira_e", [3, 21, -3], [6, 4, 6], 0.6, [32, 32])]),
-    ("armorRightLeg", [-1.9, 12, 0], [("perna_d", [-3.9, 3, -2], [4, 9, 4], 0.5, [0, 16])]),
-    ("armorLeftLeg", [1.9, 12, 0], [("perna_e", [-0.1, 3, -2], [4, 9, 4], 0.5, [16, 32])]),
-    ("armorRightBoot", [-1.9, 12, 0], [("bota_d", [-3.9, 0, -2], [4, 5, 4], 1.0, [0, 48])]),
-    ("armorLeftBoot", [1.9, 12, 0], [("bota_e", [-0.1, 0, -2], [4, 5, 4], 1.0, [16, 48])]),
-]
+STEEL = ramp("#2c303b", "#434958", "#5d6577", "#7a8397", "#99a3b5", "#bac2d0", "#dbe0ea", "#f6f8fc")
+DARK = ramp("#14161c", "#1e2129", "#2a2e38", "#383d49")                 # juntas e malha entre as placas
+LEATHER = ramp("#2a1a10", "#3e2616", "#55351e", "#6e4728", "#8a5c36")
+GEM = ramp("#1f6fd8", "#2f9ff0", "#4fd0ff", "#a8ecff", "#f0fcff")       # ciano (matiz ~200°)
 
-TEX_W, TEX_H = 128, 64
-
-# Peças em relevo (osso, nome, origem, tamanho, inflate, estilo). Tamanhos inteiros (UV em caixa).
-# Peças do lado direito (x negativo) ganham o espelho no lado esquerdo automaticamente.
-_DETALHES_D = [
-    ("armorRightArm", "ombreira2", [-10, 19.5, -3.5], [6, 2, 7], -0.1, "placa"),
-    ("armorRightArm", "gema_ombro", [-10.6, 22, -1], [1, 2, 2], -0.1, "gema"),
-    ("armorRightArm", "crista_ombro", [-8, 25.2, -1], [3, 1, 2], 0, "anod"),
-    ("armorRightArm", "bracadeira", [-9, 12, -3], [6, 2, 6], 0.25, "faixa"),
-    ("armorRightLeg", "joelheira", [-3.4, 6, -3.2], [3, 3, 1], -0.1, "rebite"),
-    ("armorRightBoot", "biqueira", [-4.4, -1, -3.8], [5, 2, 1], 0, "placa"),
-    ("armorRightBoot", "punho_bota", [-4.9, 5.3, -3.2], [6, 1, 6], 0.15, "anod"),
-]
-_ESPELHO = {"armorRightArm": "armorLeftArm", "armorRightLeg": "armorLeftLeg", "armorRightBoot": "armorLeftBoot"}
-DETALHES = [
-    ("armorHead", "crista", [-1, 32.8, -5], [2, 1, 10], 0, "anod"),
-    ("armorHead", "sobrancelha", [-4.5, 28, -5.6], [9, 1, 1], -0.1, "placa"),
-    ("armorBody", "gola", [-4, 23.4, -3.5], [8, 1, 7], 0, "placa"),
-    ("armorBody", "peitoral", [-3, 16, -3.6], [6, 6, 1], -0.1, "rebite"),
-    ("armorBody", "cinto", [-5, 11, -3.5], [10, 2, 7], 0.05, "couro"),
-    ("armorBody", "fivela", [-1, 11, -4], [2, 2, 1], -0.1, "gema"),
-]
-for bone, name, o, size, inf, style in _DETALHES_D:
-    DETALHES.append((bone, name + "_d", o, size, inf, style))
-    DETALHES.append((_ESPELHO[bone], name + "_e", [-(o[0] + size[0]), o[1], o[2]], size, inf, style))
+k = Kit(128, 128)
+px = k.px
 
 
-def _pack():
-    """Empacota o UV em caixa das peças em relevo na metade direita da textura (prateleiras)."""
-    out, x, y, shelf = [], 64, 0, 0
-    for bone, name, o, size, inf, style in DETALHES:
-        w, h, d = size
-        need_w, need_h = 2 * (w + d), d + h
-        if x + need_w > TEX_W:
-            x, y, shelf = 64, y + shelf, 0
-        out.append((bone, name, o, size, inf, [x, y], style))
-        x += need_w
-        shelf = max(shelf, need_h)
-    assert y + shelf <= TEX_H, "peças em relevo não cabem na textura"
-    return out
+def anod(t, level):
+    """Cor anodizada: t em 0..1 vai do azul (215°) ao roxo (285°); level 0..4 é a luz (valor >= 0,45)."""
+    h = (215 + 70 * max(0.0, min(1.0, t))) / 360
+    v = (0.46, 0.6, 0.76, 0.9, 1.0)[max(0, min(4, level))]
+    s = (0.85, 0.82, 0.76, 0.62, 0.38)[max(0, min(4, level))]
+    if level >= 4:
+        s = 0.46                                             # o brilho ainda precisa de saturação para ser recolorido
+    r, g, b = colorsys.hsv_to_rgb(h, s, v)
+    return (round(r * 255), round(g * 255), round(b * 255), 255)
 
 
-DETALHES_UV = _pack()
-
-
-def all_cubes():
-    """(osso, nome, origem, tamanho, inflate, uv, estilo) de todos os cubos."""
-    for bone, _, cubes in BONES:
-        for name, o, size, inf, uv in cubes:
-            yield bone, name, o, size, inf, uv, None
-    yield from DETALHES_UV
-
-
-def write_geo():
-    bones = []
-    for name, pivot, cubes in BONES:
-        bones.append({
-            "name": name,
-            "pivot": pivot,
-            "cubes": [{"origin": o, "size": sz, "inflate": inf, "uv": uv}
-                      for b, _, o, sz, inf, uv, _ in all_cubes() if b == name],
-        })
-    geo = {
-        "format_version": "1.12.0",
-        "minecraft:geometry": [{
-            "description": {"identifier": "geometry.niobium_steel_armor", "texture_width": TEX_W,
-                            "texture_height": TEX_H, "visible_bounds_width": 3, "visible_bounds_height": 3.5,
-                            "visible_bounds_offset": [0, 1.25, 0]},
-            "bones": bones,
-        }],
-    }
-    GEO.write_text(json.dumps(geo, indent=2))
-
-
-def box_faces(uv, size):
-    """Retângulos do UV em caixa (como skin): face -> (x, y, w, h)."""
-    u, v = uv
-    w, h, d = size
-    return {
-        "top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d),
-        "right": (u, v + d, d, h), "front": (u + d, v + d, w, h),
-        "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h),
-    }
-
-
-# ------------------------------------------------------------------ desenhos por face
-# Lados ("side"): desenhados com a FRENTE à direita da imagem (face "right" do UV);
-# na face "left" o desenho é espelhado automaticamente.
-D = {
-    "elmo": {
-        "front": ["#hhLLhh#",
-                  "L.#LL#.L",
-                  "DL.LL.LD",
-                  "LkkkkkkL",
-                  "LkkkkkkL",
-                  "DLkkkkLD",
-                  ".DLkkLD.",
-                  "s.DLLD.s"],
-        "top": ["h..LL..h",
-"...LL...",
-"...LL...",
-"...LL...",
-"...LL...",
-"...LL...",
-"...LL...",
-"h..LL..h"],
-        "side": ["hhhhhhhh",
-                 "#......L",
-                 "#.....LD",
-                 "#....LD.",
-                 "#...LD..",
-                 "#LLLD...",
-                 "#D......",
-                 "ssssssss"],
-        "back": ["h..LL..h",
-"...LL...",
-"#..LL..#",
-"...DD...",
-"########",
-"........",
-"........",
-"ssssssss"],
-    },
-    "peito": {
-        "front": ["hh#LL#hh",
-"..#LL#..",
-"L..LL..L",
-"DL....LD",
-".DL..LD.",
-"#.DLLD.#",
-"#..DD..#",
-"........",
-"#......#",
-"........",
-"LLLggLLL",
-"DDDGGDDD"],
-        "back": ["hhhhhhhh",
-"........",
-"LL....LL",
-"DDL..LDD",
-"..DLLD..",
-"...DD...",
-"########",
-"........",
-"........",
-"#......#",
-"LLLLLLLL",
-"DDDDDDDD"],
-        "side": ["hhhh",
-"....",
-"....",
-"LLLL",
-"DDDD",
-"#...",
-"....",
-"....",
-"....",
-"....",
-"LLLL",
-"DDDD"],
-    },
-    "braco": {
-        "front": ["hhhh",
-"....",
-"....",
-"LLLL",
-"DDDD",
-"....",
-".#..",
-"....",
-"....",
-"LLLL",
-"DDDD",
-"ssss"],
-    },
-    "ombreira": {
-        "side": ["#LLLL#", "L.gg.L", "L.GG.L", "DLLLLD"],
-        "front": ["hhhhhh", "L....L", "DL..LD", "#DDDD#"],
-        "top": ["#hhhh#", "h....h", "h.LL.h", "h.LL.h", "h....h", "#hhhh#"],
-    },
-    "perna": {
-        "front": ["hhhh",
-"....",
-"#..#",
-".LL.",
-"LhhL",
-"DLLD",
-"#..#",
-"....",
-"ssss"],
-        "side": ["hhhh",
-"....",
-"..#.",
-"....",
-"...L",
-"..LD",
-".#..",
-"....",
-"ssss"],
-    },
-    "bota": {
-        "front": ["LLLL",
-"DDDD",
-"....",
-"hhhh",
-"ssss"],
-        "side": ["LLLL",
-"DDDD",
-"...#",
-"hhhh",
-"ssss"],
-    },
-}
-
-ACO = {".": None, "C": "#5a3a22", "c": "#3f2817", "h": "#e6e9ee", "s": "#7a808c", "#": "#5e6470", "k": "#111216", "D": "#7d7896",
-       "g": "#7fd0ff", "G": "#2f6fe0"}
-ACO_GRAO = ["#b9bec8", "#b9bec8", "#b9bec8", "#c9cdd5", "#a3a9b4", "#d6dae1", "#959ba7"]
-ANOD = ["#3f6fd8", "#4a5ed0", "#5e4cc8", "#7040bc", "#7f3fb8"]
-
-
-def hexc(h):
-    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
-
-
-def pattern_for(part, face):
-    d = D[part]
-    if face in d:
-        return d[face], False
-    if face in ("right", "left") and "side" in d:
-        return d["side"], face == "left"
-    if face == "back" and "front" in d and part in ("braco", "perna", "bota"):
-        return d["front"], True
-    if face in ("right", "left", "back") and "front" in d and part in ("braco",):
-        return d["front"], face == "left"
-    return None, False
-
-
-def paint(img, rect, rows, mirror, rnd, face):
-    x0, y0, w, h = rect
-    px = img.load()
+# ---------------- pintores ----------------
+def p_steel(u, v, w, h, f, base=4, rivets=False, band=False):
+    """Placa de aço polido: reflexo em diagonal, borda chanfrada e, se pedido, rebites e friso anodizado."""
+    sd = k.shade(u, v, w, h, f, STEEL, base, contrast=1.3, grain=0.12)
     for y in range(h):
         for x in range(w):
-            ch = "."
-            if rows:
-                ry = min(len(rows) - 1, y * len(rows) // h)
-                rx = min(len(rows[0]) - 1, x * len(rows[0]) // w)
-                if mirror:
-                    rx = len(rows[0]) - 1 - rx
-                ch = rows[ry][rx]
-            if face == "bottom":
-                ch = "s"
-            if ch == "L":
-                t = (x + y) / max(1, w + h - 2)
-                c = ANOD[min(len(ANOD) - 1, int(t * len(ANOD)))]
-                if rnd.random() < 0.06:
-                    c = "#7fb8ff"  # brilho
-            elif ch == ".":
-                # granulado em pares (estilo vanilla)
-                c = ACO_GRAO[rnd.randrange(len(ACO_GRAO))] if x % 2 == 0 else None
-                if c is None:
-                    c = px[x0 + x - 1, y0 + y] if x > 0 else ACO_GRAO[0]
-                    if isinstance(c, tuple):
-                        px[x0 + x, y0 + y] = c if rnd.random() < 0.6 else hexc(ACO_GRAO[0])
-                        continue
-            else:
-                c = (0, 0, 0, 0) if ch == "k" else ACO[ch]  # viseira vazada: mostra o rosto
-            px[x0 + x, y0 + y] = hexc(c) if isinstance(c, str) else c
+            d = (x + y * 2 + sd * 5) % 16                     # reflexo em faixa diagonal
+            if d in (0, 1):
+                k.shift(u, v, x, y, STEEL, 2 if d == 0 else 1)
+    if w > 3 and h > 3:
+        for x in range(w):                                    # chanfro: luz em cima, sombra embaixo e à direita
+            k.shift(u, v, x, 0, STEEL, 1)
+            k.shift(u, v, x, h - 1, STEEL, -2)
+        for y in range(1, h):
+            k.shift(u, v, w - 1, y, STEEL, -1)
+    if rivets and w >= 6 and h >= 6:
+        for cx, cy in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
+            px[u + cx, v + cy] = STEEL[7]
+    if band and h >= 5 and f not in ("up", "down"):
+        for x in range(w):
+            t = x / max(1, w - 1)
+            px[u + x, v + 1] = anod(t, 3)
+            px[u + x, v + 2] = anod(t, 1)
 
 
-def detail_rows(style, face, w, h):
-    """Desenho de uma face de peça em relevo, conforme o estilo."""
-    if style == "anod":
-        return [("L" * w) for _ in range(h - 1)] + ["D" * w] if h > 1 else ["L" * w]
-    if style == "gema":
-        return ["g" * w] * max(1, h - 1) + ["G" * w] if h > 1 else ["g" * w]
-    if style == "couro":
-        return ["c" * w if y % 2 else "C" * w for y in range(h)]
-    if face in ("top", "bottom"):
-        return ["h" * w] * h if face == "top" else ["s" * w] * h
-    if style == "faixa":
-        return ["L" * w] + ["." * w] * max(0, h - 2) + ["D" * w] if h >= 2 else ["L" * w]
-    if style == "rebite" and face == "front":
-        rows = []
-        for y in range(h):
-            row = ""
-            for x in range(w):
-                borda = x in (0, w - 1) or y in (0, h - 1)
-                centro = abs(x - (w - 1) / 2) < 0.6 and abs(y - (h - 1) / 2) < 0.6
-                row += "g" if centro else ("L" if borda and y < h - 1 else "D" if borda else ".")
-            rows.append(row)
-        return rows
-    # placa: brilho em cima, sombra embaixo
-    return ["h" * w] + ["." * w] * max(0, h - 2) + ["s" * w] if h >= 2 else ["h" * w]
+def p_plate(u, v, w, h, f):
+    p_steel(u, v, w, h, f, rivets=True)
 
 
-def write_texture():
-    img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-    rnd = random.Random(42)
-    for bone, name, o, size, inf, uv, style in DETALHES_UV:
-        for face, rect in box_faces(uv, size).items():
-            paint(img, rect, detail_rows(style, face, rect[2], rect[3]), False, rnd, face if style is None else None)
-    for _, _, cubes in BONES:
-        for name, _, size, _, uv in cubes:
-            part = name.split("_")[0]
-            for face, rect in box_faces(uv, size).items():
-                rows, mirror = pattern_for(part, face)
-                if part == "elmo" and face == "left":
-                    rows, mirror = D["elmo"]["side"], True
-                paint(img, rect, rows, mirror, rnd, face)
-    img.save(TEX)
-    return img
+def p_plate_band(u, v, w, h, f):
+    p_steel(u, v, w, h, f, band=True)
 
 
-def check_overlaps():
-    used = {}
-    for _, name, _, size, _, uv, _ in all_cubes():
-        if True:
-            for face, (x, y, w, h) in box_faces(uv, size).items():
-                assert x + w <= TEX_W and y + h <= TEX_H, f"{name}/{face} sai da textura"
-                for yy in range(y, y + h):
-                    for xx in range(x, x + w):
-                        assert (xx, yy) not in used, f"{name}/{face} sobrepõe {used[(xx, yy)]}"
-                        used[(xx, yy)] = f"{name}/{face}"
+def p_plate_dark(u, v, w, h, f):
+    p_steel(u, v, w, h, f, base=3)
 
+
+def p_mail(u, v, w, h, f):
+    """Malha escura que aparece entre as placas."""
+    for y in range(h):
+        for x in range(w):
+            px[u + x, v + y] = DARK[1 + ((x + y) % 2) + (1 if (x % 4 == 0 and y % 2 == 0) else 0)]
+
+
+def p_anod(u, v, w, h, f):
+    """Friso anodizado: o matiz corre do azul ao roxo ao longo da peça, com luz em cima e sombra embaixo."""
+    k._seed += 1
+    sd = k._seed
+    for y in range(h):
+        for x in range(w):
+            t = ((x / max(1, w - 1)) * 0.7 + (y / max(1, h - 1)) * 0.3 + (sd % 5) * 0.08) % 1.0
+            t = 1 - abs(2 * t - 1)                              # vai e volta: azul → roxo → azul
+            lvl = 2 + (1 if f == "up" else 0) - (1 if f in ("down", "west", "south") else 0)
+            if f not in ("up", "down"):
+                if y == 0:
+                    lvl += 1
+                elif y == h - 1 and h > 1:
+                    lvl -= 1
+            if (x + y) % 5 == 0:
+                lvl += 1
+            px[u + x, v + y] = anod(t, lvl)
+
+
+def p_gem(u, v, w, h, f):
+    for y in range(h):
+        for x in range(w):
+            i = 2 + (1 if x < w / 2 and y < h / 2 else 0) - (1 if x >= w - 1 or y >= h - 1 else 0)
+            if x == 1 and y == 1:
+                i = 4
+            if f in ("down", "south", "west"):
+                i -= 1
+            px[u + x, v + y] = GEM[max(0, min(4, i))]
+
+
+def p_leather(u, v, w, h, f):
+    k.shade(u, v, w, h, f, LEATHER, 2, contrast=0.7, grain=0.6)
+    if f not in ("up", "down"):
+        for x in range(0, w, 4):
+            px[u + x, v + h // 2] = LEATHER[0]                  # furos do cinto
+
+
+# ---------------- peças ----------------
+def both(cubes_right):
+    """Devolve (lado direito, lado esquerdo espelhado) de uma lista de (origem, tamanho, pintor[, rot, pivô])."""
+    right, left = [], []
+    for c in cubes_right:
+        o, sz, painter = c[0], c[1], c[2]
+        rot = c[3] if len(c) > 3 else None
+        piv = c[4] if len(c) > 4 else None
+        right.append(k.cube(o, sz, painter, rot, piv))
+        left.append(k.cube(mirror(o, sz), sz, painter, (rot[0], -rot[1], -rot[2]) if rot else None,
+                           (-piv[0], piv[1], piv[2]) if piv else None))
+    return right, left
+
+
+k.bones.clear()
+
+# elmo: o rosto fica à mostra numa abertura em T (olhos e nariz)
+k.bone("armorHead", None, (0, 24, 0), [
+    k.cube((-4.75, 29.75, -4.75), (9.5, 3, 9.5), p_plate_band),                 # casco
+    k.cube((-4.75, 23.75, 3.75), (9.5, 6, 1), p_steel),                         # nuca
+    *k.pair((4, 23.75, -4.75), (0.75, 6, 8.5), p_steel),                        # laterais
+    k.cube((-4.75, 28.5, -4.9), (9.5, 1.5, 0.9), p_plate_dark),                 # aba sobre os olhos
+    *k.pair((2, 23.5, -4.9), (2.75, 3.5, 0.9), p_plate),                        # proteções de bochecha
+    k.cube((-0.5, 25.5, -5.2), (1, 4.25, 0.9), p_anod),                         # barra nasal
+    k.cube((-5, 23, 3), (10, 1.5, 2), p_plate_dark),                            # guarda-nuca
+    k.cube((-0.5, 32.75, -5), (1, 1.25, 10), p_anod),                           # crista em degraus
+    k.cube((-0.5, 34, -3.5), (1, 1, 7.5), p_anod),
+    k.cube((-0.5, 35, -1.5), (1, 0.75, 4.5), p_anod),
+    k.cube((-0.75, 30, -5.25), (1.5, 1.5, 0.5), p_gem),                         # gema da testa
+    *k.pair((4.75, 27.5, -2.5), (0.5, 3, 5), p_anod, rot=(24, 0, 0), pivot=(5, 28, -2.5)),     # aletas das têmporas
+    *k.pair((4.75, 29.5, 0), (0.5, 2, 4.5), p_anod, rot=(40, 0, 0), pivot=(5, 30, 0)),
+])
+
+# peitoral
+k.bone("armorBody", None, (0, 24, 0), [
+    k.cube((-4.5, 12.25, -2.5), (9, 11.5, 5), p_mail),                          # base de malha
+    *k.pair((0.15, 18.25, -3.25), (4.1, 5, 1), p_plate),                        # placas do peito
+    k.cube((-3.75, 16, -3.1), (7.5, 2, 0.85), p_plate_dark),                    # abdômen em lâminas
+    k.cube((-3.5, 13.75, -3), (7, 2, 0.75), p_steel),
+    k.cube((-0.6, 17.5, -3.6), (1.2, 5.75, 0.6), p_anod),                       # esterno anodizado
+    k.cube((-0.9, 20.25, -3.9), (1.8, 1.8, 0.5), p_gem),
+    k.cube((-4.25, 23, -3), (8.5, 1.5, 6), p_plate_band),                       # gola
+    k.cube((-3.5, 24.25, 2), (7, 1.5, 1), p_steel),                             # gola alta atrás
+    k.cube((-4, 14.5, 2.25), (8, 8.25, 1), p_plate),                            # placa das costas
+    k.cube((-0.5, 13.5, 3.1), (1, 9.5, 0.6), p_anod),                           # espinha
+    *k.pair((4.25, 13, -2.6), (0.5, 9.5, 5.2), p_plate_dark),                   # flancos
+    k.cube((-4.75, 11.5, -2.75), (9.5, 1.75, 5.5), p_leather),                  # cinto
+    k.cube((-1, 11.4, -3.2), (2, 2, 0.6), p_anod),                              # fivela
+    k.cube((-0.5, 11.9, -3.4), (1, 1, 0.4), p_gem),
+])
+
+# braços (direito = x negativo)
+arm_r, arm_l = both([
+    ((-8.5, 14, -2.5), (5, 8, 5), p_mail),                                      # manga de malha
+    ((-9.75, 21.75, -3.25), (6.5, 3, 6.5), p_plate_band),                       # ombreira: três camadas
+    ((-10.25, 20, -3), (5, 2, 6), p_plate),
+    ((-10.5, 18.5, -2.75), (3.5, 1.75, 5.5), p_plate_dark),
+    ((-8.75, 24.75, -0.5), (4, 1.25, 1), p_anod),                               # aleta do ombro
+    ((-8.25, 25.75, -0.5), (2.5, 1, 1), p_anod),
+    ((-10.6, 22.25, -1), (0.6, 2, 2), p_gem),
+    ((-8.75, 13.25, -2.75), (5.5, 3.75, 5.5), p_plate),                         # braçadeira
+    ((-9, 16.75, -3), (6, 0.75, 6), p_anod),
+    ((-9.25, 14, -1), (0.75, 2.5, 2), p_plate_dark),                            # cotoveleira
+])
+k.bone("armorRightArm", None, (-5, 22, 0), arm_r)
+k.bone("armorLeftArm", None, (5, 22, 0), arm_l)
+
+# pernas
+leg_r, leg_l = both([
+    ((-4.4, 3.5, -2.5), (4.5, 8.5, 5), p_mail),                                 # malha
+    ((-4.6, 6.5, -2.7), (4.5, 4.75, 5.4), p_steel),                             # coxa
+    ((-5, 8, -2.9), (1, 4.25, 5.8), p_plate_band),                              # escarcela (quadril)
+    ((-4.3, 8.75, -3.1), (3.9, 3, 0.6), p_plate),                               # placa da frente
+    ((-4.15, 4.75, -3.25), (4, 2.5, 1.1), p_plate),                             # joelheira
+    ((-2.65, 5.5, -3.6), (1, 1, 0.5), p_anod),                                  # rebite da joelheira
+    ((-4.5, 3.25, -2.6), (4.6, 1.75, 5.2), p_plate_dark),                       # canela
+])
+k.bone("armorRightLeg", None, (-1.9, 12, 0), leg_r)
+k.bone("armorLeftLeg", None, (1.9, 12, 0), leg_l)
+
+# botas
+boot_r, boot_l = both([
+    ((-4.5, 0, -2.6), (4.6, 4.5, 5.2), p_steel),                                # cano
+    ((-4.25, 0, -3.6), (4.1, 2.25, 1.25), p_plate),                             # biqueira
+    ((-3.5, 2.25, -3.2), (2.6, 1, 0.75), p_plate_dark),
+    ((-4.75, 4.25, -2.85), (5, 1, 5.7), p_anod),                                # punho anodizado
+    ((-5, 1.5, 0), (0.5, 2.5, 3), p_anod, (22, 0, 0), (-4.75, 2, 0)),           # aleta do tornozelo
+    ((-4.6, 0, 2.4), (4.7, 1.5, 0.6), p_plate_dark),                            # salto
+])
+k.bone("armorRightBoot", None, (-1.9, 12, 0), boot_r)
+k.bone("armorLeftBoot", None, (1.9, 12, 0), boot_l)
+
+geo = k.finish("geometry.niobium_steel_armor", 3, 3.5, 1.25)
+for b in geo["minecraft:geometry"][0]["bones"]:
+    b.pop("parent", None)
 
 if __name__ == "__main__":
-    check_overlaps()
-    write_geo()
-    img = write_texture()
-    print("escrito", GEO.relative_to(ROOT), TEX.relative_to(ROOT))
-    if "--preview" in sys.argv:
-        img.resize((TEX_W * 8, TEX_H * 8), Image.NEAREST).save(sys.argv[sys.argv.index("--preview") + 1])
+    write_json(GEO, geo)
+    k.tex.save(TEX)
+    print("escrito", GEO.relative_to(ROOT), "e", TEX.relative_to(ROOT))
+    print(k.used())

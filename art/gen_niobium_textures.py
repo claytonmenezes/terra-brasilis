@@ -68,43 +68,26 @@ def vanilla(name):
         return Image.open(io.BytesIO(z.read(f"assets/minecraft/textures/block/{name}.png"))).convert("RGBA")
 
 
-# ---------- minérios: grupos de cristais escuros com pontos iridescentes ----------
+# ---------- minérios: pepitas metálicas grandes, com brilho no alto, sombra embaixo e reflexo anodizado ----------
 ORE = [
     "................",
-    ".lhh............",
-    "lmmbd......hl...",
-    ".mddD.....lmpd..",
-    "..DD.....lmmddD.",
-    "..........dDD...",
-    "................",
-    "......hl........",
-    ".....lmcbd......",
-    ".....mbmmdD.....",
-    "......dDD.......",
-    "............hl..",
-    ".hl........lmmq.",
-    "lmpd.......mddD.",
-    ".dDD........DD..",
-    "................",
-]
-DEEP_ORE = [
-    "................",
-    "....wh......hw..",
-    "...hlbm....lqm..",
-    "....lmd....md...",
-    "................",
-    "..........wh....",
-    ".hw......hlcm...",
-    "hlpm.....lbmd...",
-    ".lmd......md....",
-    "................",
-    "................",
-    "......wh........",
-    ".....hlqm....hw.",
-    ".....lmd....hbl.",
-    "......d......md.",
+    "..wh......hw....",
+    ".hlbm....hlqm...",
+    ".lmcdD...lmpdD..",
+    "..ddDo....dDo...",
+    "...oo........wh.",
+    "............hlbm",
+    ".....wh.....lmdD",
+    "....hlpm.....dDo",
+    "....lqmdD.......",
+    ".wh..dDDo...wh..",
+    "hlcm..oo...hlqm.",
+    "lbmdD......lmpdD",
+    ".dDDo.......dDDo",
+    "..oo.........oo.",
     "................",
 ]
+DEEP_ORE = ORE  # mesmo desenho sobre a ardósia, como nos minérios vanilla
 
 
 # ---------- itens ----------

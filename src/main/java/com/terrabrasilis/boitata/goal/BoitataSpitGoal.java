@@ -40,7 +40,7 @@ public class BoitataSpitGoal extends Goal {
         boitata.getLookControl().setLookAt(target, 30f, 30f);
         if (--cooldown > 0) return;
         cooldown = boitata.isEnraged() ? SPIT_INTERVAL_ENRAGED : SPIT_INTERVAL;
-        boitata.triggerAnim("main", "raise_spit");
+        boitata.triggerAnim("action", "raise_spit");
         boitata.playSound(SoundEvents.BLAZE_SHOOT, 1.0f, 0.6f);
         BoitataFireball.shoot(boitata, target);
     }

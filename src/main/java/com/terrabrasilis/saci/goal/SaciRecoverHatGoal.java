@@ -60,7 +60,7 @@ public class SaciRecoverHatGoal extends Goal {
             if (++emptySearches < EMPTY_SEARCHES_TO_FREE) return false;
             // livre: o gorro sumiu do mundo ao alcance
             emptySearches = 0;
-            saci.triggerAnim("main", "laugh");
+            saci.triggerAnim("action", "laugh");
             saci.playSound(ModSounds.SACI_LAUGH.get(), 1.0f, 1.0f);
             saci.startVanish();
             return false;

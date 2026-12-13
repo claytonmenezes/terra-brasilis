@@ -165,7 +165,7 @@ public final class SaciServant {
             case 1 -> SaciMischief.snuffTorch(level, saci.blockPosition(), random);
             default -> { }
         }
-        saci.triggerAnim("main", "laugh");
+        saci.triggerAnim("action", "laugh");
         saci.playSound(ModSounds.SACI_LAUGH.get(), 0.8f, 1.2f);
         saci.playSound(ModSounds.SACI_WHISTLE.get(), 0.6f, 1.0f);
         nextMischiefAt = scheduleFrom(now);

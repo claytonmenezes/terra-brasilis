@@ -46,24 +46,25 @@ def vanilla(name):
 
 
 # ---------- gema (item): lapidação oval da Paraíba, mesa clara no alto ----------
-GEM = [
+GEM = [  # cristal em prisma alongado (a turmalina cresce em bastões), deitado na diagonal
     "................",
-    "................",
-    "......oooo......",
-    "....oohhllgoo...",
-    "...ohWhhllggmo..",
-    "..ohhhllgggmmdo.",
-    "..ohlllggggmmdo.",
-    "..olllgggvgmmdo.",
-    "..ogggggvgmmddo.",
-    "..ogggmmmmmddo..",
-    "...ommmmmdddo...",
-    "....oomdddoo....",
-    "......oooo......",
-    "................",
-    "................",
+    "...........oo...",
+    "..........ohWo..",
+    ".........ohhlgo.",
+    "........ohhllgmo",
+    ".......ohhllgmdo",
+    "......ohlllgmdo.",
+    ".....ohllggmdo..",
+    "....ohllggmdo...",
+    "...ohllgvmdo....",
+    "..ollggmmdo.....",
+    "..olgvmmdo......",
+    "..oggmddo.......",
+    "...ommdo........",
+    "....ooo.........",
     "................",
 ]
+assert len(GEM) == 16 and all(len(r) == 16 for r in GEM)
 
 
 # ---------- cristal (bloco cross): prismas longos e estriados, como a turmalina cresce ----------
@@ -93,17 +94,14 @@ def cluster():
 
 
 # ---------- cascalho com turmalina: lascas azul-neon no cascalho vanilla ----------
-CHIP = [
-    "hl.",
-    "lgm",
-    ".md",
-]
+CHIP = [".hW.", "hlgd", "lgmd", ".ddo"]   # lasca de cristal com brilho e sombra
+CHIP_B = ["hW..", "lgv.", ".gmd", "..do"]
 
 
 def gravel():
     img = vanilla("gravel")
-    for x, y in ((2, 3), (11, 2), (6, 9), (12, 12), (3, 13)):
-        paint(img, CHIP, x, y)
+    for chip, x, y in ((CHIP, 1, 2), (CHIP_B, 10, 1), (CHIP_B, 6, 7), (CHIP, 12, 10), (CHIP_B, 2, 11), (CHIP, 8, 12)):
+        paint(img, chip, x, y)
     return img
 
 
