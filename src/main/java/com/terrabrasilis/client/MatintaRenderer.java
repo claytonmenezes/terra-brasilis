@@ -34,6 +34,8 @@ public class MatintaRenderer<R extends EntityRenderState & GeoRenderState> exten
                 return state.getOrDefaultGeckolibData(BIRD, false) ? BIRD_TEXTURE : CRONE_TEXTURE;
             }
         });
+        // os olhos brilham no escuro (textures/entity/matinta_*_glowmask.png)
+        withRenderLayer(new com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer<>(this));
     }
 
     @Override

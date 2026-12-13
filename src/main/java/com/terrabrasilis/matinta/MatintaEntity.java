@@ -66,11 +66,20 @@ public class MatintaEntity extends Monster implements GeoEntity {
     private static final EntityDimensions BIRD = EntityDimensions.scalable(0.5f, 0.5f);
     private static final EntityDimensions CRONE = EntityDimensions.scalable(0.6f, 1.8f);
 
-    public static final RawAnimation ANIM_IDLE_BIRD = RawAnimation.begin().thenLoop("idle_bird");
-    public static final RawAnimation ANIM_IDLE_CRONE = RawAnimation.begin().thenLoop("idle_crone");
+    public static final RawAnimation ANIM_PERCH = RawAnimation.begin().thenLoop("perch");
+    public static final RawAnimation ANIM_FLY = RawAnimation.begin().thenLoop("fly");
+    public static final RawAnimation ANIM_WHISTLE = RawAnimation.begin().thenPlay("whistle");
+    public static final RawAnimation ANIM_IDLE = RawAnimation.begin().thenLoop("idle");
+    public static final RawAnimation ANIM_WALK = RawAnimation.begin().thenLoop("walk");
+    public static final RawAnimation ANIM_HOVER = RawAnimation.begin().thenLoop("hover");
+    public static final RawAnimation ANIM_WINDUP = RawAnimation.begin().thenPlayAndHold("windup");
+    public static final RawAnimation ANIM_DIVE = RawAnimation.begin().thenLoop("dive");
+    public static final RawAnimation ANIM_GROUNDED = RawAnimation.begin().thenLoop("grounded");
+    public static final RawAnimation ANIM_GUST = RawAnimation.begin().thenPlay("gust");
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WINDING_UP = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> FIGHT_PHASE = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.INT);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID debtor;
@@ -116,6 +125,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
         // recém-criada (ovo gerador) ela é a velha, em paz
         builder.define(STATE, MatintaState.COLLECTING.ordinal());
         builder.define(WINDING_UP, false);
+        builder.define(FIGHT_PHASE, 0);
     }
 
     public MatintaState getState() {
@@ -179,6 +189,15 @@ public class MatintaEntity extends Monster implements GeoEntity {
 
     void setWindingUp(boolean windingUp) {
         entityData.set(WINDING_UP, windingUp);
+    }
+
+    /** A fase da luta, sincronizada para a animação. */
+    public MatintaFight.Phase getFightPhase() {
+        return MatintaFight.Phase.values()[entityData.get(FIGHT_PHASE)];
+    }
+
+    void setFightPhase(MatintaFight.Phase phase) {
+        entityData.set(FIGHT_PHASE, phase.ordinal());
     }
 
     /** Lutando com metade da vida ou menos: voa mais depressa e solta três rajadas seguidas. */
@@ -369,6 +388,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
         }
         if (--whistleIn <= 0) {
             playSound(ModSounds.MATINTA_WHISTLE.get(), 2f, 0.95f + random.nextFloat() * 0.1f);
+            triggerAnim("action", "whistle");
             whistleIn = WHISTLE_MIN + random.nextInt(WHISTLE_MAX - WHISTLE_MIN + 1);
         }
     }
@@ -469,10 +489,23 @@ public class MatintaEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MatintaEntity>("main", 5, test -> test.setAndContinue(
-                test.animatable().getState().isBird() ? ANIM_IDLE_BIRD : ANIM_IDLE_CRONE)));
-        // gestos disparados (assobio, rajada, pagamento) num controlador próprio: no "main" a entidade congelaria depois
-        controllers.add(new AnimationController<MatintaEntity>("action", 0, test -> PlayState.STOP));
+        controllers.add(new AnimationController<MatintaEntity>("main", 4, test -> {
+            MatintaEntity m = test.animatable();
+            return test.setAndContinue(switch (m.getState()) {
+                case PERCHED -> ANIM_PERCH;
+                case LEAVING -> ANIM_FLY;
+                case COLLECTING -> test.isMoving() ? ANIM_WALK : ANIM_IDLE;
+                case FIGHTING -> switch (m.getFightPhase()) {
+                    case HOVER -> ANIM_HOVER;
+                    case WINDUP -> ANIM_WINDUP;
+                    case DIVE -> ANIM_DIVE;
+                    case GROUNDED -> ANIM_GROUNDED;
+                };
+            });
+        }));
+        // gestos disparados (assobio do pássaro, rajada) num controlador próprio: no "main" a entidade congelaria depois
+        controllers.add(new AnimationController<MatintaEntity>("action", 0, test -> PlayState.STOP)
+                .triggerableAnim("whistle", ANIM_WHISTLE).triggerableAnim("gust", ANIM_GUST));
     }
 
     @Override

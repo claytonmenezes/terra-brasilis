@@ -82,6 +82,7 @@ public final class MatintaFight {
         phaseTicks = 0;
         groundedTicks = 0;
         m.setWindingUp(next == Phase.WINDUP);
+        m.setFightPhase(next);
         m.setNoGravity(next != Phase.GROUNDED);
     }
 
@@ -170,6 +171,7 @@ public final class MatintaFight {
         gust.shoot(to.x, to.y, to.z, GUST_SPEED, 0f);
         level.addFreshEntity(gust);
         gustsShot++;
+        m.triggerAnim("action", "gust");
         m.playSound(ModSounds.MATINTA_WIND.get(), 1.5f, 0.9f + m.getRandom().nextFloat() * 0.2f);
     }
 
