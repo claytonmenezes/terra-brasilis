@@ -39,6 +39,7 @@ public class MatintaRenderer<R extends EntityRenderState & GeoRenderState> exten
     @Override
     public void captureDefaultRenderState(MatintaEntity matinta, Void relatedObject, R state, float partialTick) {
         super.captureDefaultRenderState(matinta, relatedObject, state, partialTick);
+        GuideSceneClock.apply(matinta, state);
         state.addGeckolibData(BIRD, matinta.getState().isBird());
     }
 }

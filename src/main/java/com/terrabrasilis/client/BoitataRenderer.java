@@ -26,4 +26,10 @@ public class BoitataRenderer<R extends EntityRenderState & GeoRenderState> exten
     protected AABB getBoundingBoxForCulling(BoitataEntity entity, float partialTick) {
         return super.getBoundingBoxForCulling(entity, partialTick).inflate(CULL_MARGIN);
     }
+
+    @Override
+    public void captureDefaultRenderState(BoitataEntity boitata, Void data, R state, float partialTick) {
+        super.captureDefaultRenderState(boitata, data, state, partialTick);
+        GuideSceneClock.apply(boitata, state);
+    }
 }
