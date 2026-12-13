@@ -25,6 +25,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> MATA_PHOTO_TICKS = ATTACHMENTS.register(
             "mata_photo_ticks", () -> AttachmentType.builder(() -> 0).build());
 
+    /** Pulo duplo da armadura do ar já usado neste salto; volta a falso ao tocar o chão (não é salvo). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> AIR_JUMP_USED = ATTACHMENTS.register(
+            "air_jump_used", () -> AttachmentType.builder(() -> false).build());
+
     /** O jogador já recebeu o Almanaque (guia do GuideME) na primeira entrada; salvo e mantido na morte. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> GUIDE_GIVEN = ATTACHMENTS.register(
             "guide_given", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("given")).copyOnDeath().build());

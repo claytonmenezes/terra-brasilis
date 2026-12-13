@@ -11,6 +11,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-/** Poderes do elemento ar: armas e ferramentas. */
+/** Poderes do elemento ar: armas, ferramentas e armadura. */
 final class AirPowerTests {
     private AirPowerTests() {}
 
@@ -141,6 +143,80 @@ final class AirPowerTests {
             h.assertValueEqual(plain.getInventory().countItem(Items.COBBLESTONE), 0, "picareta comum não traz o drop");
             h.succeed();
         });
+        ModGameTests.test("air_fall_per_piece", h -> {
+            // queda de 10 blocos: 7 de dano sem o ar; cada peça tira 25% (o vanilla arredonda o dano para baixo)
+            float base = fallLoss(h, 1, 0);
+            h.assertTrue(base >= 6.0f, "sem peças do ar a queda de 10 blocos deveria ferir, feriu " + base);
+            float previous = base;
+            for (int pieces = 1; pieces <= 3; pieces++) {
+                float loss = fallLoss(h, 1 + 2 * pieces, pieces);
+                float expected = base * (1.0f - AirPowers.FALL_REDUCTION_PER_PIECE * pieces);
+                h.assertTrue(Math.abs(loss - expected) < 1.0f && loss < previous,
+                        pieces + " peças: dano " + loss + ", esperado ~" + expected);
+                previous = loss;
+            }
+            h.assertValueEqual(fallLoss(h, 1, 4), 0.0f, "4 peças: dano da queda");
+            h.succeed();
+        });
+        ModGameTests.test("double_jump_full_set", h -> {
+            ServerPlayer p = airborne(h, 2, 4);
+            h.assertTrue(AirPowers.tryDoubleJump(p), "no ar com o set completo o pulo duplo deveria ser aceito");
+            h.assertTrue(p.getDeltaMovement().y > 0, "depois do pulo duplo a velocidade vertical deveria ser positiva: "
+                    + p.getDeltaMovement().y);
+            h.assertValueEqual(p.fallDistance, 0.0, "distância de queda zerada");
+            h.succeed();
+        });
+        ModGameTests.test("double_jump_server_validates", h -> {
+            ServerPlayer grounded = airborne(h, 1, 4);
+            grounded.setOnGround(true);
+            h.assertFalse(AirPowers.tryDoubleJump(grounded), "no chão: recusado");
+
+            ServerPlayer twice = airborne(h, 3, 4);
+            h.assertTrue(AirPowers.tryDoubleJump(twice), "primeiro pulo no ar: aceito");
+            AirPowers.tickAirJump(twice); // ainda no ar: não recupera
+            h.assertFalse(AirPowers.tryDoubleJump(twice), "segundo pulo sem tocar o chão: recusado");
+            twice.setOnGround(true);
+            AirPowers.tickAirJump(twice);
+            twice.setOnGround(false);
+            h.assertTrue(AirPowers.tryDoubleJump(twice), "depois de pousar: aceito de novo");
+
+            ServerPlayer three = airborne(h, 5, 3);
+            h.assertFalse(AirPowers.tryDoubleJump(three), "com 3 peças: recusado");
+
+            ServerPlayer flying = airborne(h, 7, 4);
+            flying.getAbilities().mayfly = true;
+            flying.getAbilities().flying = true;
+            h.assertFalse(AirPowers.tryDoubleJump(flying), "voando no criativo: recusado");
+            h.succeed();
+        });
+    }
+
+    /** Peças do ar em ordem (cabeça, peito, pernas, pés); as demais de aço de nióbio comum. */
+    private static void dress(LivingEntity e, int airPieces) {
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
+                ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
+        for (int i = 0; i < slots.length; i++) e.setItemSlot(slots[i], i < airPieces ? air(items[i]) : new ItemStack(items[i]));
+    }
+
+    /** Vida que um zumbi com {@code airPieces} peças do ar perde numa queda de 10 blocos (pela mesma entrada do vanilla). */
+    private static float fallLoss(GameTestHelper h, int x, int airPieces) {
+        Zombie z = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(x, 1, 2));
+        dress(z, airPieces);
+        float before = z.getHealth();
+        z.causeFallDamage(10.0, 1.0f, z.damageSources().fall());
+        float loss = before - z.getHealth();
+        z.discard();
+        return loss;
+    }
+
+    /** Jogador de sobrevivência a 2 blocos do chão, fora do chão, com {@code airPieces} peças do ar. */
+    private static ServerPlayer airborne(GameTestHelper h, int x, int airPieces) {
+        ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(x, 3, 2));
+        dress(p, airPieces);
+        p.setOnGround(false);
+        p.fallDistance = 1.5;
+        return p;
     }
 
     /** Jogador de sobrevivência ao lado do bloco, com a ferramenta na mão. */

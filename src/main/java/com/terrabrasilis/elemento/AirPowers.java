@@ -1,10 +1,12 @@
 package com.terrabrasilis.elemento;
 
 import com.terrabrasilis.TerraBrasilis;
+import com.terrabrasilis.registry.ModAttachments;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -12,8 +14,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Poderes do elemento ar (lógica de servidor). */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
@@ -25,7 +29,11 @@ public final class AirPowers {
     /** Arma do ar contra criatura da mata: +50% de dano. */
     public static final float MATA_CREATURE_BONUS = 1.5f;
 
+    /** Armadura do ar: −25% do dano de queda por peça (4 peças = sem dano). */
+    public static final float FALL_REDUCTION_PER_PIECE = 0.25f;
+
     private AirPowers() {}
+
 
     /** Espada, machado e Facão do ar: +50% de dano em criaturas da mata. */
     @SubscribeEvent
@@ -81,6 +89,64 @@ public final class AirPowers {
         if (xp > 0) {
             player.giveExperiencePoints(xp);
             event.setDroppedExperience(0);
+        }
+    }
+
+    /** Peças do ar vestidas (0–4). */
+    public static int airPieces(LivingEntity entity) {
+        return Elements.countWorn(entity, Element.AIR);
+    }
+
+    public static boolean hasFullSet(LivingEntity entity) {
+        return airPieces(entity) >= 4;
+    }
+
+    /** Armadura do ar: cada peça tira 25% do dano de queda (vale para qualquer criatura que a vista). */
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        int pieces = airPieces(event.getEntity());
+        if (pieces > 0) {
+            event.setDamageMultiplier(event.getDamageMultiplier() * Math.max(0f, 1.0f - FALL_REDUCTION_PER_PIECE * pieces));
+        }
+    }
+
+    /**
+     * Pulo duplo pedido pelo cliente: só com o set completo, fora do chão, fora da água e da lava, sem montaria, sem élitro
+     * aberto, sem voo de criativo e uma vez por salto. Dá o impulso de um pulo normal e zera a distância de queda.
+     */
+    public static boolean tryDoubleJump(ServerPlayer player) {
+        if (!hasFullSet(player) || player.onGround() || player.isInWater() || player.isInLava() || player.isPassenger()
+                || player.isFallFlying() || player.getAbilities().flying || player.getData(ModAttachments.AIR_JUMP_USED)) {
+            return false;
+        }
+        player.setData(ModAttachments.AIR_JUMP_USED, true);
+        applyDoubleJump(player);
+        // o jogador é movido pelo cliente: syncVelocity manda a velocidade nova a ele
+        player.syncVelocity = true;
+        return true;
+    }
+
+    /** Impulso do pulo duplo: a velocidade vertical de um pulo normal, mantendo a horizontal (servidor e previsão do cliente). */
+    public static void applyDoubleJump(LivingEntity entity) {
+        Vec3 v = entity.getDeltaMovement();
+        entity.setDeltaMovement(v.x, jumpPower(entity), v.z);
+        entity.resetFallDistance();
+    }
+
+    /** Força de um pulo normal, como o {@code LivingEntity.getJumpPower()} do vanilla (com Super Pulo), sem o fator do bloco. */
+    public static double jumpPower(LivingEntity entity) {
+        return entity.getAttributeValue(Attributes.JUMP_STRENGTH) + entity.getJumpBoostPower();
+    }
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!event.getEntity().level().isClientSide()) tickAirJump(event.getEntity());
+    }
+
+    /** O pulo duplo volta ao tocar o chão (barato: só olha quem já usou). */
+    public static void tickAirJump(Player player) {
+        if (player.onGround() && Boolean.TRUE.equals(player.getExistingDataOrNull(ModAttachments.AIR_JUMP_USED))) {
+            player.setData(ModAttachments.AIR_JUMP_USED, false);
         }
     }
 
