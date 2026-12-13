@@ -8,6 +8,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import com.terrabrasilis.matinta.goal.CollectDebtGoal;
+import com.terrabrasilis.registry.ModAttachments;
 import com.terrabrasilis.registry.ModItems;
 import com.terrabrasilis.registry.ModSounds;
 import java.util.ArrayList;
@@ -22,8 +23,10 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,6 +41,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -66,6 +70,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_IDLE_CRONE = RawAnimation.begin().thenLoop("idle_crone");
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> WINDING_UP = SynchedEntityData.defineId(MatintaEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID debtor;
@@ -77,6 +82,13 @@ public class MatintaEntity extends Monster implements GeoEntity {
     // cobrança; não é salvo: a velha cobrando não é salva com o chunk
     private long duskAt = Long.MAX_VALUE;
     private @Nullable ServerPlayer collecting;
+    // luta
+    private final MatintaFight fight = new MatintaFight(this);
+    private final ServerBossEvent bossEvent = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.WHITE,
+            BossEvent.BossBarOverlay.PROGRESS);
+    /** Quem lutou com ela (além do devedor); não é salvo: recarregada, ela volta a procurar o devedor. */
+    private final Set<UUID> fighters = new HashSet<>();
+    private int awayTicks;
 
     public MatintaEntity(EntityType<? extends MatintaEntity> type, Level level) {
         super(type, level);
@@ -103,6 +115,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
         super.defineSynchedData(builder);
         // recém-criada (ovo gerador) ela é a velha, em paz
         builder.define(STATE, MatintaState.COLLECTING.ordinal());
+        builder.define(WINDING_UP, false);
     }
 
     public MatintaState getState() {
@@ -130,6 +143,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
     public void leave() {
         if (getState() == MatintaState.LEAVING) return;
         setState(MatintaState.LEAVING);
+        setWindingUp(false);
         setTarget(null);
         getNavigation().stop();
         if (level() instanceof ServerLevel level) {
@@ -149,6 +163,148 @@ public class MatintaEntity extends Monster implements GeoEntity {
         getNavigation().stop();
         setState(MatintaState.FIGHTING);
         setTarget(target);
+        fighters.add(target.getUUID());
+        awayTicks = 0;
+        fight.reset();
+    }
+
+    public MatintaFight fight() {
+        return fight;
+    }
+
+    /** Preparando o assobio (parada no ar; um golpe cancela). Sincronizado, para a animação e o Jade. */
+    public boolean isWindingUp() {
+        return entityData.get(WINDING_UP);
+    }
+
+    void setWindingUp(boolean windingUp) {
+        entityData.set(WINDING_UP, windingUp);
+    }
+
+    /** Lutando com metade da vida ou menos: voa mais depressa e solta três rajadas seguidas. */
+    public boolean isEnraged() {
+        return getState() == MatintaState.FIGHTING && getHealth() <= MAX_HEALTH / 2;
+    }
+
+    /**
+     * Um tick da luta. Devedor ou lutador morto: ela venceu, a dívida acaba e ela vai embora. Ninguém a até 48 blocos
+     * por 600 ticks: desiste (ver {@link #giveUp()}). Senão, a fase da vez contra o alvo mais próximo.
+     */
+    public void fightTick(ServerLevel level) {
+        if (getState() != MatintaState.FIGHTING) return;
+        List<ServerPlayer> foes = foes(level);
+        for (ServerPlayer p : foes) {
+            if (!p.isDeadOrDying()) continue;
+            boolean isDebtor = p.getUUID().equals(debtor);
+            if (isDebtor) clearDebt(p);
+            fighters.remove(p.getUUID());
+            MatintaVisits.endEncounter(p);
+            if (isDebtor || debtor == null) {
+                // venceu: os outros que lutaram também ficam em paz
+                for (ServerPlayer other : foes) if (other != p) MatintaVisits.endEncounter(other);
+                leave();
+                return;
+            }
+        }
+        LivingEntity target = getTarget();
+        double reach = (double) MatintaFight.GIVE_UP_DIST * MatintaFight.GIVE_UP_DIST;
+        if (target == null || !target.isAlive() || target.level() != level || distanceToSqr(target) > reach
+                || target instanceof Player tp && (tp.isCreative() || tp.isSpectator())) {
+            target = null;
+            for (ServerPlayer p : foes) {
+                if (p.isAlive() && p.level() == level && !p.isCreative() && !p.isSpectator() && distanceToSqr(p) <= reach
+                        && (target == null || distanceToSqr(p) < distanceToSqr(target))) {
+                    target = p;
+                }
+            }
+            setTarget(target);
+        }
+        awayTicks = target == null ? awayTicks + 1 : 0;
+        if (awayTicks >= MatintaFight.GIVE_UP_TICKS) {
+            giveUp();
+            return;
+        }
+        fight.tick(level, target);
+    }
+
+    /** O devedor e quem lutou com ela, entre os que estão no jogo. */
+    private List<ServerPlayer> foes(ServerLevel level) {
+        List<ServerPlayer> out = new ArrayList<>();
+        Set<UUID> ids = new HashSet<>(fighters);
+        if (debtor != null) ids.add(debtor);
+        for (UUID id : ids) MatintaVisits.findPlayer(level.getServer(), id).ifPresent(out::add);
+        return out;
+    }
+
+    private static void clearDebt(ServerPlayer p) {
+        p.setData(ModAttachments.MATINTA_DEBT_DAY, -1L);
+        p.setData(ModAttachments.MATINTA_DEBT_FLED, false);
+        p.setData(ModAttachments.MATINTA_COLLECT_DAY, -1L);
+        p.setData(ModAttachments.MATINTA_HAUNT_DAY, -1L);
+    }
+
+    /**
+     * Desiste da luta e vai embora sem drop. Com dívida, o devedor fica marcado como fugitivo e o encontro não acaba:
+     * ela volta na noite seguinte. Sem dívida (pássaro atacado), o encontro acaba para quem lutou.
+     */
+    public void giveUp() {
+        if (level() instanceof ServerLevel level) {
+            Optional<ServerPlayer> owes = Optional.ofNullable(debtor).flatMap(id -> MatintaVisits.findPlayer(level.getServer(), id))
+                    .filter(MatintaVisits::hasDebt);
+            if (owes.isPresent()) {
+                owes.get().setData(ModAttachments.MATINTA_DEBT_FLED, true);
+                owes.get().setData(ModAttachments.MATINTA_HAUNT_DAY, MatintaVisits.today(level));
+            } else if (debtor == null) {
+                for (ServerPlayer p : foes(level)) MatintaVisits.endEncounter(p);
+            }
+            // devedor fora do jogo: a dívida dele fica como está e a cobrança recomeça quando ele voltar
+        }
+        leave();
+    }
+
+    /** Morta: a dívida acaba e o encontro termina para o devedor e para quem lutou. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel level) {
+            for (ServerPlayer p : foes(level)) {
+                if (p.getUUID().equals(debtor)) clearDebt(p);
+                MatintaVisits.endEncounter(p);
+            }
+        }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        spawnAtLocation(level, new ItemStack(ModItems.MATINTA_FEATHER.get()));
+        spawnAtLocation(level, new ItemStack(ModItems.OPAL.get(), 1 + random.nextInt(2)));
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        bossEvent.setVisible(getState() == MatintaState.FIGHTING);
+        bossEvent.setProgress(getHealth() / getMaxHealth());
+        fightTick(level);
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossEvent.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossEvent.removePlayer(player);
+    }
+
+    /** Criatura do ar: não se machuca caindo (no chão depois do mergulho, por exemplo). */
+    @Override
+    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+        return false;
     }
 
     /**
@@ -174,6 +330,11 @@ public class MatintaEntity extends Monster implements GeoEntity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
         MatintaState state = getState();
+        if (hurt && state == MatintaState.FIGHTING) {
+            fight.onHurt();
+            // quem entra na briga também é alvo
+            if (source.getEntity() instanceof Player helper && !helper.isCreative()) fighters.add(helper.getUUID());
+        }
         if ((state == MatintaState.PERCHED || state == MatintaState.COLLECTING) && source.getEntity() instanceof Player attacker
                 && isAlive()) {
             startFight(attacker);
@@ -303,6 +464,7 @@ public class MatintaEntity extends Monster implements GeoEntity {
         super.readAdditionalSaveData(in);
         setState(MatintaState.byName(in.getStringOr("MatintaState", MatintaState.COLLECTING.name())));
         debtor = in.read("Debtor", UUIDUtil.CODEC).orElse(null);
+        if (getState() == MatintaState.FIGHTING) fight.reset(); // recarregada no meio da luta: recomeça pairando
     }
 
     @Override

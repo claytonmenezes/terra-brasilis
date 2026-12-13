@@ -225,6 +225,7 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci assobia");
             add("subtitles.terrabrasilis.saci.laugh", "Saci ri");
             add("subtitles.terrabrasilis.saci.vanish", "Saci some num redemoinho");
+            addEntityType(com.terrabrasilis.registry.ModEntities.WIND_GUST, "Rajada de Vento");
             add("subtitles.terrabrasilis.matinta.whistle", "Matinta assobia");
             add("subtitles.terrabrasilis.matinta.screech", "Matinta grita");
             add("subtitles.terrabrasilis.matinta.wind", "Rajada de vento da Matinta");
@@ -479,6 +480,7 @@ public final class ModLangProviders {
             add("subtitles.terrabrasilis.saci.whistle", "Saci whistles");
             add("subtitles.terrabrasilis.saci.laugh", "Saci laughs");
             add("subtitles.terrabrasilis.saci.vanish", "Saci vanishes in a whirlwind");
+            addEntityType(com.terrabrasilis.registry.ModEntities.WIND_GUST, "Wind Gust");
             add("subtitles.terrabrasilis.matinta.whistle", "Matinta whistles");
             add("subtitles.terrabrasilis.matinta.screech", "Matinta screeches");
             add("subtitles.terrabrasilis.matinta.wind", "Matinta's gust of wind");

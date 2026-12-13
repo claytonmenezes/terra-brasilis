@@ -116,7 +116,11 @@ public final class MatintaVisits {
         if (p.tickCount % CHECK_INTERVAL != 0) return;
         // cobrança e fuga da cobrança: em qualquer dimensão e a qualquer hora (quem estava fora ao anoitecer é marcado
         // no primeiro tick em que volta)
-        if (hasDebt(p)) collectNow(p, clock);
+        if (hasDebt(p)) {
+            collectNow(p, clock);
+            hauntNow(p, clock);
+            return; // quem deve não recebe outra visita
+        }
         if (!isNight(clock)) return;
         if (p.getData(ModAttachments.MATINTA_LAST_ROLL_DAY) == Math.floorDiv(clock, 24000L)) return;
         if (p.level().dimension() != Level.OVERWORLD) return;
@@ -351,9 +355,18 @@ public final class MatintaVisits {
         ServerLevel level = player.level();
         Optional<BlockPos> spot = findCollectSpot(level, player.position(), player.getRandom());
         if (spot.isEmpty()) return Optional.empty();
+        Optional<MatintaEntity> crone = spawnCrone(player, spot.get());
+        if (crone.isEmpty()) return crone;
+        crone.get().setDuskAt(duskAfter(clockTime));
+        player.setData(ModAttachments.MATINTA_COLLECT_DAY, Math.floorDiv(clockTime, 24000L));
+        return crone;
+    }
+
+    /** A velha surge em {@code pos}, virada para o devedor e cobrando dele. */
+    private static Optional<MatintaEntity> spawnCrone(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.level();
         MatintaEntity crone = ModEntities.MATINTA.get().create(level, EntitySpawnReason.EVENT);
         if (crone == null) return Optional.empty();
-        BlockPos pos = spot.get();
         double x = pos.getX() + 0.5, y = pos.getY(), z = pos.getZ() + 0.5;
         float yaw = (float) (Mth.atan2(player.getZ() - z, player.getX() - x) * Mth.RAD_TO_DEG) - 90f;
         crone.snapTo(x, y, z, yaw, 0);
@@ -361,11 +374,50 @@ public final class MatintaVisits {
         crone.setYBodyRot(yaw);
         crone.setState(MatintaState.COLLECTING);
         crone.setDebtor(player.getUUID());
-        crone.setDuskAt(duskAfter(clockTime));
         level.addFreshEntity(crone);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 1, z, 12, 0.3, 0.6, 0.3, 0.02);
-        player.setData(ModAttachments.MATINTA_COLLECT_DAY, Math.floorDiv(clockTime, 24000L));
         return Optional.of(crone);
+    }
+
+    // ---- a bruxa que volta ----
+
+    /**
+     * Quem fugiu com a dívida reencontra a bruxa: de noite, no Mundo Superior, se ela ainda não está por perto dele.
+     * Pura.
+     */
+    public static boolean shouldHaunt(boolean fled, boolean night, boolean overworld, boolean matintaNearby) {
+        return fled && night && overworld && !matintaNearby;
+    }
+
+    /**
+     * A bruxa volta para o devedor que fugiu (da cobrança ou da luta): surge a 6–10 blocos dele já lutando. Na noite em
+     * que ela desistiu de uma luta não volta de novo: só na seguinte. Vazio se não é o caso ou não há chão por perto.
+     */
+    public static Optional<MatintaEntity> hauntNow(ServerPlayer player, long clockTime) {
+        if (!hasDebt(player) || !player.isAlive() || !player.gameMode().isSurvival()) return Optional.empty();
+        ServerLevel level = player.level();
+        boolean fled = player.getData(ModAttachments.MATINTA_DEBT_FLED);
+        boolean night = isNight(clockTime) && player.getData(ModAttachments.MATINTA_HAUNT_DAY) != Math.floorDiv(clockTime, 24000L);
+        boolean overworld = level.dimension() == Level.OVERWORLD;
+        if (!shouldHaunt(fled, night, overworld, false) || level.getDifficulty() == Difficulty.PEACEFUL) return Optional.empty();
+        discardStrayCollectors(player);
+        if (!shouldHaunt(fled, night, overworld, collectorPresent(player))) return Optional.empty();
+        Optional<BlockPos> spot = findCollectSpot(level, player.position(), player.getRandom());
+        if (spot.isEmpty()) return Optional.empty();
+        Optional<MatintaEntity> witch = spawnCrone(player, spot.get());
+        witch.ifPresent(w -> w.startFight(player));
+        return witch;
+    }
+
+    /** Jogadores (e os falsos dos testes) deste nível a até {@code radius} blocos do ponto. */
+    public static List<ServerPlayer> playersNear(ServerLevel level, Vec3 pos, double radius) {
+        List<ServerPlayer> out = new ArrayList<>();
+        double r2 = radius * radius;
+        for (ServerPlayer p : level.players()) if (p.distanceToSqr(pos) <= r2) out.add(p);
+        for (ServerPlayer p : new ArrayList<>(EXTRA_PLAYERS)) {
+            if (!p.isRemoved() && p.level() == level && p.distanceToSqr(pos) <= r2 && !out.contains(p)) out.add(p);
+        }
+        return out;
     }
 
     /** O primeiro anoitecer (12000) a partir da hora dada: o de hoje, ou o de amanhã se já passou. */

@@ -45,6 +45,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.matinta.MatintaEntity>> MATINTA = ENTITIES.registerEntityType(
             "matinta", com.terrabrasilis.matinta.MatintaEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.8f).clientTrackingRange(10));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.matinta.WindGust>> WIND_GUST = ENTITIES.registerEntityType(
+            "wind_gust", com.terrabrasilis.matinta.WindGust::new, MobCategory.MISC,
+            b -> b.sized(0.6f, 0.6f).clientTrackingRange(6).updateInterval(2));
+
     private ModEntities() {}
 
     public static void register(IEventBus modBus) {

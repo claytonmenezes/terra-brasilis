@@ -81,6 +81,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_COLLECT_DAY = ATTACHMENTS.register(
             "matinta_collect_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
 
+    /** Matinta: dia em que a bruxa desistiu de uma luta com este devedor (-1 = nenhum); ela só volta na noite seguinte. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_HAUNT_DAY = ATTACHMENTS.register(
+            "matinta_haunt_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {

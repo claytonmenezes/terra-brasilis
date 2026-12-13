@@ -223,7 +223,7 @@ final class AirPowerTests {
     }
 
     /** Peças do ar em ordem (cabeça, peito, pernas, pés); as demais de aço de nióbio comum. */
-    private static void dress(LivingEntity e, int airPieces) {
+    static void dress(LivingEntity e, int airPieces) {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         Item[] items = {ModItems.NIOBIUM_STEEL_HELMET.get(), ModItems.NIOBIUM_STEEL_CHESTPLATE.get(),
                 ModItems.NIOBIUM_STEEL_LEGGINGS.get(), ModItems.NIOBIUM_STEEL_BOOTS.get()};
