@@ -125,6 +125,27 @@ final class JadeTests {
             assertKey(h, JadeText.curupiraLines(CurupiraState.LEAVING, 0f, false).get(0), "jade.terrabrasilis.curupira.leaving");
             h.succeed();
         });
+        ModGameTests.test("jade_matinta_perched", h -> {
+            List<Component> lines = JadeText.matintaLines(com.terrabrasilis.matinta.MatintaState.PERCHED, false);
+            h.assertValueEqual(lines.size(), 1, "uma linha");
+            assertKey(h, lines.get(0), "jade.terrabrasilis.matinta.perched");
+            h.succeed();
+        });
+        ModGameTests.test("jade_matinta_collecting", h -> {
+            assertKey(h, JadeText.matintaLines(com.terrabrasilis.matinta.MatintaState.COLLECTING, false).get(0),
+                    "jade.terrabrasilis.matinta.collecting");
+            h.succeed();
+        });
+        ModGameTests.test("jade_matinta_winding_up", h -> {
+            var fighting = com.terrabrasilis.matinta.MatintaState.FIGHTING;
+            h.assertValueEqual(JadeText.matintaLines(fighting, false).size(), 1, "lutando, sem preparo: só o estado");
+            List<Component> lines = JadeText.matintaLines(fighting, true);
+            assertKey(h, lines.get(0), "jade.terrabrasilis.matinta.fighting");
+            assertKey(h, lines.get(1), "jade.terrabrasilis.matinta.winding_up");
+            // o aviso é só da luta: o estado sincronizado nunca o mostra pousada
+            h.assertValueEqual(JadeText.matintaLines(com.terrabrasilis.matinta.MatintaState.PERCHED, true).size(), 1, "pousada: sem aviso");
+            h.succeed();
+        });
         ModGameTests.test("jade_footprint_text", h -> {
             assertKey(h, JadeText.footprint(), "jade.terrabrasilis.footprint");
             h.succeed();

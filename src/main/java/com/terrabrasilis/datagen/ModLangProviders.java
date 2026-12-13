@@ -153,6 +153,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.curupira.offered_today", "Já recebeu oferenda hoje");
             add("jade.terrabrasilis.footprint", "Aponta para longe do Curupira");
             add("config.jade.plugin_terrabrasilis.curupira", "Curupira: estado e oferenda");
+            add("jade.terrabrasilis.matinta.perched", "Assobiando — prometa fumo (clique com a mão vazia)");
+            add("jade.terrabrasilis.matinta.collecting", "Veio buscar o fumo prometido");
+            add("jade.terrabrasilis.matinta.fighting", "Lutando");
+            add("jade.terrabrasilis.matinta.winding_up", "Preparando o assobio!");
+            add("jade.terrabrasilis.matinta.leaving", "Indo embora");
+            add("config.jade.plugin_terrabrasilis.matinta", "Matinta: estado");
             add("config.jade.plugin_terrabrasilis.footprint", "Pegada do Curupira");
             add("jade.terrabrasilis.saci.owner", "Dono: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Dono: (fora do jogo)");
@@ -408,6 +414,12 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.curupira.offered_today", "Already got an offering today");
             add("jade.terrabrasilis.footprint", "Points away from the Curupira");
             add("config.jade.plugin_terrabrasilis.curupira", "Curupira: state and offering");
+            add("jade.terrabrasilis.matinta.perched", "Whistling — promise tobacco (click with an empty hand)");
+            add("jade.terrabrasilis.matinta.collecting", "Came for the promised tobacco");
+            add("jade.terrabrasilis.matinta.fighting", "Fighting");
+            add("jade.terrabrasilis.matinta.winding_up", "Winding up her whistle!");
+            add("jade.terrabrasilis.matinta.leaving", "Leaving");
+            add("config.jade.plugin_terrabrasilis.matinta", "Matinta: state");
             add("config.jade.plugin_terrabrasilis.footprint", "Curupira's footprint");
             add("jade.terrabrasilis.saci.owner", "Owner: %s");
             add("jade.terrabrasilis.saci.owner_offline", "Owner: (offline)");

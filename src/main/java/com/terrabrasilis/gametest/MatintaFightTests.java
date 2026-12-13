@@ -227,6 +227,17 @@ final class MatintaFightTests {
             a.h.assertValueEqual(feathers, 1, "uma pena");
             a.h.assertTrue(opals >= 1 && opals <= 2, "1 ou 2 opalas: " + opals);
         });
+        fightTest("does_not_chase_far_from_the_fight", a -> {
+            ServerPlayer p = a.player(0, 0);
+            MatintaEntity m = a.witch(p, 4, 3, 0);
+            double x0 = m.getX(), z0 = m.getZ();
+            m.fight().setTimers(100000, 100000);
+            p.setPos(p.getX() + 40, p.getY(), p.getZ()); // o alvo corre para longe, ainda ao alcance dela
+            ticks(m, 300);
+            double strayed = Math.hypot(m.getX() - x0, m.getZ() - z0);
+            a.h.assertTrue(strayed > 15 && strayed <= MatintaFight.CHASE_RADIUS + 1, "vai atrás, mas só até 24 blocos da luta: " + strayed);
+            a.h.assertValueEqual(m.getState(), MatintaState.FIGHTING, "ainda lutando: o alvo está a menos de 48 blocos");
+        });
         fightTest("fight_gives_up", a -> {
             ServerPlayer p = a.player(0, 0);
             MatintaEntity m = a.witch(p, 4, 2, 0); // sem dívida: o pássaro atacado

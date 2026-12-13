@@ -35,6 +35,8 @@ public final class MatintaFight {
     public static final double SPEED = 0.3, ENRAGED_SPEED = 0.45, DIVE_SPEED = 0.8;
     /** Pairando, dá voltas a esta distância do alvo; a rajada alcança até {@link #GUST_RANGE}. */
     public static final double ORBIT_RADIUS = 7, GUST_RANGE = 24;
+    /** Ela não persegue o alvo além desta distância de onde a luta começou: dá para fugir dela correndo. */
+    public static final double CHASE_RADIUS = 24;
     private static final float GUST_SPEED = 1.1f;
     private static final int DIVE_TIMEOUT = 60, GROUND_SCAN = 16;
 
@@ -44,6 +46,7 @@ public final class MatintaFight {
     private Phase phase = Phase.HOVER;
     private int gustIn = GUST_INTERVAL, burstLeft, whistleIn = WHISTLE_INTERVAL, phaseTicks, groundedTicks, gustsShot;
     private double orbitAngle;
+    private Vec3 anchor = Vec3.ZERO;
 
     MatintaFight(MatintaEntity matinta) {
         this.m = matinta;
@@ -65,6 +68,7 @@ public final class MatintaFight {
         whistleIn = WHISTLE_INTERVAL;
         burstLeft = 0;
         orbitAngle = m.getRandom().nextDouble() * Mth.TWO_PI;
+        anchor = m.position();
     }
 
     /** Para os testes e o comando de depuração: ticks até a próxima rajada e até o próximo assobio. */
@@ -123,6 +127,12 @@ public final class MatintaFight {
         // dá voltas em torno do alvo, à meia altura da faixa de voo sobre o chão de onde ela está
         orbitAngle += speed / ORBIT_RADIUS;
         double wx = target.getX() + Math.cos(orbitAngle) * ORBIT_RADIUS, wz = target.getZ() + Math.sin(orbitAngle) * ORBIT_RADIUS;
+        // presa ao lugar da luta: se o alvo foge, ela fica para trás (e desiste se ele não voltar)
+        double ax = wx - anchor.x, az = wz - anchor.z, far = Math.sqrt(ax * ax + az * az);
+        if (far > CHASE_RADIUS) {
+            wx = anchor.x + ax / far * CHASE_RADIUS;
+            wz = anchor.z + az / far * CHASE_RADIUS;
+        }
         double wy = groundBelow(level, target.getY()) + (HOVER_MIN + HOVER_MAX) / 2.0;
         Vec3 to = new Vec3(wx - m.getX(), wy - m.getY(), wz - m.getZ());
         Vec3 v = to.scale(0.2);
