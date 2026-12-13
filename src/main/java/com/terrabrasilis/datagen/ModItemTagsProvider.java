@@ -63,6 +63,8 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         tag(Tags.Items.GEMS).addTag(ModTags.Items.GEMS_TOURMALINE);
         tag(ModTags.Items.STORAGE_BLOCKS_TOURMALINE).add(key(ModItems.TOURMALINE_BLOCK));
         tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_TOURMALINE);
+        tag(ModTags.Items.TOBACCO_LEAVES).add(key(net.minecraft.world.item.Items.FERN.builtInRegistryHolder()), key(net.minecraft.world.item.Items.LARGE_FERN.builtInRegistryHolder()),
+                key(net.minecraft.world.item.Items.DEAD_BUSH.builtInRegistryHolder()), key(net.minecraft.world.item.Items.DRIED_KELP.builtInRegistryHolder())).addTag(ItemTags.LEAVES);
         tag(ModTags.Items.C_STORAGE_BLOCKS).addTag(ModTags.Items.STORAGE_BLOCKS_RAW_NIOBIUM)
                 .addTag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM).addTag(ModTags.Items.STORAGE_BLOCKS_NIOBIUM_STEEL);
     }

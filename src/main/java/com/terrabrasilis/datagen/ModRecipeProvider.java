@@ -107,6 +107,13 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("HSG").pattern("WBW").pattern("WWW")
                 .unlockedBy("has_honey", has(Items.HONEY_BOTTLE))
                 .save(output, key("offering_basket"));
+        // Sem desbloqueio por inventário: a promessa à Matinta libera a receita (gatilho impossível = nunca dispara sozinho).
+        shaped(RecipeCategory.MISC, ModItems.ROPE_TOBACCO.get())
+                .define('L', tag(ModTags.Items.TOBACCO_LEAVES)).define('S', Items.STRING)
+                .pattern("LLL").pattern(" S ")
+                .unlockedBy("never", net.minecraft.advancements.triggers.CriteriaTriggers.IMPOSSIBLE.createCriterion(
+                        new net.minecraft.advancements.triggers.ImpossibleTrigger.TriggerInstance()))
+                .save(output, key("rope_tobacco"));
         output.accept(key("mata_infusion"), new ElementInfusionRecipe(new Recipe.CommonInfo(true),
                 Ingredient.of(ModItems.CURUPIRA_SEED.get()), tag(ModTags.Items.UPGRADEABLE_NIOBIUM_STEEL),
                 Ingredient.of(ModItems.ALEXANDRITE.get()), Element.MATA), null);

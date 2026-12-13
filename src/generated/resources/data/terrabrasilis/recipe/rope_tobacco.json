@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "L": "#terrabrasilis:tobacco_leaves",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "LLL",
+    " S "
+  ],
+  "result": {
+    "id": "terrabrasilis:rope_tobacco"
+  }
+}

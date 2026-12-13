@@ -60,6 +60,9 @@ public final class ModTags {
         public static final TagKey<Item> GEMS_TOURMALINE = common("gems/tourmaline");
         public static final TagKey<Item> STORAGE_BLOCKS_TOURMALINE = common("storage_blocks/tourmaline");
 
+        /** Folhas que servem para torcer o Fumo de Corda. */
+        public static final TagKey<Item> TOBACCO_LEAVES = TagKey.create(Registries.ITEM, TerraBrasilis.id("tobacco_leaves"));
+
         private Items() {}
 
         private static TagKey<Item> common(String path) {

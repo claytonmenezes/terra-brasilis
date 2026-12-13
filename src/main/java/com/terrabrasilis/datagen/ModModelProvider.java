@@ -102,6 +102,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(footprint,
                 BlockModelGenerators.plainVariant(footprintModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         items.generateFlatItem(ModItems.OFFERING_BASKET.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.ROPE_TOBACCO.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.TOPAZ_BLOCK.get());
         blocks.createAmethystCluster(ModBlocks.TOPAZ_CLUSTER.get());
         blocks.createTrivialCube(ModBlocks.TOURMALINE_BLOCK.get());

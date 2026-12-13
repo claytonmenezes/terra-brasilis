@@ -30,6 +30,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.iara_comb", "Molde da infusão da Água. Cai da Iara e pode ser copiado com turmalinas.");
             add("lore.terrabrasilis.matinta_feather", "Molde da infusão do Ar. Dada pela Matinta Pereira; com uma opala, infunde o Aço de Nióbio com o Ar.");
             add("lore.terrabrasilis.curupira_seed", "Molde da infusão da Mata. O Curupira dá em troca de uma oferenda e pode ser copiada com alexandritas.");
+            add("lore.terrabrasilis.rope_tobacco", "Folhas torcidas sobre uma linha: a oferenda que a Matinta Pereira cobra. Entregue à velha quando ela vier buscar.");
             add("lore.terrabrasilis.offering_basket", "Entregue ao Curupira para ganhar uma semente em paz. Também é comida, mas aí não sobra oferenda.");
             add("lore.terrabrasilis.niobium_steel_sword", "Espada entre o ferro e o diamante. Aceita a infusão de um elemento.");
             add("lore.terrabrasilis.niobium_steel_shovel", "Pá entre o ferro e o diamante. Aceita a infusão de um elemento.");
@@ -102,6 +103,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.mata", "Mata");
             add("jade.terrabrasilis.element.air", "Ar");
             addItem(ModItems.OFFERING_BASKET, "Cesta de Oferenda");
+            addItem(ModItems.ROPE_TOBACCO, "Fumo de Corda");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Ovo Gerador do Curupira");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Pegada do Curupira");
@@ -274,6 +276,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.iara_comb", "Template for the Water infusion. Dropped by the Iara; can be copied with tourmaline.");
             add("lore.terrabrasilis.matinta_feather", "Template for the Air infusion. Given by the Matinta Pereira; with an opal, infuses Niobium Steel with Air.");
             add("lore.terrabrasilis.curupira_seed", "Template for the Forest infusion. The Curupira gives it for an offering; can be copied with alexandrite.");
+            add("lore.terrabrasilis.rope_tobacco", "Leaves twisted over a string: the offering the Matinta Pereira asks for. Give it to the old woman when she comes to collect.");
             add("lore.terrabrasilis.offering_basket", "Give it to the Curupira to earn a seed in peace. It is also food, but then there is no offering left.");
             add("lore.terrabrasilis.niobium_steel_sword", "A sword between iron and diamond. Accepts an elemental infusion.");
             add("lore.terrabrasilis.niobium_steel_shovel", "A shovel between iron and diamond. Accepts an elemental infusion.");
@@ -346,6 +349,7 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.element.mata", "Verdant");
             add("jade.terrabrasilis.element.air", "Air");
             addItem(ModItems.OFFERING_BASKET, "Offering Basket");
+            addItem(ModItems.ROPE_TOBACCO, "Rope Tobacco");
             addItem(ModItems.CURUPIRA_SPAWN_EGG, "Curupira Spawn Egg");
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Curupira's Footprint");

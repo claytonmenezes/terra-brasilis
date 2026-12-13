@@ -58,6 +58,8 @@ public final class ModItems {
     /** Cesta de Oferenda: presente da mata para o Curupira (não empilha); também dá pra comer (12 de fome). */
     public static final DeferredItem<Item> OFFERING_BASKET = ITEMS.registerSimpleItem("offering_basket", p -> p.stacksTo(1)
             .food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.6f).build()));
+    /** Fumo de Corda: a oferenda que a Matinta Pereira cobra (folhas torcidas sobre uma linha). */
+    public static final DeferredItem<Item> ROPE_TOBACCO = ITEMS.registerSimpleItem("rope_tobacco", p -> p.stacksTo(16));
     /** Semente do Curupira: molde da infusão da mata na mesa de ferraria. */
     public static final DeferredItem<Item> CURUPIRA_SEED = ITEMS.registerItem("curupira_seed", Item::new,
             p -> p.rarity(Rarity.RARE).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
