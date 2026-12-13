@@ -4,6 +4,7 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import com.terrabrasilis.boitata.goal.BoitataLungeGoal;
@@ -257,7 +258,9 @@ public class BoitataEntity extends Monster implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<BoitataEntity>("main", 5,
-                test -> test.setAndContinue(test.animatable().isLeaving() ? ANIM_BURROW : ANIM_SLITHER))
+                test -> test.setAndContinue(test.animatable().isLeaving() ? ANIM_BURROW : ANIM_SLITHER)));
+        // bote e cusparada num controlador próprio: disparados no "main", ele não voltava a rastejar depois
+        controllers.add(new AnimationController<BoitataEntity>("action", 0, test -> PlayState.STOP)
                 .triggerableAnim("raise_spit", ANIM_SPIT).triggerableAnim("lunge", ANIM_LUNGE));
         controllers.add(new AnimationController<BoitataEntity>("flames", 0, test -> test.setAndContinue(ANIM_FLICKER)));
     }

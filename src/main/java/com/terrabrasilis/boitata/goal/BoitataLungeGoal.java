@@ -40,7 +40,7 @@ public class BoitataLungeGoal extends Goal {
         boitata.getNavigation().moveTo(target, 1.3);
         if (--cooldown <= 0 && boitata.distanceTo(target) <= BITE_REACH && boitata.level() instanceof ServerLevel level) {
             cooldown = COOLDOWN;
-            boitata.triggerAnim("main", "lunge");
+            boitata.triggerAnim("action", "lunge");
             if (boitata.doHurtTarget(level, target)) target.igniteForSeconds(IGNITE_SECONDS);
         }
     }
