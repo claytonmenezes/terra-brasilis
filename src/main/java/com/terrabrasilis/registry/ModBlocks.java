@@ -99,6 +99,11 @@ public final class ModBlocks {
             com.terrabrasilis.cuca.CucaCauldronBlock::new, p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f)
                     .sound(SoundType.NETHERITE_BLOCK).noLootTable().lightLevel(s -> 7).isValidSpawn((s, l, pos, t) -> false));
 
+    /** Cabeça da Cuca: o troféu de quem a venceu. */
+    public static final DeferredBlock<com.terrabrasilis.cuca.CucaHeadBlock> CUCA_HEAD = BLOCKS.registerBlock("cuca_head",
+            com.terrabrasilis.cuca.CucaHeadBlock::new, p -> p.mapColor(MapColor.COLOR_GREEN).strength(1.0f, 1200.0f).noOcclusion()
+                    .sound(SoundType.BONE_BLOCK));
+
     /** Crosta de Lava: a lava parada esfriada pelas botas de água; racha e volta a ser lava. Sem item, sem drop. */
     public static final DeferredBlock<LavaCrustBlock> LAVA_CRUST = BLOCKS.registerBlock("lava_crust", LavaCrustBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.5f).sound(SoundType.BASALT).lightLevel(s -> 3)

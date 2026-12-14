@@ -90,6 +90,13 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
             addItem(ModItems.FOUR_FORGE, "Forja dos Quatro");
             addItem(ModItems.CUCA_COMPASS, "Bússola da Cuca");
+            addItem(ModItems.CUCA_SCALE, "Escama da Cuca");
+            addBlock(com.terrabrasilis.registry.ModBlocks.CUCA_HEAD, "Cabeça da Cuca");
+            add("lore.terrabrasilis.cuca_scale", "O couro da Cuca: nem o fogo dela o queima. Guarde: é o que falta para forjar o que vem depois da Armadura Suprema.");
+            add("lore.terrabrasilis.cuca_head", "O troféu de quem venceu a Cuca. Pendure onde todos vejam.");
+            add("message.terrabrasilis.cuca.defeated", "%s venceu a Cuca!");
+            add("advancement.terrabrasilis.cuca_defeated.title", "Nana, neném");
+            add("advancement.terrabrasilis.cuca_defeated.description", "Vença a Cuca no covil dela");
             addEntityType(com.terrabrasilis.registry.ModEntities.CUCA, "Cuca");
             add("message.terrabrasilis.cuca.awakened", "A Cuca acordou. A entrada se fechou.");
             add("message.terrabrasilis.cuca.wont_wake", "A Cuca não acorda: entre no salão pronto para lutar");
@@ -392,6 +399,13 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_BLOCK, "Block of Opal");
             addItem(ModItems.FOUR_FORGE, "Forge of the Four");
             addItem(ModItems.CUCA_COMPASS, "Cuca's Compass");
+            addItem(ModItems.CUCA_SCALE, "Cuca's Scale");
+            addBlock(com.terrabrasilis.registry.ModBlocks.CUCA_HEAD, "Cuca's Head");
+            add("lore.terrabrasilis.cuca_scale", "The Cuca's hide: not even her own fire burns it. Keep it: it is what is missing to forge what comes after the Supreme Armor.");
+            add("lore.terrabrasilis.cuca_head", "The trophy of whoever defeated the Cuca. Hang it where everyone can see.");
+            add("message.terrabrasilis.cuca.defeated", "%s defeated the Cuca!");
+            add("advancement.terrabrasilis.cuca_defeated.title", "Hush, Little Baby");
+            add("advancement.terrabrasilis.cuca_defeated.description", "Defeat the Cuca in her lair");
             addEntityType(com.terrabrasilis.registry.ModEntities.CUCA, "Cuca");
             add("message.terrabrasilis.cuca.awakened", "The Cuca is awake. The entrance has closed.");
             add("message.terrabrasilis.cuca.wont_wake", "The Cuca will not wake: step into the hall ready to fight");

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "terrabrasilis:block/cuca_head",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "terrabrasilis:block/cuca_head"
+    },
+    "facing=south": {
+      "model": "terrabrasilis:block/cuca_head",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "terrabrasilis:block/cuca_head",
+      "y": 270
+    }
+  }
+}

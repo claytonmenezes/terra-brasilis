@@ -1,0 +1,14 @@
+{
+  "display": {
+    "icon": {"id": "terrabrasilis:cuca_scale"},
+    "title": {"translate": "advancement.terrabrasilis.cuca_defeated.title"},
+    "description": {"translate": "advancement.terrabrasilis.cuca_defeated.description"},
+    "background": "minecraft:block/mud_bricks",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {"defeated": {"trigger": "minecraft:impossible"}},
+  "rewards": {"experience": 500}
+}

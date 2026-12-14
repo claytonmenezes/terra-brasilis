@@ -115,6 +115,12 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
         blocks.createTrivialCube(ModBlocks.CUCA_CAULDRON.get());
+        // o modelo da Cabeça é escrito à mão (models/block/cuca_head.json); aqui só o estado e o item
+        var headModel = com.terrabrasilis.TerraBrasilis.id("block/cuca_head");
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(ModBlocks.CUCA_HEAD.get(),
+                BlockModelGenerators.plainVariant(headModel)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+        items.itemModelOutput.accept(ModItems.CUCA_HEAD.get(), ItemModelUtils.plainModel(headModel));
+        items.generateFlatItem(ModItems.CUCA_SCALE.get(), ModelTemplates.FLAT_ITEM);
         var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
         var footprintModel = ModelTemplates.CARPET.create(footprint, TextureMapping.wool(footprint), blocks.modelOutput);
         blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(footprint,

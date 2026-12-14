@@ -88,6 +88,7 @@ public final class ModGameTests {
         CucaCompassTests.register();
         CucaTests.register();
         CucaFightTests.register();
+        CucaRewardTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

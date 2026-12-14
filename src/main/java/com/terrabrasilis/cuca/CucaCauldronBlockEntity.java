@@ -198,11 +198,13 @@ public class CucaCauldronBlockEntity extends BlockEntity {
     /** Ela morreu: este covil não tem mais Cuca. */
     public void onCucaDefeated() {
         if (!(level instanceof ServerLevel server)) return;
+        List<ServerPlayer> victors = CucaVictory.victors(server, this);
         clearFightBlocks(server);
         setEntrance(server, false);
         participants.clear();
         cuca = null;
         setState(CucaState.DEFEATED);
+        CucaVictory.celebrate(server, this, victors);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState blockState, CucaCauldronBlockEntity be) {

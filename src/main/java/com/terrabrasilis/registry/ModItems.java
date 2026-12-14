@@ -96,6 +96,13 @@ public final class ModItems {
     public static final DeferredItem<com.terrabrasilis.cuca.CucaCompassItem> CUCA_COMPASS = ITEMS.registerItem("cuca_compass",
             com.terrabrasilis.cuca.CucaCompassItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 
+    /** Escama da Cuca: 6 a 8 por vitória; ingrediente das recompensas supremas. Não queima. */
+    public static final DeferredItem<Item> CUCA_SCALE = ITEMS.registerItem("cuca_scale", Item::new,
+            p -> p.rarity(Rarity.EPIC).fireResistant());
+    /** Cabeça da Cuca: o troféu. */
+    public static final DeferredItem<BlockItem> CUCA_HEAD = ITEMS.registerSimpleBlockItem(ModBlocks.CUCA_HEAD,
+            p -> p.rarity(Rarity.EPIC).fireResistant());
+
     /** Coração dos Quatro: o catalisador da fusão; um por peça suprema. */
     public static final DeferredItem<Item> HEART_OF_THE_FOUR = ITEMS.registerItem("heart_of_the_four", Item::new,
             p -> p.stacksTo(16).rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
