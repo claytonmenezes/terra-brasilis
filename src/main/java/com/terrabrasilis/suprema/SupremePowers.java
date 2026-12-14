@@ -2,6 +2,7 @@ package com.terrabrasilis.suprema;
 
 import com.terrabrasilis.TerraBrasilis;
 import com.terrabrasilis.registry.ModAttachments;
+import com.terrabrasilis.registry.ModEffects;
 import com.terrabrasilis.registry.ModTags;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -75,14 +76,21 @@ public final class SupremePowers {
         AttributeInstance flight = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (flight == null) return;
         boolean had = flight.hasModifier(FLIGHT_MODIFIER_ID);
-        if (full && !had) {
-            flight.addOrUpdateTransientModifier(new AttributeModifier(FLIGHT_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+        // a cantiga da Cuca tira só o voo; nado e fôlego continuam com o set
+        boolean fly = full && !player.hasEffect(ModEffects.GROUNDED);
+        AttributeInstance swim = player.getAttribute(NeoForgeMod.SWIM_SPEED);
+        boolean swam = swim != null && swim.hasModifier(SWIM_MODIFIER_ID);
+        if (full && !swam) {
             set(player, NeoForgeMod.SWIM_SPEED, SWIM_MODIFIER_ID, SWIM_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             set(player, Attributes.OXYGEN_BONUS, OXYGEN_MODIFIER_ID, OXYGEN_BONUS, AttributeModifier.Operation.ADD_VALUE);
-        } else if (!full && had) {
-            flight.removeModifier(FLIGHT_MODIFIER_ID);
+        } else if (!full && swam) {
             remove(player, NeoForgeMod.SWIM_SPEED, SWIM_MODIFIER_ID);
             remove(player, Attributes.OXYGEN_BONUS, OXYGEN_MODIFIER_ID);
+        }
+        if (fly && !had) {
+            flight.addOrUpdateTransientModifier(new AttributeModifier(FLIGHT_MODIFIER_ID, 1.0, AttributeModifier.Operation.ADD_VALUE));
+        } else if (!fly && had) {
+            flight.removeModifier(FLIGHT_MODIFIER_ID);
             if (!player.mayFly()) {
                 if (player.getAbilities().flying) {
                     player.getAbilities().flying = false;

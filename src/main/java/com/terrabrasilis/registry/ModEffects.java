@@ -21,6 +21,16 @@ public final class ModEffects {
             .addAttributeModifier(Attributes.JUMP_STRENGTH, TerraBrasilis.id("rooted_jump"), -1.0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    /** Preso pela magia da Cuca (cantiga, bolha, laço de raízes): não anda nem pula, e nada encurta. */
+    public static final DeferredHolder<MobEffect, MobEffect> SPELLBOUND = EFFECTS.register("spellbound", () -> new RootedEffect()
+            .addAttributeModifier(Attributes.MOVEMENT_SPEED, TerraBrasilis.id("spellbound_speed"), -1.0,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
+            .addAttributeModifier(Attributes.JUMP_STRENGTH, TerraBrasilis.id("spellbound_jump"), -1.0,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+
+    /** Sem voo (a cantiga da Cuca derrubou): a Armadura Suprema não dá voo enquanto dura. */
+    public static final DeferredHolder<MobEffect, MobEffect> GROUNDED = EFFECTS.register("grounded", () -> new RootedEffect());
+
     private ModEffects() {}
 
     private static final class RootedEffect extends MobEffect {

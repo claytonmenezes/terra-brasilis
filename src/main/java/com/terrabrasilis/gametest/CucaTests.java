@@ -50,7 +50,26 @@ final class CucaTests {
         CucaCauldronBlockEntity be = (CucaCauldronBlockEntity) h.getLevel().getBlockEntity(origin.above());
         CucaEntity cuca = be.cucaEntity();
         if (cuca == null) cuca = be.spawnSleeping(h.getLevel());
+        cuca.fight().autonomous = false; // os testes pedem cada ação à mão
         return new Lair(origin, be, cuca);
+    }
+
+    /** Fere a Cuca já fora da invulnerabilidade do despertar. */
+    static boolean hurt(Lair lair, ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        lair.cuca().fight().endInvulnerability();
+        return lair.cuca().hurtServer(level, source, amount);
+    }
+
+    /** Jogador de Armadura Suprema completa dentro do salão. */
+    static ServerPlayer supreme(GameTestHelper h, int dx, int dz) {
+        ServerPlayer p = fighter(h, GameType.SURVIVAL, dx, dz);
+        SupremeTests.dress(p, 4);
+        com.terrabrasilis.suprema.SupremePowers.tick(p);
+        return p;
+    }
+
+    static float lost(ServerPlayer p) {
+        return p.getMaxHealth() - p.getHealth();
     }
 
     /** Jogador falso dentro do salão, a (dx, dz) do caldeirão, contado pelas listas do mod. */
@@ -107,7 +126,7 @@ final class CucaTests {
             h.assertTrue(lair.cuca().getState() == CucaState.FIGHTING && lair.cauldron().getState() == CucaState.FIGHTING, "a Cuca acorda para a luta");
             h.assertTrue(sealed(h, lair), "a entrada se tranca");
             h.assertTrue(lair.cauldron().participants().contains(p.getUUID()), "quem acordou é participante");
-            h.assertTrue(lair.cuca().hurtServer(h.getLevel(), lair.cuca().damageSources().playerAttack(p), 10f), "acordada leva dano");
+            h.assertTrue(hurt(lair, h.getLevel(), lair.cuca().damageSources().playerAttack(p), 10f), "acordada leva dano");
             ItemStack second = new ItemStack(ModItems.CUCA_COMPASS.get());
             useOnCauldron(h, lair, p, second);
             h.assertTrue(second.getCount() == 1, "com a luta em curso, outra bússola não se gasta");
@@ -216,7 +235,7 @@ final class CucaTests {
             Lair lair = lair(h);
             ServerPlayer p = fighter(h, GameType.SURVIVAL, 0, 3);
             lair.cauldron().awaken(p);
-            lair.cuca().hurtServer(h.getLevel(), lair.cuca().damageSources().playerAttack(p), 300f);
+            hurt(lair, h.getLevel(), lair.cuca().damageSources().playerAttack(p), 300f);
             lair.cauldron().placeFightBlock(h.getLevel(), lair.origin().offset(5, 1, 5), Blocks.COBWEB.defaultBlockState());
             p.setHealth(0f);
             h.runAfterDelay(CucaCauldronBlockEntity.EMPTY_GRACE_TICKS + 10, () -> {
@@ -241,7 +260,7 @@ final class CucaTests {
                 h.assertTrue(lair.cauldron().getState() == CucaState.FIGHTING, "com o lutador lá dentro a luta segue");
                 // um atrasado entra com a luta em curso: nada reinicia nem muda a vida dela
                 ServerPlayer late = fighter(h, GameType.SURVIVAL, -3, -3);
-                lair.cuca().hurtServer(h.getLevel(), lair.cuca().damageSources().playerAttack(late), 100f);
+                hurt(lair, h.getLevel(), lair.cuca().damageSources().playerAttack(late), 100f);
                 float health = lair.cuca().getHealth();
                 h.runAfterDelay(20, () -> {
                     h.assertTrue(lair.cauldron().getState() == CucaState.FIGHTING && lair.cuca().getHealth() == health
@@ -262,7 +281,7 @@ final class CucaTests {
             ServerLevel level = h.getLevel();
             ServerPlayer p = fighter(h, GameType.SURVIVAL, 0, 3);
             lair.cauldron().awaken(p);
-            lair.cuca().hurtServer(level, lair.cuca().damageSources().playerAttack(p), 250f);
+            hurt(lair, level, lair.cuca().damageSources().playerAttack(p), 250f);
             lair.cauldron().placeFightBlock(level, lair.origin().offset(5, 1, 5), Blocks.COBWEB.defaultBlockState());
             // salvar e recarregar o caldeirão no meio da luta
             var tag = lair.cauldron().saveWithoutMetadata(level.registryAccess());
@@ -299,7 +318,7 @@ final class CucaTests {
             lair.cauldron().awaken(a);
             h.assertTrue(lair.cuca().effectiveMaxHealth() == 1200f, "dois jogadores: a vida dela vale 1200 (" + lair.cuca().effectiveMaxHealth() + ")");
             h.assertTrue(lair.cauldron().participants().contains(b.getUUID()), "os dois são participantes");
-            lair.cuca().hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 300f);
+            hurt(lair, h.getLevel(), h.getLevel().damageSources().magic(), 300f);
             h.assertTrue(Math.abs(lair.cuca().getHealth() - 600f) < 0.5f, "300 de dano tiram um quarto da barra (sobrou " + lair.cuca().getHealth() + " de 800)");
             lair.cauldron().reset(h.getLevel());
             h.assertTrue(lair.cuca().effectiveMaxHealth() == CucaEntity.MAX_HEALTH && lair.cuca().getHealth() == CucaEntity.MAX_HEALTH, "o reinício volta para 800");
@@ -310,7 +329,7 @@ final class CucaTests {
             ServerPlayer p = fighter(h, GameType.SURVIVAL, 0, 3);
             lair.cauldron().awaken(p);
             lair.cauldron().placeFightBlock(h.getLevel(), lair.origin().offset(5, 1, 5), Blocks.COBWEB.defaultBlockState());
-            lair.cuca().hurtServer(h.getLevel(), lair.cuca().damageSources().playerAttack(p), 5000f);
+            hurt(lair, h.getLevel(), lair.cuca().damageSources().playerAttack(p), 5000f);
             h.assertTrue(lair.cuca().isDeadOrDying(), "ela morre");
             h.assertTrue(lair.cauldron().getState() == CucaState.DEFEATED, "o covil fica marcado como vencido");
             h.assertFalse(sealed(h, lair), "a entrada abre");

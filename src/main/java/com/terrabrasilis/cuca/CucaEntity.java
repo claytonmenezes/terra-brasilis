@@ -61,6 +61,7 @@ public class CucaEntity extends Monster implements GeoEntity {
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossEvent = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10);
+    private final CucaFight fight = new CucaFight(this);
     private @Nullable BlockPos cauldron;
     /** Quanto a vida dela vale a mais (1 + 0,5 por jogador extra): o dano recebido é dividido por isto. */
     private float healthScale = 1f;
@@ -120,6 +121,10 @@ public class CucaEntity extends Monster implements GeoEntity {
         cauldron = pos == null ? null : pos.immutable();
     }
 
+    public CucaFight fight() {
+        return fight;
+    }
+
     /** O caldeirão deste covil, se ainda existe e ainda é o dela. */
     public @Nullable CucaCauldronBlockEntity cauldronEntity() {
         return cauldron != null && level().getBlockEntity(cauldron) instanceof CucaCauldronBlockEntity be ? be : null;
@@ -162,12 +167,14 @@ public class CucaEntity extends Monster implements GeoEntity {
         healthScale = 1f + EXTRA_PLAYER_FACTOR * Math.max(0, players - 1);
         setHealth(getMaxHealth());
         setState(CucaState.FIGHTING);
+        fight.start();
         triggerAnim("action", "wake");
         playSound(SoundEvents.ENDER_DRAGON_GROWL, 2f, 0.6f);
     }
 
     /** Volta a dormir com a vida cheia (a luta reiniciou). */
     public void sleepAgain() {
+        fight.stop();
         healthScale = 1f;
         setHealth(getMaxHealth());
         setState(CucaState.SLEEPING);
@@ -190,18 +197,20 @@ public class CucaEntity extends Monster implements GeoEntity {
         bossEvent.setVisible(getState() == CucaState.FIGHTING);
         bossEvent.setProgress(getHealth() / getMaxHealth());
         bossEvent.setColor(barColor(phase()));
+        if (getState() == CucaState.FIGHTING) fight.tick();
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if (isSleepingState() && !bypass) return false;
+        if ((isSleepingState() || fight.invulnerable()) && !bypass) return false;
         return super.hurtServer(level, source, bypass ? amount : amount / healthScale);
     }
 
     @Override
     public void die(DamageSource source) {
         super.die(source);
+        fight.stop();
         CucaCauldronBlockEntity home = cauldronEntity();
         if (home != null) home.onCucaDefeated();
     }

@@ -42,7 +42,7 @@ public class CucaCauldronBlockEntity extends BlockEntity {
     private @Nullable UUID cuca;
     private final List<UUID> participants = new ArrayList<>();
     /** Blocos que a luta criou (fogo, água, raízes): saem no reinício e na vitória. */
-    private final List<BlockPos> fightBlocks = new ArrayList<>();
+    private final java.util.Set<BlockPos> fightBlocks = new java.util.LinkedHashSet<>();
     private int emptyTicks;
     /** Carregado do disco no meio de uma luta: o primeiro tick reinicia. */
     private boolean resumed;
@@ -68,7 +68,7 @@ public class CucaCauldronBlockEntity extends BlockEntity {
         return participants;
     }
 
-    public List<BlockPos> fightBlocks() {
+    public java.util.Set<BlockPos> fightBlocks() {
         return fightBlocks;
     }
 
@@ -157,9 +157,16 @@ public class CucaCauldronBlockEntity extends BlockEntity {
         BlockState now = level.getBlockState(pos);
         if (!now.isAir() && !now.canBeReplaced() && !fightBlocks.contains(pos)) return false;
         level.setBlock(pos, block, 3);
-        if (!fightBlocks.contains(pos)) fightBlocks.add(pos.immutable());
+        fightBlocks.add(pos.immutable());
         setChanged();
         return true;
+    }
+
+    /** Tira do salão um bloco que a luta criou. */
+    public void removeFightBlock(ServerLevel level, BlockPos pos) {
+        if (!fightBlocks.remove(pos)) return;
+        level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), 3);
+        setChanged();
     }
 
     /** Tira do salão tudo o que a luta criou. */
@@ -234,7 +241,7 @@ public class CucaCauldronBlockEntity extends BlockEntity {
         out.putString("CucaState", state.name());
         out.storeNullable("Cuca", UUIDUtil.CODEC, cuca);
         out.store("Participants", UUIDUtil.CODEC.listOf(), participants);
-        out.store("FightBlocks", BlockPos.CODEC.listOf(), fightBlocks);
+        out.store("FightBlocks", BlockPos.CODEC.listOf(), List.copyOf(fightBlocks));
     }
 
     @Override
