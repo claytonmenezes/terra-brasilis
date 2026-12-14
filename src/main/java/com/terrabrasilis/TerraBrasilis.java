@@ -43,6 +43,9 @@ public class TerraBrasilis {
         ModNetwork.register(modBus);
         ModCreativeTabs.register(modBus);
         ModGameTests.register(modBus);
+        // o Pântano da Cuca entra no Mundo Superior por uma região do TerraBlender
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+                event.enqueueWork(com.terrabrasilis.worldgen.CucaSwampRegion::register));
     }
 
     public static Identifier id(String path) {
