@@ -40,5 +40,8 @@ public class TerraBrasilisJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(ModItems.ALEXANDRITE.get(), Component.translatable("jei.terrabrasilis.info.alexandrite"));
         ModItems.SUPREME_ARMOR.forEach(i -> registration.addIngredientInfo(i.get(), Component.translatable("jei.terrabrasilis.info.supreme")));
         registration.addIngredientInfo(ModItems.FOUR_FORGE.get(), Component.translatable("jei.terrabrasilis.info.four_forge"));
+        registration.addIngredientInfo(ModItems.CUCA_COMPASS.get(), Component.translatable("jei.terrabrasilis.info.cuca_compass"));
+        registration.addIngredientInfo(ModItems.CUCA_SCALE.get(), Component.translatable("jei.terrabrasilis.info.cuca_scale"));
+        registration.addIngredientInfo(ModItems.CUCA_HEAD.get(), Component.translatable("jei.terrabrasilis.info.cuca_scale"));
     }
 }

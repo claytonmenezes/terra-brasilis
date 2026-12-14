@@ -96,4 +96,4 @@ With the full Supreme set, the four guardians stop being a threat:
 
 They are only slowed and only pushed by the blows of the four, as already happens with elemental weapons.
 
-The Supreme Armor is not the end of the story: see [What Comes Next](coming-next.md).
+The Supreme Armor is not the end of the story: it is the preparation for [the Cuca](cuca.md).

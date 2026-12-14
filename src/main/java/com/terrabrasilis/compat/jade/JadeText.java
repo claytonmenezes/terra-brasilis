@@ -64,6 +64,20 @@ public final class JadeText {
         return lines;
     }
 
+    /** Cuca: dormindo (e como acordá-la) ou a fase da luta; cantando, o aviso de se esconder. */
+    public static List<Component> cucaLines(com.terrabrasilis.cuca.CucaState state, com.terrabrasilis.elemento.Element phase, boolean singing) {
+        List<Component> lines = new ArrayList<>();
+        switch (state) {
+            case SLEEPING -> lines.add(Component.translatable(P + "cuca.sleeping"));
+            case FIGHTING -> {
+                lines.add(Component.translatable(P + "cuca.phase." + phase.getSerializedName()));
+                if (singing) lines.add(Component.translatable(P + "cuca.singing"));
+            }
+            case DEFEATED -> { }
+        }
+        return lines;
+    }
+
     /** Matinta: o que ela está fazendo; lutando, avisa do preparo do assobio (a hora de bater nela). */
     public static List<Component> matintaLines(com.terrabrasilis.matinta.MatintaState state, boolean windingUp) {
         List<Component> lines = new ArrayList<>();

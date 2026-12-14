@@ -96,4 +96,4 @@ Com a Suprema completa, as quatro guardiãs deixam de ser ameaça:
 
 Elas só ficam lentas e são só empurradas pelos golpes dos quatro, como já acontece com as armas elementais.
 
-A Suprema não é o fim da história: veja [O que vem aí](coming-next.md).
+A Suprema não é o fim da história: ela é o preparo para [a Cuca](cuca.md).
