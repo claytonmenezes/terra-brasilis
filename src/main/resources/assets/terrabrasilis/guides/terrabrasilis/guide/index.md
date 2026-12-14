@@ -23,7 +23,8 @@ Brazilian folklore that guard the land, and the elemental powers they can give t
    you need to infuse Niobium Steel gear at a smithing table.
 4. **[Fire](fire.md)**, **[Water](water.md)**, **[Forest](mata.md)** and **[Air](air.md)** — one chapter per element: where the gem is,
    how to meet the guardian, how the fight goes and what the powers do.
-5. **[What Comes Next](coming-next.md)** — the power of one piece of each element and the witch waiting at the end.
+5. **[The Supreme Armor](supreme.md)** — the four sets fused into one armor, with flight and all four powers.
+6. **[What Comes Next](coming-next.md)** — the witch waiting at the end.
 
 ## Reading this almanac
 

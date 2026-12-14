@@ -66,3 +66,5 @@ Elemental **weapons** (sword, axe, Machete) deal **+50% damage** to creatures of
 | **Air** | Throw the target into the air | Bring the drops straight into your inventory | −25% fall damage | No fall damage, double jump |
 
 A full set also protects you from its own guardian: details in each chapter.
+
+The four full sets can be fused into the **[Supreme Armor](supreme.md)**, which has all four powers at once.

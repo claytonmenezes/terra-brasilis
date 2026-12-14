@@ -106,6 +106,9 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.crust.melting", "Volta a ser lava em breve");
             add("jade.terrabrasilis.armor.pieces", "%s %s/4");
             add("jade.terrabrasilis.armor.full", "%s 4/4 (set completo)");
+            add("jade.terrabrasilis.armor.supreme", "Armadura Suprema completa");
+            add("jei.terrabrasilis.info.supreme", "Forjada na Forja dos Quatro: as quatro versões elementais da mesma peça (fogo, água, mata e ar) mais um Coração dos Quatro. Herda os encantamentos das quatro.");
+            add("jei.terrabrasilis.info.four_forge", "Ponha a peça de fogo, a de água, a da mata e a do ar nas quatro entradas e um Coração dos Quatro no meio. Nada é gasto até você retirar a peça suprema.");
             add("jade.terrabrasilis.element.fire", "Fogo");
             add("jade.terrabrasilis.element.water", "Água");
             add("jade.terrabrasilis.element.mata", "Mata");
@@ -380,6 +383,9 @@ public final class ModLangProviders {
             add("jade.terrabrasilis.crust.melting", "Turning back into lava soon");
             add("jade.terrabrasilis.armor.pieces", "%s %s/4");
             add("jade.terrabrasilis.armor.full", "%s 4/4 (full set)");
+            add("jade.terrabrasilis.armor.supreme", "Full Supreme Armor");
+            add("jei.terrabrasilis.info.supreme", "Forged at the Forge of the Four: the four elemental versions of the same piece (fire, water, forest and air) plus a Heart of the Four. Inherits the enchantments of the four.");
+            add("jei.terrabrasilis.info.four_forge", "Put the fire, water, forest and air pieces in the four inputs and a Heart of the Four in the middle. Nothing is spent until you take the supreme piece.");
             add("jade.terrabrasilis.element.fire", "Fire");
             add("jade.terrabrasilis.element.water", "Water");
             add("jade.terrabrasilis.element.mata", "Verdant");
