@@ -82,7 +82,7 @@ Tudo de uma vez, o tempo todo:
 | **Água** | Não se afoga, enxerga debaixo d'água e nada duas vezes mais rápido. |
 | **Mata** | Regeneração e fome saciada sob o sol, imune a veneno, a cacto e a arbusto de frutinhas. |
 | **Ar** | Sem dano de queda. O pulo duplo dá lugar ao voo. |
-| **Golpes dos quatro** | Todo golpe corpo a corpo, até de mão vazia, **põe fogo** por 4 segundos, deixa **lento** por 3, **enraíza** por 1 e **arremessa** o alvo para o alto. |
+| **Golpes dos quatro** | Todo golpe corpo a corpo, até de mão vazia, **põe fogo** por 4 segundos, deixa **lento** por 3 e **enraíza** por 1. Não arremessa o alvo para o alto. |
 | **Dano** | **+50%** em todas as criaturas dos quatro elementos, com qualquer arma. |
 
 ## As guardiãs

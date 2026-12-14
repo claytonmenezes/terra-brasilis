@@ -82,7 +82,7 @@ All at once, all the time:
 | **Water** | You do not drown, you see underwater and you swim twice as fast. |
 | **Forest** | Regeneration and no hunger under the sun, immune to poison, cactus and berry bushes. |
 | **Air** | No fall damage. The double jump gives way to flight. |
-| **Blows of the four** | Every melee hit, even bare-handed, **ignites** for 4 seconds, **slows** for 3, **roots** for 1 and **launches** the target into the air. |
+| **Blows of the four** | Every melee hit, even bare-handed, **ignites** for 4 seconds, **slows** for 3 and **roots** for 1. |
 | **Damage** | **+50%** against every creature of the four elements, with any weapon. |
 
 ## The guardians

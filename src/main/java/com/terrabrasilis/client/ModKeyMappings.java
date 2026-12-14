@@ -34,6 +34,8 @@ public final class ModKeyMappings {
         modBus.addListener(ModKeyMappings::onRegisterKeys);
         NeoForge.EVENT_BUS.addListener(ModKeyMappings::onClientTick);
         NeoForge.EVENT_BUS.addListener(AirDoubleJumpInput::onClientTick);
+        NeoForge.EVENT_BUS.addListener(SupremeAura::onClientTick);
+        modBus.addListener(SupremeAura::onRegisterProviders);
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {

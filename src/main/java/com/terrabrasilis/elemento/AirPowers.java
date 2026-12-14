@@ -44,11 +44,13 @@ public final class AirPowers {
         }
     }
 
-    /** Rajada: todo golpe arremessa o alvo (roda depois do empurrão normal do golpe, que zeraria a subida). */
+    /**
+     * Rajada: todo golpe com arma do ar arremessa o alvo (roda depois do empurrão normal do golpe, que zeraria a subida).
+     * Os golpes da Armadura Suprema não arremessam: jogar o alvo para o alto atrapalhava a luta (teste do usuário).
+     */
     @SubscribeEvent
     public static void onDamageDealt(LivingDamageEvent.Post event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker
-                && (isAirWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))) {
+        if (event.getSource().getDirectEntity() instanceof Player attacker && isAirWeapon(attacker.getMainHandItem())) {
             launch(event.getEntity(), attacker);
         }
     }

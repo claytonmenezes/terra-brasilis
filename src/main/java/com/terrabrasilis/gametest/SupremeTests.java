@@ -124,6 +124,16 @@ final class SupremeTests {
     }
 
     private static void registerPowers() {
+        ModGameTests.test("supreme_refuses_infusion", h -> {
+            for (var piece : ModItems.SUPREME_ARMOR) {
+                ItemStack base = new ItemStack(piece.get());
+                h.assertTrue(InfusionTests.infuse(h, base).isEmpty(), "suprema não aceita fogo: " + piece.getId());
+                h.assertTrue(InfusionTests.infuseWater(h, base).isEmpty(), "suprema não aceita água: " + piece.getId());
+                h.assertTrue(InfusionTests.infuseMata(h, base).isEmpty(), "suprema não aceita mata: " + piece.getId());
+                h.assertTrue(InfusionTests.infuseAir(h, base).isEmpty(), "suprema não aceita ar: " + piece.getId());
+            }
+            h.succeed();
+        });
         ModGameTests.test("supreme_grants_flight", h -> {
             ServerPlayer p = wearer(h, GameType.SURVIVAL, 3);
             h.assertFalse(p.mayFly(), "três peças: sem voo");
@@ -196,7 +206,7 @@ final class SupremeTests {
             h.assertTrue(z.getRemainingFireTicks() > 0, "em chamas");
             h.assertTrue(z.hasEffect(MobEffects.SLOWNESS), "lento");
             h.assertTrue(z.hasEffect(ModEffects.ROOTED), "enraizado");
-            h.assertTrue(z.getDeltaMovement().y > 0.5, "arremessado para o alto");
+            h.assertTrue(z.getDeltaMovement().y < 0.5, "o golpe da Suprema não arremessa para o alto");
             h.succeed();
         });
         ModGameTests.test("plain_fist_applies_nothing", h -> {
