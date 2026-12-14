@@ -92,6 +92,10 @@ public final class ModItems {
     public static final DeferredItem<NiobiumArmorItem> NIOBIUM_STEEL_BOOTS = ITEMS.registerItem("niobium_steel_boots",
             NiobiumArmorItem::new, p -> p.humanoidArmor(NiobiumMaterials.ARMOR, ArmorType.BOOTS));
 
+    /** Bússola da Cuca: bússola + Coração dos Quatro na mesa de ferraria; aponta para o covil e acorda a Cuca. */
+    public static final DeferredItem<com.terrabrasilis.cuca.CucaCompassItem> CUCA_COMPASS = ITEMS.registerItem("cuca_compass",
+            com.terrabrasilis.cuca.CucaCompassItem::new, p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+
     /** Coração dos Quatro: o catalisador da fusão; um por peça suprema. */
     public static final DeferredItem<Item> HEART_OF_THE_FOUR = ITEMS.registerItem("heart_of_the_four", Item::new,
             p -> p.stacksTo(16).rarity(Rarity.EPIC).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));

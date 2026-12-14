@@ -89,6 +89,10 @@ public final class ModLangProviders {
             addItem(ModItems.DEEPSLATE_OPAL_ORE, "Minério de Opala de Ardósia");
             addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
             addItem(ModItems.FOUR_FORGE, "Forja dos Quatro");
+            addItem(ModItems.CUCA_COMPASS, "Bússola da Cuca");
+            add("lore.terrabrasilis.cuca_compass", "Aponta para o covil da Cuca mais próximo. Jogue no caldeirão dela para acordá-la.");
+            add("item.terrabrasilis.cuca_compass.found", "A agulha aponta para o covil da Cuca, a %s blocos");
+            add("item.terrabrasilis.cuca_compass.lost", "A agulha gira à toa: nenhum covil ao alcance");
             add("container.terrabrasilis.four_forge", "Forja dos Quatro");
             add("lore.terrabrasilis.four_forge", "Funde as quatro versões elementais da mesma peça de armadura, mais um Coração dos Quatro, na peça suprema.");
             addItem(ModItems.TOPAZ, "Topázio");
@@ -368,6 +372,10 @@ public final class ModLangProviders {
             addItem(ModItems.DEEPSLATE_OPAL_ORE, "Deepslate Opal Ore");
             addItem(ModItems.OPAL_BLOCK, "Block of Opal");
             addItem(ModItems.FOUR_FORGE, "Forge of the Four");
+            addItem(ModItems.CUCA_COMPASS, "Cuca's Compass");
+            add("lore.terrabrasilis.cuca_compass", "Points to the nearest Cuca's lair. Throw it into her cauldron to wake her.");
+            add("item.terrabrasilis.cuca_compass.found", "The needle points to the Cuca's lair, %s blocks away");
+            add("item.terrabrasilis.cuca_compass.lost", "The needle spins idly: no lair within reach");
             add("container.terrabrasilis.four_forge", "Forge of the Four");
             add("lore.terrabrasilis.four_forge", "Fuses the four elemental versions of the same armor piece, plus a Heart of the Four, into the supreme piece.");
             addItem(ModItems.TOPAZ, "Topaz");

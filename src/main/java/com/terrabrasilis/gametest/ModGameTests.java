@@ -85,6 +85,7 @@ public final class ModGameTests {
         SupremeTests.register();
         CucaBiomeTests.register();
         CucaLairTests.register();
+        CucaCompassTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

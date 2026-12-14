@@ -29,6 +29,17 @@ public final class MatintaCommand {
                     }
                     ctx.getSource().sendSuccess(() -> Component.literal("A Matinta pousou por perto"), false);
                     return 1;
+                })))
+                // o que a Bússola da Cuca acharia a partir de onde o comando roda
+                .then(Commands.literal("cuca").then(Commands.literal("lair").executes(ctx -> {
+                    var lair = com.terrabrasilis.cuca.CucaCompassItem.findLair(ctx.getSource().getLevel(),
+                            net.minecraft.core.BlockPos.containing(ctx.getSource().getPosition()));
+                    if (lair.isEmpty()) {
+                        ctx.getSource().sendFailure(Component.literal("Nenhum covil da Cuca ao alcance da bússola"));
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.literal("Covil da Cuca em " + lair.get().getX() + " " + lair.get().getZ()), false);
+                    return 1;
                 }))));
     }
 }

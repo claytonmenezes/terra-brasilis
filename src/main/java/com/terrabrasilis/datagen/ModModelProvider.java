@@ -84,6 +84,22 @@ public class ModModelProvider extends ModelProvider {
                 ItemModelUtils.override(blockNight, 0.25f), ItemModelUtils.override(blockDay, 0.75f)));
     }
 
+    /**
+     * Bússola da Cuca: a agulha segue o alvo gravado no rastreador de magnetita. Arte provisória: os 32 quadros da
+     * bússola do próprio jogo (referenciados, não copiados).
+     */
+    private static void cucaCompass(ItemModelGenerators items) {
+        List<net.minecraft.client.renderer.item.RangeSelectItemModel.Entry> frames = new java.util.ArrayList<>();
+        java.util.function.IntFunction<ItemModel.Unbaked> frame = i -> ItemModelUtils.plainModel(
+                net.minecraft.resources.Identifier.withDefaultNamespace(String.format("item/compass_%02d", i)));
+        frames.add(ItemModelUtils.override(frame.apply(16), 0.0f));
+        for (int i = 1; i < 32; i++) frames.add(ItemModelUtils.override(frame.apply(Math.floorMod(i - 16, 32)), i - 0.5f));
+        frames.add(ItemModelUtils.override(frame.apply(16), 31.5f));
+        items.itemModelOutput.accept(ModItems.CUCA_COMPASS.get(), ItemModelUtils.rangeSelect(
+                new net.minecraft.client.renderer.item.properties.numeric.CompassAngle(true,
+                        net.minecraft.client.renderer.item.properties.numeric.CompassAngleState.CompassTarget.LODESTONE), 32.0f, frames));
+    }
+
     @Override
     protected void registerModels(BlockModelGenerators blocks, ItemModelGenerators items) {
         ModBlocks.all().forEach(b -> blocks.createTrivialCube(b.get()));
@@ -133,6 +149,7 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.CURUPIRA_SEED.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.MATINTA_FEATHER.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.HEART_OF_THE_FOUR.get(), ModelTemplates.FLAT_ITEM);
+        cucaCompass(items);
         ModItems.SUPREME_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);

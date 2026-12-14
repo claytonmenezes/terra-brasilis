@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:compass",
+  "addition": "terrabrasilis:heart_of_the_four",
+  "result": {
+    "id": "terrabrasilis:cuca_compass"
+  }
+}
