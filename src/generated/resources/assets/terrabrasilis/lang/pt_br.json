@@ -1,6 +1,7 @@
 {
   "block.terrabrasilis.alexandrite_block": "Bloco de Alexandrita",
   "block.terrabrasilis.alexandrite_ore": "Minério de Alexandrita",
+  "block.terrabrasilis.cuca_cauldron": "Caldeirão da Cuca",
   "block.terrabrasilis.curupira_footprint": "Pegada do Curupira",
   "block.terrabrasilis.curupira_root": "Raiz do Curupira",
   "block.terrabrasilis.deepslate_alexandrite_ore": "Minério de Alexandrita de Ardósia Profunda",
@@ -172,6 +173,7 @@
   "lore.terrabrasilis.alexandrite_block": "Nove alexandritas guardadas num bloco. No inventário, muda de cor com a hora.",
   "lore.terrabrasilis.alexandrite_ore": "Só nas cavernas verdejantes. Picareta de ferro ou melhor.",
   "lore.terrabrasilis.boitata_eye": "Molde da infusão do Fogo. Cai do Boitatá e pode ser copiado com topázios.",
+  "lore.terrabrasilis.cuca_cauldron": "O caldeirão no fundo do covil da Cuca. Ela dorme ao lado dele. Não quebra.",
   "lore.terrabrasilis.curupira_footprint": "Aponta para longe da Árvore Oca. Ande contra as pegadas para achar o Curupira.",
   "lore.terrabrasilis.curupira_root": "O lar do Curupira, dentro da Árvore Oca. Não quebra.",
   "lore.terrabrasilis.curupira_seed": "Molde da infusão da Mata. O Curupira dá em troca de uma oferenda e pode ser copiada com alexandritas.",

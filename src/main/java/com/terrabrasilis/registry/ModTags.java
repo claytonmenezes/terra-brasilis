@@ -93,4 +93,12 @@ public final class ModTags {
 
         private Biomes() {}
     }
+
+    public static final class Structures {
+        /** O covil da Cuca (é o que a Bússola da Cuca procura). */
+        public static final TagKey<net.minecraft.world.level.levelgen.structure.Structure> CUCA_LAIR =
+                TagKey.create(Registries.STRUCTURE, TerraBrasilis.id("cuca_lair"));
+
+        private Structures() {}
+    }
 }

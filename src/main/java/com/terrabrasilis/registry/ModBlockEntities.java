@@ -15,6 +15,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CurupiraRootBlockEntity>> CURUPIRA_ROOT = TYPES.register(
             "curupira_root", () -> new BlockEntityType<>(CurupiraRootBlockEntity::new, ModBlocks.CURUPIRA_ROOT.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.terrabrasilis.cuca.CucaCauldronBlockEntity>> CUCA_CAULDRON = TYPES.register(
+            "cuca_cauldron", () -> new BlockEntityType<>(com.terrabrasilis.cuca.CucaCauldronBlockEntity::new, ModBlocks.CUCA_CAULDRON.get()));
+
     private ModBlockEntities() {}
 
     public static void register(IEventBus modBus) {

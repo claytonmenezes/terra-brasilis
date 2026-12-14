@@ -70,6 +70,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.opal_block", "Nove opalas guardadas num bloco.");
             add("lore.terrabrasilis.curupira_footprint", "Aponta para longe da Árvore Oca. Ande contra as pegadas para achar o Curupira.");
             add("lore.terrabrasilis.curupira_root", "O lar do Curupira, dentro da Árvore Oca. Não quebra.");
+            add("lore.terrabrasilis.cuca_cauldron", "O caldeirão no fundo do covil da Cuca. Ela dorme ao lado dele. Não quebra.");
             add("lore.terrabrasilis.lava_crust", "Lava endurecida pelas botas da Água. Racha e volta a ser lava em poucos segundos.");
             add("key.category.terrabrasilis.main", "Terra Brasilis");
             add("key.terrabrasilis.dash", "Dash do redemoinho (Gorro do Saci)");
@@ -119,6 +120,7 @@ public final class ModLangProviders {
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Pegada do Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Raiz do Curupira");
+            addBlock(com.terrabrasilis.registry.ModBlocks.CUCA_CAULDRON, "Caldeirão da Cuca");
             add("effect.terrabrasilis.rooted", "Enraizado");
             addItem(ModItems.CURUPIRA_SEED, "Semente do Curupira");
             addItem(ModItems.MATINTA_FEATHER, "Pena da Matinta");
@@ -347,6 +349,7 @@ public final class ModLangProviders {
             add("lore.terrabrasilis.opal_block", "Nine opals stored as a block.");
             add("lore.terrabrasilis.curupira_footprint", "Points away from the Hollow Tree. Walk against the footprints to find the Curupira.");
             add("lore.terrabrasilis.curupira_root", "The Curupira's home, inside the Hollow Tree. Cannot be broken.");
+            add("lore.terrabrasilis.cuca_cauldron", "The cauldron at the bottom of the Cuca's lair. She sleeps beside it. Cannot be broken.");
             add("lore.terrabrasilis.lava_crust", "Lava hardened by Water boots. It cracks and turns back into lava within seconds.");
             add("key.category.terrabrasilis.main", "Terra Brasilis");
             add("key.terrabrasilis.dash", "Whirlwind Dash (Saci's Cap)");
@@ -396,6 +399,7 @@ public final class ModLangProviders {
             addEntityType(com.terrabrasilis.registry.ModEntities.CURUPIRA, "Curupira");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_FOOTPRINT, "Curupira's Footprint");
             addBlock(com.terrabrasilis.registry.ModBlocks.CURUPIRA_ROOT, "Curupira's Root");
+            addBlock(com.terrabrasilis.registry.ModBlocks.CUCA_CAULDRON, "Cuca's Cauldron");
             add("effect.terrabrasilis.rooted", "Rooted");
             addItem(ModItems.CURUPIRA_SEED, "Curupira's Seed");
             addItem(ModItems.MATINTA_FEATHER, "Matinta's Feather");

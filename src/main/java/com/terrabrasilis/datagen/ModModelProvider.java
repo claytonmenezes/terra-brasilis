@@ -98,6 +98,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.FOUR_FORGE.get());
         items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
+        blocks.createTrivialCube(ModBlocks.CUCA_CAULDRON.get());
         var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
         var footprintModel = ModelTemplates.CARPET.create(footprint, TextureMapping.wool(footprint), blocks.modelOutput);
         blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(footprint,
