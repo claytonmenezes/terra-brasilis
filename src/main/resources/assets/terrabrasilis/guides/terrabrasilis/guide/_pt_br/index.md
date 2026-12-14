@@ -23,7 +23,8 @@ folclore brasileiro que guardam a terra e os poderes dos elementos que elas pode
    de que você precisa para infundir o equipamento de Aço de Nióbio na mesa de ferraria.
 4. **[Fogo](fire.md)**, **[Água](water.md)**, **[Mata](mata.md)** e **[Ar](air.md)** — um capítulo por elemento: onde está a gema,
    como encontrar a guardiã, como é a luta e o que os poderes fazem.
-5. **[O que vem aí](coming-next.md)** — o poder de uma peça de cada elemento e a bruxa que espera no fim.
+5. **[A Armadura Suprema](supreme.md)** — os quatro sets fundidos numa armadura só, com voo e os quatro poderes.
+6. **[O que vem aí](coming-next.md)** — a bruxa que espera no fim.
 
 ## Como ler este almanaque
 

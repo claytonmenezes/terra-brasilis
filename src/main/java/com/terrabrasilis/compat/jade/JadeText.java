@@ -95,6 +95,10 @@ public final class JadeText {
     /** Armadura infusionada: uma linha por elemento vestido ("Fogo 2/4", "Água 4/4 (set completo)"). */
     public static List<Component> armorLines(LivingEntity entity) {
         List<Component> lines = new ArrayList<>();
+        if (com.terrabrasilis.suprema.SupremePowers.hasFullSet(entity)) {
+            lines.add(Component.translatable(P + "armor.supreme").withStyle(ChatFormatting.LIGHT_PURPLE));
+            return lines;
+        }
         for (Element element : Element.values()) {
             int pieces = Elements.countWorn(entity, element);
             if (pieces <= 0) continue;

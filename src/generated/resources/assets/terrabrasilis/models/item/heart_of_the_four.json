@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "terrabrasilis:item/heart_of_the_four"
+  }
+}

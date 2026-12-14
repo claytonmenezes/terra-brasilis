@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "C": "terrabrasilis:iara_comb",
+    "E": "terrabrasilis:boitata_eye",
+    "F": "terrabrasilis:matinta_feather",
+    "N": "terrabrasilis:niobium_steel_ingot",
+    "S": "terrabrasilis:curupira_seed",
+    "a": "terrabrasilis:alexandrite",
+    "o": "terrabrasilis:opal",
+    "t": "terrabrasilis:topaz",
+    "u": "terrabrasilis:tourmaline"
+  },
+  "pattern": [
+    "tEu",
+    "CNS",
+    "aFo"
+  ],
+  "result": {
+    "id": "terrabrasilis:heart_of_the_four"
+  }
+}

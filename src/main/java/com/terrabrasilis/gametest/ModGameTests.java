@@ -74,6 +74,7 @@ public final class ModGameTests {
         MatintaFightTests.register();
         JadeTests.register();
         GuideTests.register();
+        SupremeTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }

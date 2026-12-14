@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "terrabrasilis:niobium_steel"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "terrabrasilis:niobium_steel"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "terrabrasilis:niobium_steel"
+      }
+    ]
+  }
+}

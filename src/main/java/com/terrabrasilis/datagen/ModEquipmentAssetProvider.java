@@ -19,5 +19,7 @@ public class ModEquipmentAssetProvider extends EquipmentAssetProvider {
     protected void registerModels(BiConsumer<ResourceKey<EquipmentAsset>, EquipmentClientInfo> output) {
         output.accept(NiobiumMaterials.ASSET,
                 EquipmentClientInfo.builder().addHumanoidLayers(TerraBrasilis.id("niobium_steel")).build());
+        output.accept(NiobiumMaterials.SUPREME_ASSET,
+                EquipmentClientInfo.builder().addHumanoidLayers(TerraBrasilis.id("niobium_steel")).build());
     }
 }

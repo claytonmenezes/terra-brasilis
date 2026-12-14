@@ -98,7 +98,8 @@ public final class WaterPowers {
     /** Espada, machado e Facão de água: +50% de dano em criaturas de fogo. */
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && isWaterWeapon(attacker.getMainHandItem())
+        if (event.getSource().getDirectEntity() instanceof Player attacker
+                && (isWaterWeapon(attacker.getMainHandItem()) || com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker))
                 && event.getEntity().getType().builtInRegistryHolder().is(ModTags.Entities.FIRE_CREATURES)) {
             event.setAmount(event.getAmount() * FIRE_CREATURE_BONUS);
         }
@@ -107,9 +108,12 @@ public final class WaterPowers {
     /** Encharcar: apaga o fogo do alvo e dá Lentidão I. */
     @SubscribeEvent
     public static void onDamageDealt(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof Player attacker) || !isWaterWeapon(attacker.getMainHandItem())) return;
+        if (!(event.getSource().getDirectEntity() instanceof Player attacker)) return;
+        boolean supreme = com.terrabrasilis.suprema.SupremePowers.fourBlows(attacker);
+        if (!supreme && !isWaterWeapon(attacker.getMainHandItem())) return;
         LivingEntity target = event.getEntity();
-        target.clearFire();
+        // o golpe da Suprema também põe fogo: não apaga o que o próprio golpe acendeu
+        if (!supreme) target.clearFire();
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOW_TICKS, 0), attacker);
     }
 

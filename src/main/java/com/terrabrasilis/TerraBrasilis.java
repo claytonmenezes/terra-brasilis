@@ -36,7 +36,9 @@ public class TerraBrasilis {
         ModEntities.register(modBus);
         ModSounds.register(modBus);
         ModEffects.register(modBus);
+        com.terrabrasilis.registry.ModParticles.register(modBus);
         ModBlockEntities.register(modBus);
+        com.terrabrasilis.registry.ModMenus.register(modBus);
         ModAttachments.register(modBus);
         ModNetwork.register(modBus);
         ModCreativeTabs.register(modBus);

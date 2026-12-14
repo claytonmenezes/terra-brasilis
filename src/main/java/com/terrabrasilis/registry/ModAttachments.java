@@ -85,6 +85,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> MATINTA_HAUNT_DAY = ATTACHMENTS.register(
             "matinta_haunt_day", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).copyOnDeath().build());
 
+    /** Suprema: perdeu o voo no ar; a queda em curso não fere (não persiste). */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> SUPREME_SAFE_FALL = ATTACHMENTS.register(
+            "supreme_safe_fall", () -> AttachmentType.builder(() -> false).build());
+
     private ModAttachments() {}
 
     public static void register(IEventBus modBus) {

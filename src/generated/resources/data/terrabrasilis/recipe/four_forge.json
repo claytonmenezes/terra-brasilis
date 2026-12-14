@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "M": "minecraft:smithing_table",
+    "N": "terrabrasilis:niobium_steel_ingot",
+    "a": "terrabrasilis:alexandrite",
+    "o": "terrabrasilis:opal",
+    "t": "terrabrasilis:topaz",
+    "u": "terrabrasilis:tourmaline"
+  },
+  "pattern": [
+    "NtN",
+    "uMa",
+    "NoN"
+  ],
+  "result": {
+    "id": "terrabrasilis:four_forge"
+  }
+}

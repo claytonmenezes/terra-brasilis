@@ -95,6 +95,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.OPAL_ORE.get());
         blocks.createTrivialCube(ModBlocks.DEEPSLATE_OPAL_ORE.get());
         blocks.createTrivialCube(ModBlocks.OPAL_BLOCK.get());
+        blocks.createTrivialCube(ModBlocks.FOUR_FORGE.get());
         items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
         var footprint = ModBlocks.CURUPIRA_FOOTPRINT.get();
@@ -130,6 +131,8 @@ public class ModModelProvider extends ModelProvider {
         items.generateFlatItem(ModItems.IARA_COMB.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.CURUPIRA_SEED.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.MATINTA_FEATHER.get(), ModelTemplates.FLAT_ITEM);
+        items.generateFlatItem(ModItems.HEART_OF_THE_FOUR.get(), ModelTemplates.FLAT_ITEM);
+        ModItems.SUPREME_ARMOR.forEach(i -> items.generateFlatItem(i.get(), ModelTemplates.FLAT_ITEM));
         ModItems.NIOBIUM_STEEL_TOOLS.forEach(i -> generateElementalTool(items, i.get()));
         items.generateFlatItem(ModItems.SACI_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         items.generateFlatItem(ModItems.BOITATA_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);

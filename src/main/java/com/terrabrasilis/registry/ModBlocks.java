@@ -80,6 +80,11 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> OPAL_BLOCK = BLOCKS.registerSimpleBlock("opal_block",
             p -> p.mapColor(MapColor.QUARTZ).requiresCorrectToolForDrops().strength(5.0f, 6.0f).sound(SoundType.AMETHYST));
 
+    /** Forja dos Quatro: funde as quatro versões elementais de uma peça na peça suprema. */
+    public static final DeferredBlock<com.terrabrasilis.suprema.FourForgeBlock> FOUR_FORGE = BLOCKS.registerBlock("four_forge",
+            com.terrabrasilis.suprema.FourForgeBlock::new,
+            p -> p.mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(5.0f, 1200.0f).sound(SoundType.NETHERITE_BLOCK));
+
     /** Pegada do Curupira: aponta para longe da árvore dele; sem colisão, quebra na hora, não dropa. */
     public static final DeferredBlock<CurupiraFootprintBlock> CURUPIRA_FOOTPRINT = BLOCKS.registerBlock("curupira_footprint",
             CurupiraFootprintBlock::new, p -> p.mapColor(MapColor.DIRT).noCollision().instabreak().sound(SoundType.ROOTED_DIRT)

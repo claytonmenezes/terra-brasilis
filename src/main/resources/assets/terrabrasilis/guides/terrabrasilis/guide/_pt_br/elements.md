@@ -66,3 +66,5 @@ As **armas** de um elemento (espada, machado, Facão) dão **+50% de dano** nas 
 | **Ar** | Jogam o alvo para o alto | Trazem os drops direto para o inventário | −25% de dano de queda | Sem dano de queda, pulo duplo |
 
 O set completo também protege você da própria guardiã: os detalhes estão em cada capítulo.
+
+Os quatro sets completos podem ser fundidos na **[Armadura Suprema](supreme.md)**, que tem os quatro poderes de uma vez.
