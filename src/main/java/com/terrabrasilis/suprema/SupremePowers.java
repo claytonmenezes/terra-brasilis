@@ -130,6 +130,8 @@ public final class SupremePowers {
     }
 
     private static boolean isGuardian(Entity entity) {
-        return entity != null && entity.getType().builtInRegistryHolder().is(ModTags.Entities.BOSSES);
+        // a Cuca é chefe, mas a Suprema não corta o dano dela: a luta final é calibrada para a armadura
+        return entity != null && !(entity instanceof com.terrabrasilis.cuca.CucaEntity)
+                && entity.getType().builtInRegistryHolder().is(ModTags.Entities.BOSSES);
     }
 }

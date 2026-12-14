@@ -90,7 +90,11 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_BLOCK, "Bloco de Opala");
             addItem(ModItems.FOUR_FORGE, "Forja dos Quatro");
             addItem(ModItems.CUCA_COMPASS, "Bússola da Cuca");
-            add("lore.terrabrasilis.cuca_compass", "Aponta para o covil da Cuca mais próximo. Jogue no caldeirão dela para acordá-la.");
+            addEntityType(com.terrabrasilis.registry.ModEntities.CUCA, "Cuca");
+            add("message.terrabrasilis.cuca.awakened", "A Cuca acordou. A entrada se fechou.");
+            add("message.terrabrasilis.cuca.wont_wake", "A Cuca não acorda: entre no salão pronto para lutar");
+            add("message.terrabrasilis.cuca.gone", "Este covil não tem mais Cuca");
+            add("lore.terrabrasilis.cuca_compass", "Aponta para o covil da Cuca mais próximo. Use no caldeirão dela para acordá-la; a bússola se perde.");
             add("item.terrabrasilis.cuca_compass.found", "A agulha aponta para o covil da Cuca, a %s blocos");
             add("item.terrabrasilis.cuca_compass.lost", "A agulha gira à toa: nenhum covil ao alcance");
             add("container.terrabrasilis.four_forge", "Forja dos Quatro");
@@ -373,7 +377,11 @@ public final class ModLangProviders {
             addItem(ModItems.OPAL_BLOCK, "Block of Opal");
             addItem(ModItems.FOUR_FORGE, "Forge of the Four");
             addItem(ModItems.CUCA_COMPASS, "Cuca's Compass");
-            add("lore.terrabrasilis.cuca_compass", "Points to the nearest Cuca's lair. Throw it into her cauldron to wake her.");
+            addEntityType(com.terrabrasilis.registry.ModEntities.CUCA, "Cuca");
+            add("message.terrabrasilis.cuca.awakened", "The Cuca is awake. The entrance has closed.");
+            add("message.terrabrasilis.cuca.wont_wake", "The Cuca will not wake: step into the hall ready to fight");
+            add("message.terrabrasilis.cuca.gone", "This lair has no Cuca anymore");
+            add("lore.terrabrasilis.cuca_compass", "Points to the nearest Cuca's lair. Use it on her cauldron to wake her; the compass is lost.");
             add("item.terrabrasilis.cuca_compass.found", "The needle points to the Cuca's lair, %s blocks away");
             add("item.terrabrasilis.cuca_compass.lost", "The needle spins idly: no lair within reach");
             add("container.terrabrasilis.four_forge", "Forge of the Four");

@@ -41,6 +41,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.curupira.CurupiraEntity>> CURUPIRA = ENTITIES.registerEntityType(
             "curupira", com.terrabrasilis.curupira.CurupiraEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.2f).clientTrackingRange(10));
 
+    /** A Cuca: sem spawn natural nem ovo; quem a faz aparecer é o Caldeirão da Cuca do covil. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.cuca.CucaEntity>> CUCA = ENTITIES.registerEntityType(
+            "cuca", com.terrabrasilis.cuca.CucaEntity::new, MobCategory.MONSTER, b -> b.sized(1.3f, 2.9f).fireImmune().clientTrackingRange(12));
+
     /** Sem spawn natural: aparece pelas visitas e cobranças (e pelo ovo). Registrada com o tamanho da velha. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.terrabrasilis.matinta.MatintaEntity>> MATINTA = ENTITIES.registerEntityType(
             "matinta", com.terrabrasilis.matinta.MatintaEntity::new, MobCategory.MONSTER, b -> b.sized(0.6f, 1.8f).clientTrackingRange(10));
@@ -63,6 +67,7 @@ public final class ModEntities {
         event.put(IARA.get(), IaraEntity.createAttributes().build());
         event.put(CURUPIRA.get(), com.terrabrasilis.curupira.CurupiraEntity.createAttributes().build());
         event.put(MATINTA.get(), com.terrabrasilis.matinta.MatintaEntity.createAttributes().build());
+        event.put(CUCA.get(), com.terrabrasilis.cuca.CucaEntity.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

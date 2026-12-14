@@ -45,6 +45,7 @@ public class TerraBrasilisClient {
         event.registerEntityRenderer(ModEntities.IARA.get(), IaraRenderer::new);
         event.registerEntityRenderer(ModEntities.CURUPIRA.get(), com.terrabrasilis.client.CurupiraRenderer::new);
         event.registerEntityRenderer(ModEntities.MATINTA.get(), com.terrabrasilis.client.MatintaRenderer::new);
+        event.registerEntityRenderer(ModEntities.CUCA.get(), com.terrabrasilis.client.CucaRenderer::new);
         event.registerEntityRenderer(ModEntities.BOITATA_FIREBALL.get(), ThrownItemRenderer::new);
         // a rajada não tem modelo: as partículas saem do próprio projétil
         event.registerEntityRenderer(ModEntities.WIND_GUST.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
