@@ -32,7 +32,8 @@ public class NiobiumArmorItem extends Item implements GeoItem {
             @Override
             public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack stack, EquipmentSlot slot) {
                 if (renderer == null) {
-                    renderer = new NiobiumArmorRenderer();
+                    renderer = NiobiumArmorItem.this instanceof com.terrabrasilis.suprema.SupremeArmorItem
+                            ? new com.terrabrasilis.client.SupremeArmorRenderer() : new NiobiumArmorRenderer();
                 }
                 return renderer;
             }
