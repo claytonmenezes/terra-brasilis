@@ -90,6 +90,10 @@ public final class ModWorldGen {
     public static final ResourceKey<BiomeModifier> ADD_HOLLOW_TREE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_curupira_hollow_tree"));
     /** Árvore Oca: 1 a cada N chunks de selva/floresta escura (meta ~1 a cada 40×40 chunks; medido na Task 15). */
     static final int HOLLOW_TREE_RARITY = 1600;
+    /** Árvore retorcida do Pântano da Cuca (a lista de features do bioma, em JSON, aponta para a colocada). */
+    public static final ResourceKey<Feature> TWISTED_TREE_FEATURE = ResourceKey.create(Registries.FEATURE, TerraBrasilis.id("twisted_tree"));
+    public static final ResourceKey<PlacedFeature> TWISTED_TREES_PLACED = ResourceKey.create(Registries.PLACED_FEATURE, TerraBrasilis.id("twisted_trees"));
+    static final int TWISTED_TREES_PER_CHUNK = 5;
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore"));
     public static final ResourceKey<BiomeModifier> ADD_NIOBIUM_ORE_SAVANNA = ResourceKey.create(NeoForgeRegistries.Keys.BIOME_MODIFIERS, TerraBrasilis.id("add_niobium_ore_savanna"));
 
@@ -112,6 +116,7 @@ public final class ModWorldGen {
                 BlockReplacement.replace(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), ModBlocks.DEEPSLATE_OPAL_ORE.get().defaultBlockState())),
                 OPAL_VEIN_SIZE));
         ctx.register(HOLLOW_TREE_FEATURE, new com.terrabrasilis.curupira.HollowTreeFeature());
+        ctx.register(TWISTED_TREE_FEATURE, new com.terrabrasilis.worldgen.TwistedTreeFeature());
         ctx.register(TOPAZ_CRYSTALS_FEATURE, new TopazCrystalFeature());
         ctx.register(TOPAZ_GEODE_FEATURE, new TopazGeodeFeature());
         ctx.register(TOURMALINE_RIVERBED_FEATURE, new TourmalineRiverbedFeature());
@@ -133,6 +138,10 @@ public final class ModWorldGen {
         var hollowTree = ctx.lookup(Registries.FEATURE).getOrThrow(HOLLOW_TREE_FEATURE);
         ctx.register(HOLLOW_TREE_PLACED, new PlacedFeature(hollowTree, List.of(RarityFilter.onAverageOnceEvery(HOLLOW_TREE_RARITY),
                 InSquarePlacement.spread(), HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES), BiomeFilter.biome())));
+        // OCEAN_FLOOR_WG: a árvore nasce também no fundo da água rasa (a própria feature recusa água funda)
+        ctx.register(TWISTED_TREES_PLACED, new PlacedFeature(ctx.lookup(Registries.FEATURE).getOrThrow(TWISTED_TREE_FEATURE),
+                List.of(CountPlacement.of(TWISTED_TREES_PER_CHUNK), InSquarePlacement.spread(),
+                        HeightmapPlacement.onHeightmap(Heightmap.Types.OCEAN_FLOOR_WG), BiomeFilter.biome())));
         var crystals = ctx.lookup(Registries.FEATURE).getOrThrow(TOPAZ_CRYSTALS_FEATURE);
         // Biomas de montanha são 3D e só existem do Y 64 para cima: as tentativas partem da superfície da serra
         // (paredões e encostas de pedra) e descem um pouco (bocas de caverna) em vez de sortear Y 0–200 no escuro.

@@ -9,6 +9,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.core.registries.Registries;
+import terrablender.api.MaterialRuleManager;
 import terrablender.api.Region;
 import terrablender.api.RegionType;
 import terrablender.api.Regions;
@@ -34,5 +36,8 @@ public final class CucaSwampRegion extends Region {
     /** Chamar no setup comum, dentro de {@code enqueueWork}. */
     public static void register() {
         Regions.register(new CucaSwampRegion());
+        // lama e poças: regra de superfície em data/terrabrasilis/worldgen/material_rule/cuca_swamp_surface.json
+        MaterialRuleManager.addRules(MaterialRuleManager.RuleCategory.OVERWORLD, TerraBrasilis.MOD_ID,
+                ResourceKey.create(Registries.MATERIAL_RULE, TerraBrasilis.id("cuca_swamp_surface")));
     }
 }

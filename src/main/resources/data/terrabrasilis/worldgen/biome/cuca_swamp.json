@@ -21,26 +21,6 @@
           ],
           "creature": [
             {
-              "type": "minecraft:sheep",
-              "count": 4,
-              "weight": 12
-            },
-            {
-              "type": "minecraft:pig",
-              "count": 4,
-              "weight": 10
-            },
-            {
-              "type": "minecraft:chicken",
-              "count": 4,
-              "weight": 10
-            },
-            {
-              "type": "minecraft:cow",
-              "count": 4,
-              "weight": 8
-            },
-            {
               "type": "minecraft:frog",
               "count": {
                 "type": "minecraft:uniform",
@@ -91,19 +71,32 @@
               "weight": 10
             },
             {
-              "type": "minecraft:witch",
-              "count": 1,
-              "weight": 5
-            },
-            {
               "type": "minecraft:slime",
               "count": 1,
               "weight": 1
             },
             {
+              "type": "minecraft:witch",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 60
+            },
+            {
               "type": "minecraft:bogged",
               "count": 4,
-              "weight": 30
+              "weight": 80
+            },
+            {
+              "type": "minecraft:cave_spider",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              },
+              "weight": 40
             }
           ],
           "underground_water_creature": [
@@ -127,7 +120,26 @@
       "argument": 0.85,
       "modifier": "multiply"
     },
-    "minecraft:visual/fog_color": "#3b4a32"
+    "minecraft:visual/fog_color": "#3b4a32",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:firefly"
+          },
+          "probability": 0.004
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 3000
+      }
+    }
   },
   "carvers": [
     "minecraft:cave",
@@ -194,9 +206,11 @@
     ],
     [
       "minecraft:glow_lichen",
-      "minecraft:trees_swamp",
+      "terrabrasilis:twisted_trees",
       "minecraft:flower_swamp",
       "minecraft:patch_grass_normal",
+      "minecraft:patch_tall_grass",
+      "minecraft:pale_moss_patch",
       "minecraft:patch_dead_bush",
       "minecraft:patch_waterlily",
       "minecraft:brown_mushroom_swamp",

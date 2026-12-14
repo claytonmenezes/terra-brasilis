@@ -29,6 +29,9 @@ public final class ModFeatures {
     public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<com.terrabrasilis.curupira.HollowTreeFeature>> HOLLOW_TREE =
             TYPES.register("curupira_hollow_tree", () -> com.terrabrasilis.curupira.HollowTreeFeature.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<com.terrabrasilis.worldgen.TwistedTreeFeature>> TWISTED_TREE =
+            TYPES.register("twisted_tree", () -> com.terrabrasilis.worldgen.TwistedTreeFeature.CODEC);
+
     public static void register(IEventBus modBus) {
         TYPES.register(modBus);
     }
