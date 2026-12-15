@@ -34,6 +34,10 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 
 /** A magia da Cuca, os golpes básicos, a cantiga e as quatro fases. */
 final class CucaFightTests {
+    /** O que cada força tira de quem está de Suprema completa (metade da base). */
+    private static final float SC = Strength.SCORCH.base / 2, CM = Strength.COMMON.base / 2, ST = Strength.STRONG.base / 2,
+            PH = Strength.PHASE.base / 2;
+
     private CucaFightTests() {}
 
     private static void near(GameTestHelper h, float value, float expected, String what) {
@@ -74,19 +78,19 @@ final class CucaFightTests {
             SupremePowers.tick(p);
             p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 3));
             CucaMagic.hit(p, null, Strength.COMMON);
-            near(h, lost(p), 6f, "golpe comum de Suprema: 3 corações, mesmo com Resistência IV");
+            near(h, lost(p), CM, "golpe comum de Suprema: metade, mesmo com Resistência IV");
             h.succeed();
         });
         ModGameTests.test("strong_hit_supreme", h -> {
             ServerPlayer p = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
             SupremeTests.dress(p, 4);
             CucaMagic.hit(p, null, Strength.STRONG);
-            near(h, lost(p), 12f, "ataque forte de Suprema: 6 corações");
+            near(h, lost(p), ST, "ataque forte de Suprema: metade");
             ServerPlayer half = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
             half.setItemSlot(EquipmentSlot.HEAD, new ItemStack(com.terrabrasilis.registry.ModItems.SUPREME_ARMOR.get(0).get()));
             half.setItemSlot(EquipmentSlot.CHEST, new ItemStack(com.terrabrasilis.registry.ModItems.SUPREME_ARMOR.get(1).get()));
             CucaMagic.hit(half, null, Strength.COMMON);
-            near(h, lost(half), 9f, "duas peças supremas tiram um quarto");
+            near(h, lost(half), Strength.COMMON.base * 0.75f, "duas peças supremas tiram um quarto");
             h.succeed();
         });
         ModGameTests.test("common_hit_netherite", h -> {
@@ -96,7 +100,7 @@ final class CucaFightTests {
                 p.setItemSlot((EquipmentSlot) e[0], new ItemStack((net.minecraft.world.item.Item) e[1]));
             }
             CucaMagic.hit(p, null, Strength.COMMON);
-            near(h, lost(p), 12f, "golpe comum de netherite: 6 corações");
+            near(h, lost(p), Strength.COMMON.base, "golpe comum de netherite: inteiro");
             h.succeed();
         });
         ModGameTests.test("strong_hit_netherite_kills", h -> {
@@ -104,11 +108,11 @@ final class CucaFightTests {
             p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
             p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
             CucaMagic.hit(p, null, Strength.STRONG);
-            h.assertTrue(p.isDeadOrDying(), "sem a Suprema, o ataque forte mata");
+            near(h, lost(p), Strength.STRONG.base, "sem a Suprema, o ataque forte entra inteiro (netherite não segura nada)");
             ServerPlayer s = TestUtil.connectedPlayer(h, GameType.SURVIVAL, new BlockPos(1, 1, 1));
             SupremeTests.dress(s, 4);
-            CucaMagic.hit(s, null, Strength.LETHAL);
-            h.assertTrue(s.isDeadOrDying(), "o ataque que mata, mata até de Suprema");
+            CucaMagic.hit(s, null, Strength.PHASE);
+            near(h, lost(s), PH, "o grande ataque da fase é o golpe mais forte, mas não mata de uma vez");
             h.succeed();
         });
         ModGameTests.test("magic_ignores_fire_and_drowning_immunity", h -> {
@@ -119,16 +123,54 @@ final class CucaFightTests {
             p.hurtServer(h.getLevel(), p.damageSources().drown(), 6f);
             h.assertTrue(lost(p) == 0f, "a Suprema é imune a fogo e a afogamento (" + lost(p) + ")");
             CucaMagic.hit(p, null, Strength.SCORCH);
-            near(h, lost(p), 2f, "a magia da Cuca fere assim mesmo");
+            near(h, lost(p), SC, "a magia da Cuca fere assim mesmo");
+            h.succeed();
+        });
+        ModGameTests.bigTest("her_own_hall_does_not_hurt_her", 100, h -> {
+            ServerPlayer p = supreme(h, 0, 6);
+            CucaTests.Lair lair = fight(h, p, 0);
+            var cuca = lair.cuca();
+            lair.cuca().fight().endInvulnerability();
+            var src = cuca.damageSources();
+            for (var s : new net.minecraft.world.damagesource.DamageSource[] {src.inWall(), src.inFire(), src.onFire(), src.lava(), src.drown(), src.cramming(), src.magic()}) {
+                h.assertFalse(cuca.hurtServer(h.getLevel(), s, 50f), "o salão não a fere: " + s.getMsgId());
+            }
+            h.assertTrue(cuca.getHealth() == cuca.getMaxHealth(), "vida cheia");
+            h.assertTrue(cuca.hurtServer(h.getLevel(), src.playerAttack(p), 5f), "quem luta com ela, fere");
+            h.succeed();
+        });
+        ModGameTests.bigTest("reappears_only_where_she_fits", 100, h -> {
+            ServerPlayer p = supreme(h, 0, 6);
+            CucaTests.Lair lair = fight(h, p, 0);
+            CucaFight f = lair.cuca().fight();
+            ServerLevel level = h.getLevel();
+            for (int i = 0; i < 300; i++) {
+                BlockPos spot = f.randomSpot(2, 16);
+                if (spot == null) continue;
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        for (int dy = 0; dy <= 2; dy++) {
+                            BlockPos c = spot.offset(dx, dy, dz);
+                            h.assertTrue(level.getBlockState(c).getCollisionShape(level, c).isEmpty(), "sem parede nem pilar encostado em " + spot);
+                        }
+                    }
+                }
+            }
+            BlockPos pillar = lair.origin().offset(CucaLair.pillarCenter(0).getX(), 1, CucaLair.pillarCenter(0).getZ());
+            h.assertFalse(f.roomFor(pillar.north(2)) && f.roomFor(pillar.south(2)) && f.roomFor(pillar.east(2)) && f.roomFor(pillar.west(2)),
+                    "colada num pilar ela não cabe");
             h.succeed();
         });
         ModGameTests.bigTest("staff_hits_who_comes_close", 100, h -> {
             ServerPlayer close = supreme(h, 0, -2), far = supreme(h, 0, 8);
             CucaTests.Lair lair = fight(h, close, -1);
             lair.cuca().fight().staff();
-            near(h, lost(close), 6f, "o cajado dá um golpe comum em quem está perto");
-            h.assertTrue(lost(far) == 0f, "e nada em quem está longe");
-            h.succeed();
+            h.assertTrue(lost(close) == 0f, "ela ergue o cajado antes: nada na hora");
+            h.runAfterDelay(CucaFight.STAFF_WINDUP + 3, () -> {
+                near(h, lost(close), CM, "o cajado dá um golpe comum em quem ficou perto");
+                h.assertTrue(lost(far) == 0f, "e nada em quem está longe");
+                h.succeed();
+            });
         });
         ModGameTests.bigTest("teleport_stays_in_the_hall", 100, h -> {
             ServerPlayer p = supreme(h, 0, 2);
@@ -161,7 +203,7 @@ final class CucaFightTests {
             h.runAfterDelay(CucaFight.TRANSITION_TICKS + 8, () -> h.assertTrue(lair.cuca().hurtServer(h.getLevel(),
                     lair.cuca().damageSources().playerAttack(p), 20f), "passados 3 s, ela volta a levar dano"));
             h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS + 8, () -> {
-                near(h, lost(p), 6f, "a apresentação fere como um golpe comum, não mata");
+                near(h, lost(p), SC, "a apresentação só arranha, não mata");
                 h.assertTrue(lair.cauldron().getState() == CucaState.FIGHTING && !lair.cuca().fight().busy(), "e a luta segue");
                 h.succeed();
             });
@@ -187,7 +229,8 @@ final class CucaFightTests {
             });
             h.runAfterDelay(6, () -> {
                 h.assertTrue(lair.cuca().fight().phase() instanceof MataPhase, "abaixo de 400: mata");
-                h.assertTrue(level.getBlockState(wet).isAir(), "a água some");
+                // as raízes nascem em pontos sorteados e podem cair justo aqui: o que importa é não sobrar água
+                h.assertTrue(level.getFluidState(wet).isEmpty(), "a água some");
                 h.assertTrue(lair.cauldron().fightBlocks().stream().anyMatch(b -> level.getBlockState(b).is(Blocks.MANGROVE_ROOTS)), "as raízes crescem");
                 lair.cuca().setHealth(199f);
             });
@@ -224,7 +267,7 @@ final class CucaFightTests {
             h.assertTrue(CucaLullaby.apply(lair.cuca().fight(), p) == CucaLullaby.Outcome.SLEPT, "no chão e à vista: adormece");
             h.assertTrue(p.hasEffect(ModEffects.SPELLBOUND), "fica preso");
             h.runAfterDelay(CucaLullaby.STRIKE_DELAY + 3, () -> {
-                near(h, lost(p), 12f, "e leva o golpe forte em cheio");
+                near(h, lost(p), ST, "e leva o golpe forte em cheio");
                 h.succeed();
             });
         });
@@ -262,7 +305,7 @@ final class CucaFightTests {
             move(p, fire.burning().iterator().next());
             h.assertTrue(fire.inFire(p), "o jogador está numa poça");
             h.runAfterDelay(CucaFight.HAZARD_INTERVAL + 3, () -> {
-                h.assertTrue(lost(p) >= 2f && lost(p) <= 4f, "a poça queima até quem é imune a fogo (" + lost(p) + ")");
+                h.assertTrue(lost(p) >= SC && lost(p) <= SC * 2, "a poça queima até quem é imune a fogo (" + lost(p) + ")");
                 lair.cuca().fight().enterPhase(1, false);
                 h.assertTrue(h.getLevel().getBlockState(p.blockPosition()).is(Blocks.WATER), "no fim da fase o fogo dá lugar à água");
                 h.succeed();
@@ -276,7 +319,7 @@ final class CucaFightTests {
             h.assertTrue(fire.fireballs() == 1, "uma bola de fogo no ar");
             h.runAfterDelay(45, () -> {
                 h.assertTrue(fire.fireballs() == 0, "ela chega ao alvo");
-                h.assertTrue(lost(p) >= 6f && lost(p) <= 10f, "golpe comum (" + lost(p) + ")");
+                h.assertTrue(lost(p) >= CM && lost(p) <= CM + SC * 2, "golpe comum (" + lost(p) + ")");
                 h.assertTrue(fire.burning().contains(p.blockPosition()), "e deixa fogo onde acerta");
                 h.assertTrue(lost(other) == 0f || fire.inFire(other), "quem não era o alvo não leva a bola");
                 h.succeed();
@@ -290,7 +333,7 @@ final class CucaFightTests {
             fire.flameTrail(lair.cuca().fight(), p);
             h.runAfterDelay(FirePhase.TRAIL_WARN - 4, () -> h.assertTrue(lost(p) == 0f || fire.inFire(p), "antes de acender, nada"));
             h.runAfterDelay(FirePhase.TRAIL_WARN + 3, () -> {
-                h.assertTrue(lost(p) >= 12f && lost(p) <= 16f, "golpe forte em quem está na linha (" + lost(p) + ")");
+                h.assertTrue(lost(p) >= ST && lost(p) <= ST + SC * 2, "golpe forte em quem está na linha (" + lost(p) + ")");
                 h.assertTrue(lost(aside) == 0f || fire.inFire(aside), "nada em quem está fora dela");
                 h.assertTrue(fire.burning().size() > pools, "o rastro fica aceso");
             });
@@ -310,9 +353,9 @@ final class CucaFightTests {
                     "sobem escadas de basalto durante o aviso");
             move(high, top.above());
             h.assertTrue(f.phase().escapes(f, high) && !f.phase().escapes(f, low), "3 blocos acima do chão escapa");
-            h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS - 15, () -> h.assertTrue(low.isAlive(), "durante o aviso ninguém morre"));
+            h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS - 15, () -> h.assertTrue(lost(low) < PH, "durante o aviso ninguém leva o golpe"));
             h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS + 3, () -> {
-                h.assertTrue(low.isDeadOrDying(), "quem ficou no chão morre, mesmo de Suprema");
+                h.assertTrue(low.isAlive() && lost(low) >= PH, "quem ficou no chão leva o grande golpe, mesmo de Suprema");
                 h.assertTrue(lost(high) == 0f, "quem subiu não leva nada (" + lost(high) + ")");
                 h.assertTrue(h.getLevel().getBlockState(top).isAir(), "as escadas descem");
                 h.succeed();
@@ -345,7 +388,7 @@ final class CucaFightTests {
             move(p, lair.origin().above().offset(0, 1, 4)); // fora da água, para a correnteza não mexer na velocidade
             ((WaterPhase) lair.cuca().fight().phase()).jet(lair.cuca().fight(), p);
             h.runAfterDelay(WaterPhase.JET_WARN + 3, () -> {
-                near(h, lost(p), 6f, "o jato dá um golpe comum");
+                near(h, lost(p), CM, "o jato dá um golpe comum");
                 h.assertTrue(p.getDeltaMovement().z > 1.0, "e empurra para longe dela (" + p.getDeltaMovement() + ")");
                 h.assertTrue(lost(aside) == 0f, "fora do caminho, nada");
                 h.succeed();
@@ -356,7 +399,7 @@ final class CucaFightTests {
             CucaTests.Lair lair = fight(h, p, 1);
             ((WaterPhase) lair.cuca().fight().phase()).bubbleTrap(lair.cuca().fight(), p);
             h.runAfterDelay(WaterPhase.TRAP_WARN + 3, () -> {
-                near(h, lost(p), 12f, "a bolha dá um golpe forte");
+                near(h, lost(p), ST, "a bolha dá um golpe forte");
                 h.assertTrue(p.hasEffect(ModEffects.SPELLBOUND), "e prende");
                 h.assertTrue(lost(aside) == 0f && !aside.hasEffect(ModEffects.SPELLBOUND), "quem está fora dela, nada");
                 h.succeed();
@@ -374,8 +417,8 @@ final class CucaFightTests {
             move(safe, c.offset(CucaLair.NICHE_CENTER, 0, CucaLair.NICHE_CENTER));
             move(wrong, c.offset(-CucaLair.NICHE_CENTER, 0, CucaLair.NICHE_CENTER));
             h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS + 3, () -> {
-                h.assertTrue(drowned.isDeadOrDying(), "a maré afoga até quem respira debaixo d'água");
-                h.assertTrue(wrong.isDeadOrDying(), "o nicho errado não salva");
+                h.assertTrue(drowned.isAlive() && lost(drowned) >= PH, "a maré afoga até quem respira debaixo d'água");
+                h.assertTrue(wrong.isAlive() && lost(wrong) >= PH, "o nicho errado não salva");
                 h.assertTrue(lost(safe) == 0f, "na bolha de ar, nada (" + lost(safe) + ")");
                 h.succeed();
             });
@@ -394,7 +437,7 @@ final class CucaFightTests {
             move(p, mata.roots().iterator().next().above());
             h.assertTrue(mata.touching(p), "o jogador está em cima de uma raiz");
             h.runAfterDelay(CucaFight.HAZARD_INTERVAL + 3, () -> {
-                h.assertTrue(lost(p) >= 2f && lost(p) <= 4f, "a raiz fere até de Suprema (" + lost(p) + ")");
+                h.assertTrue(lost(p) >= SC && lost(p) <= SC * 2, "a raiz fere até de Suprema (" + lost(p) + ")");
                 lair.cuca().fight().enterPhase(3, false);
                 h.assertTrue(lair.cauldron().fightBlocks().isEmpty(), "no fim da fase as raízes somem");
                 h.succeed();
@@ -405,7 +448,7 @@ final class CucaFightTests {
             CucaTests.Lair lair = fight(h, p, 2);
             ((MataPhase) lair.cuca().fight().phase()).snare(lair.cuca().fight(), p);
             h.runAfterDelay(MataPhase.SNARE_WARN + 2, () -> {
-                near(h, lost(p), 6f, "o laço dá um golpe comum");
+                near(h, lost(p), CM, "o laço dá um golpe comum");
                 h.assertTrue(p.hasEffect(ModEffects.SPELLBOUND) && p.getEffect(ModEffects.SPELLBOUND).getDuration() >= MataPhase.SNARE_TICKS - 5,
                         "e prende por tempo cheio, mesmo de Suprema");
                 h.assertTrue(lost(aside) == 0f && !aside.hasEffect(ModEffects.SPELLBOUND), "quem está longe, nada");
@@ -418,7 +461,7 @@ final class CucaFightTests {
             ((MataPhase) lair.cuca().fight().phase()).thorns(lair.cuca().fight());
             move(leaves, lair.origin().above().offset(6, 0, 7));
             h.runAfterDelay(MataPhase.THORN_WARN + 3, () -> {
-                near(h, lost(stays), 12f, "espinhos: golpe forte em quem ficou");
+                near(h, lost(stays), ST, "espinhos: golpe forte em quem ficou");
                 h.assertTrue(lost(leaves) == 0f, "quem saiu da marca, nada");
                 h.succeed();
             });
@@ -432,9 +475,10 @@ final class CucaFightTests {
             move(leaves, c.offset(6, 0, 9));
             move(barely, c.offset(-6, 0, 6));
             h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS + 3, () -> {
-                h.assertTrue(stays.isDeadOrDying(), "quem ficou parado morre");
-                h.assertTrue(barely.isDeadOrDying(), "dois blocos não bastam");
-                h.assertTrue(lost(leaves) == 0f, "quem saiu dali (5 blocos) não leva nada");
+                h.assertTrue(stays.isAlive() && lost(stays) >= PH, "quem ficou parado leva o grande golpe");
+                h.assertTrue(barely.isAlive() && lost(barely) >= PH, "dois blocos não bastam");
+                // as raízes do salão nascem em pontos sorteados: se uma cair onde ele parou, arranha, mas o abraço não o pega
+                h.assertTrue(!leaves.isDeadOrDying() && lost(leaves) <= SC * 6, "quem saiu dali (5 blocos) escapa do abraço (" + lost(leaves) + ")");
                 h.succeed();
             });
         });
@@ -461,8 +505,8 @@ final class CucaFightTests {
             h.assertTrue(air.nearWall(lair.cuca().fight(), cornered) && !air.nearWall(lair.cuca().fight(), open), "só um deles está junto da parede");
             h.assertTrue(open.getDeltaMovement().z > 1.0 && open.getDeltaMovement().y > 0.3, "a rajada arremessa para longe dela (" + open.getDeltaMovement() + ")");
             h.runAfterDelay(AirPhase.SLAM_TICKS + 3, () -> {
-                near(h, lost(open), 6f, "no meio do salão: só o golpe comum");
-                near(h, lost(cornered), 18f, "contra a parede: comum mais forte");
+                near(h, lost(open), CM, "no meio do salão: só o golpe comum");
+                near(h, lost(cornered), CM + ST, "contra a parede: comum mais forte");
                 h.succeed();
             });
         });
@@ -473,7 +517,7 @@ final class CucaFightTests {
             h.assertTrue(lair.cuca().distanceTo(p) <= 2.6, "ela reaparece colada no alvo (" + lair.cuca().distanceTo(p) + ")");
             h.assertTrue(lost(p) == 0f, "o golpe não é na hora");
             h.runAfterDelay(AirPhase.BLINK_WARN + 3, () -> {
-                near(h, lost(p), 12f, "quem não saiu leva o golpe forte");
+                near(h, lost(p), ST, "quem não saiu leva o golpe forte");
                 h.assertTrue(lost(far) == 0f, "longe, nada");
                 h.succeed();
             });
@@ -485,7 +529,7 @@ final class CucaFightTests {
             f.startLethal(false);
             h.assertTrue(((AirPhase) f.phase()).eye(), "o olho do furacão se forma");
             h.runAfterDelay(CucaFight.LETHAL_WARN_TICKS + 3, () -> {
-                h.assertTrue(out.isDeadOrDying(), "fora do centro: esmagado");
+                h.assertTrue(out.isAlive() && lost(out) >= PH, "fora do centro: leva o grande golpe");
                 h.assertTrue(lost(in) == 0f, "junto do caldeirão: nada (" + lost(in) + ")");
                 h.succeed();
             });

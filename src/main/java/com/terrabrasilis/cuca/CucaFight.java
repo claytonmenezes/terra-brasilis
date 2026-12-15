@@ -11,7 +11,11 @@ import java.util.function.IntConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -32,8 +36,10 @@ public final class CucaFight {
     /** Invulnerável por 3 s a cada troca de fase. */
     public static final int TRANSITION_TICKS = 60;
     public static final double STAFF_RANGE = 3.5;
-    public static final int STAFF_COOLDOWN = 40;
-    public static final int ATTACK_INTERVAL = 70;
+    public static final int STAFF_COOLDOWN = 60;
+    /** Tempo entre ela erguer o cajado e o golpe descer. */
+    public static final int STAFF_WINDUP = 12;
+    public static final int ATTACK_INTERVAL = 100;
     public static final int TELEPORT_INTERVAL = 160;
     public static final int LETHAL_INTERVAL = 700;
     /** Do aviso ao ataque que mata: 5 s. */
@@ -113,6 +119,8 @@ public final class CucaFight {
         if (lethalCd <= 0) {
             startLethal(false);
         } else if (lullabyCd <= 0) {
+            // quem a cantiga derrubou recupera o voo antes do próximo ataque mortal
+            lethalCd = Math.max(lethalCd, CucaLullaby.WARN_TICKS + CucaLullaby.GROUND_TICKS + 40);
             CucaLullaby.start(this);
         } else {
             if (teleportCd <= 0) teleport();
@@ -155,17 +163,41 @@ public final class CucaFight {
         lullabyCd = Math.max(lullabyCd, LETHAL_WARN_TICKS + 100);
         attackCd = Math.max(attackCd, LETHAL_WARN_TICKS + 30);
         owner.lethalWarn(this);
-        announce("message.terrabrasilis.cuca.lethal." + owner.element().getSerializedName());
+        String key = "message.terrabrasilis.cuca.lethal." + owner.element().getSerializedName();
+        // aviso grande no meio da tela: o que vem e o que fazer; embaixo, a contagem e se você já está a salvo
+        Component title = Component.translatable("message.terrabrasilis.cuca.lethal." + (weak ? "demo" : "title"))
+                .withStyle(weak ? ChatFormatting.GOLD : ChatFormatting.RED, ChatFormatting.BOLD);
+        Component what = Component.translatable(key + ".do").withStyle(ChatFormatting.YELLOW);
+        for (ServerPlayer p : fighters()) {
+            p.connection.send(new ClientboundSetTitlesAnimationPacket(5, LETHAL_WARN_TICKS - 10, 10));
+            p.connection.send(new ClientboundSetSubtitleTextPacket(what));
+            p.connection.send(new ClientboundSetTitleTextPacket(title));
+        }
         cuca.triggerAnim("action", "cast");
         sound(SoundEvents.EVOKER_PREPARE_ATTACK, 2.5f, 0.5f);
-        schedule(LETHAL_WARN_TICKS, left -> owner.lethalTick(this, left), () -> resolveLethal(weak));
+        schedule(LETHAL_WARN_TICKS, left -> {
+            owner.lethalTick(this, left);
+            if (left % 5 == 0) lethalCountdown(owner, key, left);
+        }, () -> resolveLethal(weak));
     }
 
-    /** O ataque fecha: quem não cumpriu a condição de escape morre (ou, na apresentação, leva um golpe comum). */
+    /** Na barra de ação, a cada instante do aviso: quanto falta e se o jogador já cumpre a saída (verde) ou não (vermelho). */
+    private void lethalCountdown(CucaPhase owner, String key, int ticksLeft) {
+        String seconds = String.format(java.util.Locale.ROOT, "%.1f", ticksLeft / 20.0);
+        for (ServerPlayer p : fighters()) {
+            boolean safe = owner.escapes(this, p);
+            p.sendOverlayMessage(Component.translatable(safe ? "message.terrabrasilis.cuca.lethal.safe" : key + ".do")
+                    .append(Component.literal("  " + seconds + " s"))
+                    .withStyle(safe ? ChatFormatting.GREEN : ChatFormatting.RED, ChatFormatting.BOLD));
+        }
+        if (ticksLeft % 20 == 0 && ticksLeft > 0) sound(SoundEvents.NOTE_BLOCK_PLING.value(), 2f, ticksLeft <= 40 ? 1.6f : 0.9f);
+    }
+
+    /** O ataque fecha: quem não cumpriu a saída leva o golpe mais forte da luta (ou, na apresentação, só um arranhão). */
     public void resolveLethal(boolean weak) {
         if (current == null) return;
         for (ServerPlayer p : fighters()) {
-            if (!current.escapes(this, p)) CucaMagic.hit(p, cuca, weak ? CucaMagic.Strength.COMMON : CucaMagic.Strength.LETHAL);
+            if (!current.escapes(this, p)) CucaMagic.hit(p, cuca, weak ? CucaMagic.Strength.SCORCH : CucaMagic.Strength.PHASE);
         }
         current.lethalEnd(this);
         busy = false;
@@ -176,9 +208,12 @@ public final class CucaFight {
         staffCd = STAFF_COOLDOWN;
         cuca.triggerAnim("action", "staff");
         sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.6f);
-        for (ServerPlayer p : fighters()) {
-            if (cuca.distanceTo(p) <= STAFF_RANGE) CucaMagic.hit(p, cuca, CucaMagic.Strength.COMMON);
-        }
+        // ela ergue o cajado antes de descer: quem se afasta a tempo não leva
+        schedule(STAFF_WINDUP, null, () -> {
+            for (ServerPlayer p : fighters()) {
+                if (cuca.distanceTo(p) <= STAFF_RANGE) CucaMagic.hit(p, cuca, CucaMagic.Strength.COMMON);
+            }
+        });
     }
 
     private void attack(List<ServerPlayer> fighters) {
@@ -209,6 +244,7 @@ public final class CucaFight {
         cuca.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
         fx(ParticleTypes.WITCH, cuca.position().add(0, 1.4, 0), 40, 0.5, 1.2, 0.02);
         sound(SoundEvents.ENDERMAN_TELEPORT, 1.5f, 0.5f);
+        cuca.triggerAnim("action", "appear");
     }
 
     private void face(Vec3 at) {
@@ -329,9 +365,22 @@ public final class CucaFight {
         for (int i = 0; i < 24; i++) {
             double angle = cuca.getRandom().nextDouble() * Math.PI * 2, r = minRadius + cuca.getRandom().nextDouble() * (maxRadius - minRadius);
             BlockPos pos = cauldron().offset(Mth.floor(Math.cos(angle) * r + 0.5), 0, Mth.floor(Math.sin(angle) * r + 0.5));
-            if (free(level, pos) && free(level, pos.above()) && free(level, pos.above(2)) && level.getBlockState(pos.below()).isSolid()) return pos;
+            if (roomFor(pos) && level.getBlockState(pos.below()).isSolid()) return pos;
         }
         return null;
+    }
+
+    /** Ela é mais larga que um bloco: só cabe onde o bloco e os oito vizinhos estão livres, em três de altura. */
+    public boolean roomFor(BlockPos pos) {
+        ServerLevel level = level();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = 0; dy <= 2; dy++) {
+                    if (!free(level, pos.offset(dx, dy, dz))) return false;
+                }
+            }
+        }
+        return true;
     }
 
     private boolean free(ServerLevel level, BlockPos pos) {

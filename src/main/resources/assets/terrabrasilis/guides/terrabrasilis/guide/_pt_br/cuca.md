@@ -70,14 +70,14 @@ Resistência**, e nenhuma imunidade elemental vale. Só a Armadura Suprema o red
 
 | | De Suprema completa | Sem ela |
 |---|---|---|
-| Golpe comum | 3 corações | 6 corações |
-| Ataque forte | 6 corações | mata |
-| Ataque anunciado da fase | mata | mata |
+| Golpe comum | 1 coração e meio | 3 corações |
+| Ataque forte | 3 corações | 6 corações |
+| Grande ataque da fase | 4 corações | 8 corações |
 
 Contra ela, os golpes dos quatro só deixam **lenta por um segundo**. Ela não é arremessada, empurrada nem enraizada, o
 bônus de +50% contra criaturas elementais não vale, e a Suprema não corta o dano dela pela metade.
 
-Quem chega perto leva o **cajado**. De tempos em tempos ela **some e reaparece** em outro ponto do salão.
+Quem chega perto leva o **cajado**: ela o ergue antes de descer, e dá tempo de recuar. De tempos em tempos ela **some e reaparece** em outro ponto do salão.
 
 ## A cantiga
 
@@ -92,18 +92,18 @@ Pousar e se esconder é a única resposta certa.
 ## As quatro fases
 
 A ordem é sempre a mesma, uma fase a cada 200 de vida. Na troca ela fica **3 segundos invulnerável**, o salão muda e o
-ataque que mata é **mostrado uma vez em versão fraca** (fere como um golpe comum): aprenda ali.
+grande ataque da fase é **mostrado uma vez em versão fraca** (só arranha): aprenda ali.
 
-O ataque que mata tem sempre **5 segundos de aviso** e uma saída. Quem cumpre a saída não leva nada.
+O grande ataque tem sempre **5 segundos de aviso** na tela, com contagem, e uma saída. Quem cumpre a saída não leva nada; quem não cumpre leva o golpe mais forte da luta.
 
-| Fase | O salão | Ataques | O ataque que mata | A saída |
+| Fase | O salão | Ataques | O grande ataque | A saída |
 |---|---|---|---|---|
 | **Fogo** | poças de fogo que queimam até quem é imune | bolas de fogo lentas que perseguem; rastro de chamas | **Caldeirão transbordando:** uma onda de fogo cobre o chão | estar **3 blocos acima do chão**: voando ou nas escadas de basalto que sobem |
 | **Água** | alaga até a cintura; a correnteza puxa para o centro | jato que empurra; bolha que prende | **Maré cheia:** afoga até quem respira debaixo d'água | estar na **bolha de ar** do nicho que brilha |
 | **Mata** | raízes espinhentas pelo chão | laço que prende por 4 segundos; espinhos sob os pés de todos | **Abraço da mata:** fecha onde você estava quando o aviso começou | **sair dali**: 4 blocos de distância |
 | **Ar** | o vento gira e arrasta; a cantiga vem mais vezes | rajada que arremessa contra a parede; bote por trás | **Olho do furacão:** esmaga tudo fora do centro | ficar a **4 blocos do caldeirão** |
 
-Errar duas coisas seguidas costuma matar. Acertar todas deixa a luta longa, mas possível.
+Nada aqui mata de uma vez, mas os erros se somam depressa. Acertar as saídas deixa a luta longa, mas possível.
 
 ## A vitória
 

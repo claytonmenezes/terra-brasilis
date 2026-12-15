@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 public final class FirePhase implements CucaPhase {
     public static final int POOLS = 8;
     public static final double ESCAPE_HEIGHT = 3.0;
-    public static final int ORB_LIFE = 140;
-    public static final double ORB_SPEED = 0.28;
+    public static final int ORB_LIFE = 100;
+    public static final double ORB_SPEED = 0.2;
     public static final double ORB_RADIUS = 1.3;
     public static final int TRAIL_WARN = 20;
     public static final int TRAIL_TICKS = 120;

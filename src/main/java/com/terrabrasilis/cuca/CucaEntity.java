@@ -54,6 +54,7 @@ public class CucaEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_WAKE = RawAnimation.begin().thenPlay("wake");
     public static final RawAnimation ANIM_STAFF = RawAnimation.begin().thenPlay("staff");
     public static final RawAnimation ANIM_CAST = RawAnimation.begin().thenPlay("cast");
+    public static final RawAnimation ANIM_APPEAR = RawAnimation.begin().thenPlay("appear");
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(CucaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SINGING = SynchedEntityData.defineId(CucaEntity.class, EntityDataSerializers.BOOLEAN);
@@ -204,6 +205,8 @@ public class CucaEntity extends Monster implements GeoEntity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean bypass = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         if ((isSleepingState() || fight.invulnerable()) && !bypass) return false;
+        // só quem luta com ela a fere: nem o fogo, a água, as raízes ou as paredes do próprio salão
+        if (source.getEntity() == null && !bypass) return false;
         return super.hurtServer(level, source, bypass ? amount : amount / healthScale);
     }
 
@@ -304,7 +307,8 @@ public class CucaEntity extends Monster implements GeoEntity {
                 test.animatable().isSleepingState() ? ANIM_SLEEP : test.animatable().isSinging() ? ANIM_SING : ANIM_IDLE)));
         // gestos em controlador próprio (senão o principal congela depois do gatilho)
         controllers.add(new AnimationController<CucaEntity>("action", 0, test -> PlayState.STOP)
-                .triggerableAnim("wake", ANIM_WAKE).triggerableAnim("staff", ANIM_STAFF).triggerableAnim("cast", ANIM_CAST));
+                .triggerableAnim("wake", ANIM_WAKE).triggerableAnim("staff", ANIM_STAFF).triggerableAnim("cast", ANIM_CAST)
+                .triggerableAnim("appear", ANIM_APPEAR));
     }
 
     @Override

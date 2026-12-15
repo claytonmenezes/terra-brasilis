@@ -318,7 +318,7 @@ final class CucaTests {
             lair.cauldron().awaken(a);
             h.assertTrue(lair.cuca().effectiveMaxHealth() == 1200f, "dois jogadores: a vida dela vale 1200 (" + lair.cuca().effectiveMaxHealth() + ")");
             h.assertTrue(lair.cauldron().participants().contains(b.getUUID()), "os dois são participantes");
-            hurt(lair, h.getLevel(), h.getLevel().damageSources().magic(), 300f);
+            hurt(lair, h.getLevel(), h.getLevel().damageSources().indirectMagic(a, a), 300f);
             h.assertTrue(Math.abs(lair.cuca().getHealth() - 600f) < 0.5f, "300 de dano tiram um quarto da barra (sobrou " + lair.cuca().getHealth() + " de 800)");
             lair.cauldron().reset(h.getLevel());
             h.assertTrue(lair.cuca().effectiveMaxHealth() == CucaEntity.MAX_HEALTH && lair.cuca().getHealth() == CucaEntity.MAX_HEALTH, "o reinício volta para 800");

@@ -106,11 +106,10 @@ public final class AirPhase implements CucaPhase {
     public void blink(CucaFight fight, ServerPlayer target) {
         Vec3 behind = target.position().subtract(CucaFight.flat(target.getLookAngle()).normalize().scale(2));
         BlockPos spot = BlockPos.containing(behind.x, fight.floorY(), behind.z);
-        if (!CucaLair.insideArena(spot.getX() - fight.cauldron().getX(), spot.getZ() - fight.cauldron().getZ())
-                || !fight.level().getBlockState(spot).getCollisionShape(fight.level(), spot).isEmpty()) {
+        if (!CucaLair.insideArena(spot.getX() - fight.cauldron().getX(), spot.getZ() - fight.cauldron().getZ()) || !fight.roomFor(spot)) {
             spot = BlockPos.containing(target.getX(), fight.floorY(), target.getZ());
         }
-        fight.moveTo(spot);
+        if (fight.roomFor(spot)) fight.moveTo(spot); // sem espaço (alvo colado na parede ou num pilar), ela ataca de onde está
         fight.schedule(BLINK_WARN, null, () -> {
             fight.cuca().triggerAnim("action", "staff");
             fight.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.5f);

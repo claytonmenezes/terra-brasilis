@@ -20,14 +20,14 @@ public final class CucaMagic {
     public static final float PER_SUPREME_PIECE = 0.125f;
 
     public enum Strength {
-        /** Perigo de salão (por segundo): 1 coração de Suprema, 2 sem. */
-        SCORCH(4f),
-        /** Golpe comum: 3 corações de Suprema, 6 sem. */
-        COMMON(12f),
-        /** Ataque forte de fase: 6 corações de Suprema; sem ela, mata. */
-        STRONG(24f),
-        /** O ataque anunciado de cada fase: mata quem não escapou, com qualquer armadura. */
-        LETHAL(100000f);
+        /** Perigo de salão (por segundo) e a apresentação do ataque de cada fase: meio coração de Suprema, 1 sem. */
+        SCORCH(2f),
+        /** Golpe comum: 1 coração e meio de Suprema, 3 sem. */
+        COMMON(6f),
+        /** Ataque forte de fase: 3 corações de Suprema, 6 sem. */
+        STRONG(12f),
+/** O grande ataque anunciado de cada fase, em quem não escapou: 4 corações de Suprema, 8 sem. Não mata de uma vez. */
+        PHASE(16f);
 
         public final float base;
 
@@ -40,7 +40,6 @@ public final class CucaMagic {
 
     /** O dano que {@code strength} causa em {@code target}, contadas as peças supremas que veste. */
     public static float amount(LivingEntity target, Strength strength) {
-        if (strength == Strength.LETHAL) return strength.base;
         return strength.base * (1f - PER_SUPREME_PIECE * SupremePowers.pieces(target));
     }
 

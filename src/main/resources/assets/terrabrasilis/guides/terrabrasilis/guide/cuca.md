@@ -71,14 +71,14 @@ Resistance**, and no elemental immunity applies. Only the Supreme Armor reduces 
 
 | | Full Supreme | Without it |
 |---|---|---|
-| Common hit | 3 hearts | 6 hearts |
-| Strong attack | 6 hearts | kills |
-| The phase's announced attack | kills | kills |
+| Common hit | 1.5 hearts | 3 hearts |
+| Strong attack | 3 hearts | 6 hearts |
+| The phase's great attack | 4 hearts | 8 hearts |
 
 Against her, the blows of the four only **slow her for one second**. She cannot be launched, pushed or rooted, the
 +50% bonus against elemental creatures does not apply, and the Supreme does not halve her damage.
 
-Anyone who gets close takes the **staff**. Every so often she **vanishes and reappears** somewhere else in the hall.
+Anyone who gets close takes the **staff**: she raises it before it comes down, and there is time to back off. Every so often she **vanishes and reappears** somewhere else in the hall.
 
 ## The lullaby
 
@@ -93,18 +93,18 @@ Landing and hiding is the only right answer.
 ## The four phases
 
 The order never changes, one phase per 200 health. At each change she is **invulnerable for 3 seconds**, the hall
-transforms, and the killing attack is **shown once in a weak version** (it hurts like a common hit): learn it there.
+transforms, and the phase's great attack is **shown once in a weak version** (it only scratches): learn it there.
 
-The killing attack always has a **5 second warning** and a way out. Take the way out and you take nothing.
+The great attack always has a **5 second warning** on screen, with a countdown, and a way out. Take the way out and you take nothing; miss it and you take the hardest hit of the fight.
 
-| Phase | The hall | Attacks | The killing attack | The way out |
+| Phase | The hall | Attacks | The great attack | The way out |
 |---|---|---|---|---|
 | **Fire** | pools of fire that burn even the immune | slow chasing fireballs; a trail of flames | **Boiling over:** a wave of fire covers the floor | be **3 blocks above the floor**: flying or on the basalt stairs that rise |
 | **Water** | floods waist-deep; the current pulls to the centre | a jet that pushes; a bubble that holds | **High tide:** drowns even those who breathe underwater | be in the **air bubble** of the glowing niche |
 | **Forest** | thorny roots across the floor | a snare that holds for 4 seconds; thorns under everyone's feet | **Forest's embrace:** closes where you stood when the warning began | **get away**: 4 blocks |
 | **Air** | the wind spins and drags; the lullaby comes more often | a gust that throws you at the wall; a strike from behind | **Eye of the storm:** crushes everything outside the centre | stay within **4 blocks of the cauldron** |
 
-Two mistakes in a row usually kill. Getting everything right makes the fight long, but possible.
+Nothing here kills in one hit, but mistakes add up fast. Taking the ways out makes the fight long, but possible.
 
 ## Victory
 
