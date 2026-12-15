@@ -107,3 +107,11 @@ quatro elementos, a Armadura Suprema e um Almanaque dentro do jogo.
     versionRange="[17.0.1,)"
     ordering="NONE"
     side="BOTH"
+
+# O Almanaque é o guia do mod: sem o GuideME não há livro nem receita, então ele é obrigatório
+[[dependencies.${mod_id}]]
+    modId="guideme"
+    type="required"
+    versionRange="[26.3.7-alpha,)"
+    ordering="NONE"
+    side="BOTH"

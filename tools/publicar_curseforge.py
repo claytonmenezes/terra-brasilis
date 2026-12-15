@@ -13,7 +13,7 @@ from pathlib import Path
 API = 'https://minecraft.curseforge.com/api'
 PROJETO = 1876190
 DEPENDENCIAS = [('geckolib', 'requiredDependency'), ('curios', 'requiredDependency'),
-                ('terrablender-neoforge', 'requiredDependency'), ('guideme', 'optionalDependency'),
+                ('terrablender-neoforge', 'requiredDependency'), ('guideme', 'requiredDependency'),
                 ('jade', 'optionalDependency'), ('jei', 'optionalDependency')]
 RAIZ = Path(__file__).resolve().parent.parent
 

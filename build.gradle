@@ -159,7 +159,7 @@ dependencies {
     // Jade: mesmo esquema do JEI — balões do plugin compat/jade; o mod funciona sem Jade (@WailaPlugin)
     compileOnly "maven.modrinth:jade:${jade_version}"
     if (!project.hasProperty('estudio')) localRuntime "maven.modrinth:jade:${jade_version}"
-    // GuideME: o Almanaque (assets/terrabrasilis/guideme_guides + guides/) não usa a API; só roda em dev
+    // GuideME: o Almanaque (assets/terrabrasilis/guideme_guides + guides/) não usa a API, mas é obrigatório para o jogador (neoforge.mods.toml)
     localRuntime "maven.modrinth:guideme:${guideme_version}"
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
