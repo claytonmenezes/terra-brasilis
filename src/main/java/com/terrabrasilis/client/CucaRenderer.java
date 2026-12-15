@@ -48,4 +48,10 @@ public class CucaRenderer<R extends EntityRenderState & GeoRenderState> extends 
         GuideSceneClock.apply(cuca, state);
         state.addGeckolibData(PHASE, cuca.getState() == CucaState.FIGHTING ? cuca.phase().getSerializedName() : "");
     }
+
+    /** A morte dela é a animação "death": nada de tombar de lado como bicho comum. */
+    @Override
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
+        return 0f;
+    }
 }

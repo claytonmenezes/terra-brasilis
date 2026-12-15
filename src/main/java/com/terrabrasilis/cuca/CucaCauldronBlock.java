@@ -35,11 +35,11 @@ public class CucaCauldronBlock extends BaseEntityBlock {
         return level.isClientSide() ? null : createTickerHelper(type, ModBlockEntities.CUCA_CAULDRON.get(), CucaCauldronBlockEntity::serverTick);
     }
 
-    /** A Bússola da Cuca acorda a dona do covil (e some); qualquer outra coisa não faz nada. */
+    /** O Coração dos Quatro acorda a dona do covil (e é consumido); qualquer outra coisa não faz nada. */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModItems.CUCA_COMPASS.get())) return InteractionResult.PASS;
+        if (!stack.is(ModItems.HEART_OF_THE_FOUR.get())) return InteractionResult.PASS;
         if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)
                 || !(level.getBlockEntity(pos) instanceof CucaCauldronBlockEntity be)) return InteractionResult.SUCCESS;
         if (be.awaken(serverPlayer)) {

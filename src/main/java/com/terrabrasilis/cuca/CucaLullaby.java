@@ -34,11 +34,10 @@ public final class CucaLullaby {
         fight.resetLullaby();
         fight.cuca().setSinging(true);
         fight.announce("message.terrabrasilis.cuca.lullaby");
-        fight.sound(SoundEvents.EVOKER_PREPARE_SUMMON, 2.5f, 0.7f);
+        fight.sound(com.terrabrasilis.registry.ModSounds.CUCA_LULLABY.get(), 3f, 1f);        // 4,4 s: o tempo do aviso
         fight.schedule(WARN_TICKS, left -> {
             Vec3 head = fight.cuca().position().add(0, 3.2, 0);
             fight.fx(ParticleTypes.NOTE, head, 2, 0.8, 0.3, 1.0);
-            if (left % 10 == 0) fight.sound(SoundEvents.NOTE_BLOCK_FLUTE.value(), 3f, 0.5f + (left / 10) * 0.07f);
         }, () -> resolve(fight));
     }
 

@@ -97,7 +97,7 @@ public final class ModBlocks {
     /** Caldeirão da Cuca: centro do covil e dono do estado da luta; inquebrável, sem item, sem drop. */
     public static final DeferredBlock<com.terrabrasilis.cuca.CucaCauldronBlock> CUCA_CAULDRON = BLOCKS.registerBlock("cuca_cauldron",
             com.terrabrasilis.cuca.CucaCauldronBlock::new, p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1.0f, 3600000.0f)
-                    .sound(SoundType.NETHERITE_BLOCK).noLootTable().lightLevel(s -> 7).isValidSpawn((s, l, pos, t) -> false));
+                    .sound(SoundType.NETHERITE_BLOCK).noLootTable().noOcclusion().lightLevel(s -> 7).isValidSpawn((s, l, pos, t) -> false));
 
     /** Cabeça da Cuca: o troféu de quem a venceu. */
     public static final DeferredBlock<com.terrabrasilis.cuca.CucaHeadBlock> CUCA_HEAD = BLOCKS.registerBlock("cuca_head",

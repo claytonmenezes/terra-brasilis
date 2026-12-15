@@ -117,19 +117,19 @@ final class CucaTests {
             ItemStack stick = new ItemStack(Items.STICK);
             h.assertTrue(useOnCauldron(h, lair, p, stick) == InteractionResult.PASS && stick.getCount() == 1
                     && lair.cuca().getState() == CucaState.SLEEPING, "outro item não acorda nem se gasta");
-            ItemStack heart = new ItemStack(ModItems.HEART_OF_THE_FOUR.get());
-            useOnCauldron(h, lair, p, heart);
-            h.assertTrue(heart.getCount() == 1 && lair.cuca().getState() == CucaState.SLEEPING, "o Coração sozinho não acorda");
             ItemStack compass = new ItemStack(ModItems.CUCA_COMPASS.get());
             useOnCauldron(h, lair, p, compass);
-            h.assertTrue(compass.isEmpty(), "a bússola é consumida");
+            h.assertTrue(compass.getCount() == 1 && lair.cuca().getState() == CucaState.SLEEPING, "a bússola não acorda nem se gasta");
+            ItemStack heart = new ItemStack(ModItems.HEART_OF_THE_FOUR.get());
+            useOnCauldron(h, lair, p, heart);
+            h.assertTrue(heart.isEmpty(), "o Coração é consumido");
             h.assertTrue(lair.cuca().getState() == CucaState.FIGHTING && lair.cauldron().getState() == CucaState.FIGHTING, "a Cuca acorda para a luta");
             h.assertTrue(sealed(h, lair), "a entrada se tranca");
             h.assertTrue(lair.cauldron().participants().contains(p.getUUID()), "quem acordou é participante");
             h.assertTrue(hurt(lair, h.getLevel(), lair.cuca().damageSources().playerAttack(p), 10f), "acordada leva dano");
-            ItemStack second = new ItemStack(ModItems.CUCA_COMPASS.get());
+            ItemStack second = new ItemStack(ModItems.HEART_OF_THE_FOUR.get());
             useOnCauldron(h, lair, p, second);
-            h.assertTrue(second.getCount() == 1, "com a luta em curso, outra bússola não se gasta");
+            h.assertTrue(second.getCount() == 1, "com a luta em curso, outro Coração não se gasta");
             h.succeed();
         });
         ModGameTests.bigTest("cuca_ignores_control", 100, h -> {
@@ -335,9 +335,9 @@ final class CucaTests {
             h.assertFalse(sealed(h, lair), "a entrada abre");
             h.assertTrue(h.getLevel().getBlockState(lair.origin().offset(5, 1, 5)).isAir(), "o salão é limpo");
             h.assertTrue(lair.cauldron().spawnSleeping(h.getLevel()) == null, "não nasce outra Cuca neste covil");
-            ItemStack compass = new ItemStack(ModItems.CUCA_COMPASS.get());
-            useOnCauldron(h, lair, p, compass);
-            h.assertTrue(compass.getCount() == 1, "outra bússola não se gasta num covil vencido");
+            ItemStack heart = new ItemStack(ModItems.HEART_OF_THE_FOUR.get());
+            useOnCauldron(h, lair, p, heart);
+            h.assertTrue(heart.getCount() == 1, "outro Coração não se gasta num covil vencido");
             h.succeed();
         });
     }

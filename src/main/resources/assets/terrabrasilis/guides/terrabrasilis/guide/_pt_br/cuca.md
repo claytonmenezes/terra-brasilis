@@ -33,16 +33,18 @@ O bioma só existe em terreno que ainda não foi gerado: num mundo antigo, é pr
 
 <Row>
   <ItemImage id="minecraft:compass" scale="2" />
-  <ItemImage id="heart_of_the_four" scale="2" />
+  <ItemImage id="topaz" scale="2" />
+  <ItemImage id="tourmaline" scale="2" />
+  <ItemImage id="alexandrite" scale="2" />
+  <ItemImage id="opal" scale="2" />
   <ItemImage id="cuca_compass" scale="2" />
 </Row>
 
-**bússola + Coração dos Quatro, na mesa de ferraria → Bússola da Cuca**
+**bússola + uma gema de cada elemento (topázio, turmalina, alexandrita e opala), na bancada → Bússola da Cuca**
 
-- O Coração pede os quatro moldes das guardiãs: só chega à Cuca quem já venceu as quatro.
 - A bússola aponta para o **covil mais próximo**. Use-a (botão direito) para procurar de novo; sem covil ao alcance, ela
   gira à toa.
-- Ela é **gasta para acordar a Cuca**. Quem perde a luta precisa de outra.
+- Ela **não se gasta**: serve para voltar ao covil quantas vezes precisar.
 
 ## O covil
 
@@ -54,7 +56,9 @@ Dormindo ela não reage e não leva dano: dá para explorar o covil com calma.
 
 ## O despertar
 
-Use a Bússola da Cuca **no caldeirão**, de dentro do salão e em modo sobrevivência.
+Use um [Coração dos Quatro](supreme.md) **no caldeirão**, de dentro do salão e em modo sobrevivência. O Coração é
+**consumido**: quem perde a luta precisa de outro. Como ele pede os quatro moldes das guardiãs, só acorda a Cuca quem já
+venceu as quatro.
 
 - A entrada se fecha.
 - Enquanto a luta dura **não se quebra nem se coloca bloco** no salão, e **não se sai por teleporte**.

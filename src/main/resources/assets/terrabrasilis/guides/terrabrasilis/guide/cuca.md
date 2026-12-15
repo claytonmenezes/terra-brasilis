@@ -34,16 +34,18 @@ The biome only exists in terrain that has not been generated yet: in an old worl
 
 <Row>
   <ItemImage id="minecraft:compass" scale="2" />
-  <ItemImage id="heart_of_the_four" scale="2" />
+  <ItemImage id="topaz" scale="2" />
+  <ItemImage id="tourmaline" scale="2" />
+  <ItemImage id="alexandrite" scale="2" />
+  <ItemImage id="opal" scale="2" />
   <ItemImage id="cuca_compass" scale="2" />
 </Row>
 
-**compass + Heart of the Four, at the smithing table → Cuca's Compass**
+**compass + one gem of each element (topaz, tourmaline, alexandrite and opal), at the crafting table → Cuca's Compass**
 
-- The Heart needs the four guardian templates: only those who beat all four reach the Cuca.
 - The compass points to the **nearest lair**. Use it (right-click) to search again; with no lair in range it spins
-  aimlessly.
-- It is **spent to wake the Cuca**. Lose the fight and you need another.
+  idly.
+- It is **not spent**: it takes you back to the lair as many times as you need.
 
 ## The lair
 
@@ -55,7 +57,9 @@ Asleep she does not react and takes no damage: you can explore the lair in peace
 
 ## The awakening
 
-Use the Cuca's Compass **on the cauldron**, from inside the hall and in survival mode.
+Use a [Heart of the Four](supreme.md) **on the cauldron**, from inside the hall and in survival mode. The Heart is
+**consumed**: lose the fight and you need another. Since it takes the four guardians' templates, only someone who has
+beaten all four can wake the Cuca.
 
 - The entrance closes.
 - While the fight lasts **no block can be broken or placed** in the hall, and **there is no teleporting out**.

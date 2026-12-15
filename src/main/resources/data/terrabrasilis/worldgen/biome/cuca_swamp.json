@@ -138,7 +138,8 @@
         "offset": 2.0,
         "sound": "minecraft:ambient.cave",
         "tick_delay": 3000
-      }
+      },
+      "loop": "terrabrasilis:ambient.cuca_swamp.loop"
     }
   },
   "carvers": [

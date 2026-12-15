@@ -18,13 +18,20 @@ final class CucaCompassTests {
     static void register() {
         ModGameTests.test("compass_recipe", h -> {
             var recipes = h.getLevel().getServer().getRecipeManager();
-            SmithingRecipeInput input = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(Items.COMPASS), new ItemStack(ModItems.HEART_OF_THE_FOUR.get()));
-            ItemStack out = recipes.getRecipeFor(RecipeType.SMITHING, input, h.getLevel()).map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
-            h.assertTrue(out.is(ModItems.CUCA_COMPASS.get()), "bússola + Coração dos Quatro, sem molde, vira a Bússola da Cuca");
-            SmithingRecipeInput wrong = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(Items.CLOCK), new ItemStack(ModItems.HEART_OF_THE_FOUR.get()));
-            h.assertTrue(recipes.getRecipeFor(RecipeType.SMITHING, wrong, h.getLevel()).isEmpty(), "outra base não serve");
-            SmithingRecipeInput noHeart = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(Items.COMPASS), new ItemStack(Items.DIAMOND));
-            h.assertTrue(recipes.getRecipeFor(RecipeType.SMITHING, noHeart, h.getLevel()).isEmpty(), "sem o Coração não sai");
+            java.util.function.Function<java.util.List<ItemStack>, ItemStack> craft = items -> {
+                var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 2, java.util.stream.Stream.concat(items.stream(),
+                        java.util.stream.Stream.generate(() -> ItemStack.EMPTY)).limit(6).toList());
+                return recipes.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel()).map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
+            };
+            ItemStack out = craft.apply(java.util.List.of(new ItemStack(Items.COMPASS), new ItemStack(ModItems.TOPAZ.get()), new ItemStack(ModItems.TOURMALINE.get()),
+                    new ItemStack(ModItems.ALEXANDRITE.get()), new ItemStack(ModItems.OPAL.get())));
+            h.assertTrue(out.is(ModItems.CUCA_COMPASS.get()), "bússola + uma gema de cada elemento vira a Bússola da Cuca");
+            h.assertTrue(craft.apply(java.util.List.of(new ItemStack(Items.COMPASS), new ItemStack(ModItems.TOPAZ.get()), new ItemStack(ModItems.TOURMALINE.get()),
+                    new ItemStack(ModItems.ALEXANDRITE.get()))).isEmpty(), "faltando uma gema não sai");
+            h.assertTrue(craft.apply(java.util.List.of(new ItemStack(Items.CLOCK), new ItemStack(ModItems.TOPAZ.get()), new ItemStack(ModItems.TOURMALINE.get()),
+                    new ItemStack(ModItems.ALEXANDRITE.get()), new ItemStack(ModItems.OPAL.get()))).isEmpty(), "outra base não serve");
+            SmithingRecipeInput old = new SmithingRecipeInput(ItemStack.EMPTY, new ItemStack(Items.COMPASS), new ItemStack(ModItems.HEART_OF_THE_FOUR.get()));
+            h.assertTrue(recipes.getRecipeFor(RecipeType.SMITHING, old, h.getLevel()).isEmpty(), "a receita antiga, com o Coração, não existe mais");
             h.succeed();
         });
         ModGameTests.test("compass_points_to_lair", h -> {

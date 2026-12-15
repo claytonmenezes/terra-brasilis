@@ -55,6 +55,9 @@ public class CucaEntity extends Monster implements GeoEntity {
     public static final RawAnimation ANIM_STAFF = RawAnimation.begin().thenPlay("staff");
     public static final RawAnimation ANIM_CAST = RawAnimation.begin().thenPlay("cast");
     public static final RawAnimation ANIM_APPEAR = RawAnimation.begin().thenPlay("appear");
+    public static final RawAnimation ANIM_DEATH = RawAnimation.begin().thenPlayAndHold("death");
+    /** Quanto dura a morte dela (a animação "death" tem 2,5 s). */
+    public static final int DEATH_TICKS = 50;
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(CucaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SINGING = SynchedEntityData.defineId(CucaEntity.class, EntityDataSerializers.BOOLEAN);
@@ -218,6 +221,31 @@ public class CucaEntity extends Monster implements GeoEntity {
         if (home != null) home.onCucaDefeated();
     }
 
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        return com.terrabrasilis.registry.ModSounds.CUCA_DEATH.get();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 3f;
+    }
+
+    /** Ela não tomba como bicho comum: cambaleia, desaba e se desfaz em fumaça (animação "death"). */
+    @Override
+    protected void tickDeath() {
+        deathTime++;
+        if (!(level() instanceof ServerLevel server)) return;
+        if (deathTime % 4 == 0 || deathTime > DEATH_TICKS - 12) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.2, getZ(), 4, 0.5, 0.7, 0.5, 0.01);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, getX(), getY() + 1.4, getZ(), 1, 0.4, 0.6, 0.4, 0.02);
+        }
+        if (deathTime >= DEATH_TICKS && !isRemoved()) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, getX(), getY() + 1.0, getZ(), 30, 0.6, 0.8, 0.6, 0.05);
+            remove(RemovalReason.KILLED);
+        }
+    }
+
     // ---------- nada a controla ----------
 
     @Override
@@ -303,8 +331,8 @@ public class CucaEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<CucaEntity>("main", 8, test -> test.setAndContinue(
-                test.animatable().isSleepingState() ? ANIM_SLEEP : test.animatable().isSinging() ? ANIM_SING : ANIM_IDLE)));
+        controllers.add(new AnimationController<CucaEntity>("main", 4, test -> test.setAndContinue(
+                test.animatable().isDeadOrDying() ? ANIM_DEATH : test.animatable().isSleepingState() ? ANIM_SLEEP : test.animatable().isSinging() ? ANIM_SING : ANIM_IDLE)));
         // gestos em controlador próprio (senão o principal congela depois do gatilho)
         controllers.add(new AnimationController<CucaEntity>("action", 0, test -> PlayState.STOP)
                 .triggerableAnim("wake", ANIM_WAKE).triggerableAnim("staff", ANIM_STAFF).triggerableAnim("cast", ANIM_CAST)

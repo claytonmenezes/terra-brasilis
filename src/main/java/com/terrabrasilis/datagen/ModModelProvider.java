@@ -114,7 +114,9 @@ public class ModModelProvider extends ModelProvider {
         blocks.createTrivialCube(ModBlocks.FOUR_FORGE.get());
         items.generateFlatItem(ModItems.OPAL.get(), ModelTemplates.FLAT_ITEM);
         blocks.createTrivialCube(ModBlocks.CURUPIRA_ROOT.get());
-        blocks.createTrivialCube(ModBlocks.CUCA_CAULDRON.get());
+        // o modelo do caldeirão é gerado por art/gen_cuca_icons.py (models/block/cuca_cauldron.json); aqui só o estado
+        blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(ModBlocks.CUCA_CAULDRON.get(),
+                BlockModelGenerators.plainVariant(com.terrabrasilis.TerraBrasilis.id("block/cuca_cauldron"))));
         // o modelo da Cabeça é escrito à mão (models/block/cuca_head.json); aqui só o estado e o item
         var headModel = com.terrabrasilis.TerraBrasilis.id("block/cuca_head");
         blocks.blockStateOutput.accept(net.minecraft.client.data.models.blockstates.MultiVariantGenerator.dispatch(ModBlocks.CUCA_HEAD.get(),
