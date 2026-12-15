@@ -26,6 +26,15 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+if (project.hasProperty('estudio')) {
+    sourceSets {
+        estudio {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+            runtimeClasspath += sourceSets.main.output
+        }
+    }
+}
+
 repositories {
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
@@ -58,6 +67,8 @@ neoForge {
     runs {
         client {
             client()
+            // ./gradlew runClient -PquickPlay="Nome do Mundo" entra direto no mundo
+            if (project.hasProperty('quickPlay')) programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -66,6 +77,16 @@ neoForge {
             server()
             programArgument '--nogui'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Estúdio de filmagem do trailer: ./gradlew runEstudio -Pestudio (pasta de jogo própria; não vai no jar)
+        if (project.hasProperty('estudio')) estudio {
+            client()
+            gameDirectory = project.file('run-estudio')
+            programArguments.addAll '--quickPlaySingleplayer', 'estudio', '--width', '1920', '--height', '1080'
+            environment '__NV_PRIME_RENDER_OFFLOAD', '1'
+            environment '__GLX_VENDOR_LIBRARY_NAME', 'nvidia'
+            environment 'PULSE_SINK', 'estudio'
         }
 
         // This run config launches GameTestServer and runs all registered gametests, then exits.
@@ -114,6 +135,7 @@ neoForge {
         // multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            if (project.hasProperty('estudio')) sourceSet(sourceSets.estudio)
         }
     }
 }
@@ -133,10 +155,10 @@ dependencies {
     // JEI: compila o plugin (compat/jei) contra a API, roda só no ambiente de dev (localRuntime não é publicado);
     // o mod funciona sem JEI — o plugin só é carregado pelo próprio JEI (@JeiPlugin)
     compileOnly "maven.modrinth:jei:${jei_version}"
-    localRuntime "maven.modrinth:jei:${jei_version}"
+    if (!project.hasProperty('estudio')) localRuntime "maven.modrinth:jei:${jei_version}"
     // Jade: mesmo esquema do JEI — balões do plugin compat/jade; o mod funciona sem Jade (@WailaPlugin)
     compileOnly "maven.modrinth:jade:${jade_version}"
-    localRuntime "maven.modrinth:jade:${jade_version}"
+    if (!project.hasProperty('estudio')) localRuntime "maven.modrinth:jade:${jade_version}"
     // GuideME: o Almanaque (assets/terrabrasilis/guideme_guides + guides/) não usa a API; só roda em dev
     localRuntime "maven.modrinth:guideme:${guideme_version}"
 
