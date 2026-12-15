@@ -15,7 +15,7 @@ Convenções em art/modelkit.py: olha para o norte (-Z), "left" é o lado +X, +X
 """
 from pathlib import Path
 
-from modelkit import Kit, hx, keys, ramp, sway, write_json
+from modelkit import Kit, hold, hx, keys, ramp, sway, write_json
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/terrabrasilis"
@@ -276,12 +276,16 @@ def crone():
             ac(sx, (3.4, 16.3, -5), (2.5, 2.4, 3), plume),                               # ombreira de penas
             ac(sx, (3.5, 11.7, -4.7), (2.1, 1.2, 2.4), rags),                            # punho rasgado
         ])
-        k.bone("forearm_" + name, "arm_" + name, (4.5 * sx, 12.5, -2.6), [
-            ac(sx, (3.85, 7, -4.3), (1.4, 5.5, 1.6), skin),
-            ac(sx, (3.7, 6, -4.5), (1.7, 1.2, 2), skin_dark),
+        # a mão direita é um punho fechado, e os dedos dela ficam no osso do cajado
+        nails = [] if name == "right" else [
             ac(sx, (3.7, 4.5, -4.6), (0.4, 1.6, 0.4), horn, rot=(-12, 0, 0), pivot=(3.9, 6, -4.4)),
             ac(sx, (4.35, 4.3, -4.7), (0.4, 1.8, 0.4), horn, rot=(-12, 0, 0), pivot=(4.55, 6, -4.5)),
             ac(sx, (5, 4.5, -4.6), (0.4, 1.6, 0.4), horn, rot=(-12, 0, 0), pivot=(5.2, 6, -4.4)),
+        ]
+        k.bone("forearm_" + name, "arm_" + name, (4.5 * sx, 12.5, -2.6), [
+            ac(sx, (3.85, 7, -4.3), (1.4, 5.5, 1.6), skin),
+            ac(sx, (3.7, 6, -4.5), (1.7, 1.2, 2), skin_dark),
+            *nails,
         ])
         # asa aberta: braço e seis penas compridas em leque, num plano de frente para quem olha
         wing = [side_cube(k, sx, (2, 18, 1.2), (14.5, 1.4, 0.8), plume)]
@@ -292,8 +296,15 @@ def crone():
         k.bone("wing_" + name, "body", (2 * sx, 18.7, 1.6), wing)
 
     k.bone("staff", "forearm_right", (-4.6, 6.5, -2.6), [
-        ac(1, (-5, 0.2, -4), (0.9, 9, 0.9), wood),
-        ac(1, (-5.05, 9, -4.05), (1, 8, 1), wood, rot=(5, 0, 3), pivot=(-4.55, 9, -3.55)),
+        ac(1, (-5.5, 5.6, -3.1), (1.8, 2.1, 1.1), skin_dark),                                          # palma
+        *[cube for i in range(3) for cube in (
+            ac(1, (-5.55, 5.6 + i * 0.7, -4), (0.55, 0.6, 1.1), skin_dark),                            # dedos em volta
+            ac(1, (-5.55, 5.6 + i * 0.7, -4.55), (1.5, 0.6, 0.55), skin_dark),
+            ac(1, (-4.1, 5.7 + i * 0.7, -4.5), (0.4, 0.4, 1.2), horn))],
+        ac(1, (-4.1, 7.7, -4), (0.55, 0.6, 1.5), skin_dark),                                           # polegar
+        ac(1, (-4.95, 7.8, -4.4), (1.3, 0.4, 0.4), horn),
+        ac(1, (-5, -4.1, -4), (0.9, 13.3, 0.9), wood),
+        ac(1, (-5.05, 9, -4.05), (1, 8, 1), wood, rot=(5, 0, -3), pivot=(-4.55, 9, -3.55)),
         ac(1, (-5.3, 16.6, -4.6), (0.9, 6, 0.9), wood, rot=(-14, 0, -4), pivot=(-4.85, 16.6, -4.2)),   # a ponta torta
         ac(1, (-5.9, 22, -3.9), (1.6, 1.6, 1.6), wood),                                                # nó no alto
         ac(1, (-5.5, 21.3, -4.2), (1.2, 0.5, 1.2), rope),                                              # amarrado
@@ -353,8 +364,7 @@ anims = {"format_version": "1.8.0", "animations": {
         "arm_left": {"rotation": {"0.0": [f"-12 + {sway(120, 3)}", 0, 0]}},
         "forearm_left": rot(-25),
         "arm_right": rot(-28),
-        "forearm_right": rot(-12),
-        "staff": rot(40),
+        "forearm_right": rot(-37),
         **CLOSED,
     }},
     "walk": {"loop": True, "animation_length": 1.0, "bones": {
@@ -367,8 +377,7 @@ anims = {"format_version": "1.8.0", "animations": {
         "arm_left": {"rotation": {"0.0": [f"-10 + {sway(360, -16)}", 0, 0]}},
         "forearm_left": rot(-25),
         "arm_right": {"rotation": {"0.0": [f"-30 + {sway(360, 10)}", 0, 0]}},
-        "forearm_right": rot(-12),
-        "staff": {"rotation": {"0.0": [f"42 + {sway(360, -10)}", 0, 0]}},
+        "forearm_right": rot(-37),
         **CLOSED,
     }},
     "hover": {"loop": True, "animation_length": 1.0, "bones": {
@@ -382,13 +391,13 @@ anims = {"format_version": "1.8.0", "animations": {
         "forearm_left": rot(-35),
         "arm_right": {"rotation": {"0.0": [f"-95 + {sway(360, 5, 60)}", 0, 0]}},
         "forearm_right": rot(-20),
-        "staff": rot(55),
         **flap(360, 28),
     }},
     "gust": {"animation_length": 0.6, "bones": {
         "body": {"rotation": keys((0, 0.15, 0.3, 0.6), ([0, 0, 0], [-12, 0, 0], [18, 0, 0], [0, 0, 0]))},
         "arm_left": {"rotation": keys((0, 0.15, 0.3, 0.6), ([0, 0, 0], [50, 0, 0], [-60, 0, 0], [0, 0, 0]))},
-        "arm_right": {"rotation": keys((0, 0.15, 0.3, 0.6), ([0, 0, 0], [40, 0, 0], [-40, 0, 0], [0, 0, 0]))},
+        "arm_right": {"rotation": keys((0, 0.15, 0.3, 0.6), ([-95, 0, 0], [-60, 0, 0], [-115, 0, 0], [-95, 0, 0]))},
+        "forearm_right": rot(-20),
         "jaw": {"rotation": keys((0, 0.3, 0.6), ([0, 0, 0], [22, 0, 0], [0, 0, 0]))},
         "wing_left": {"rotation": keys((0, 0.15, 0.3, 0.6), ([0, 0, 0], [-35, 0, 0], [60, 0, 0], [0, 0, 0]))},
         "wing_right": {"rotation": keys((0, 0.15, 0.3, 0.6), ([0, 0, 0], [-35, 0, 0], [60, 0, 0], [0, 0, 0]))},
@@ -402,6 +411,7 @@ anims = {"format_version": "1.8.0", "animations": {
         "leg_left": rot(20), "leg_right": rot(28),
         "arm_left": {"rotation": keys((0, 0.8), ([-70, 0, 0], [-130, 0, 0]))},
         "arm_right": {"rotation": keys((0, 0.8), ([-95, 0, 0], [-140, 0, 0]))},
+        "forearm_right": {"rotation": keys((0, 0.8), ([-20, 0, 0], [10, 0, 0]))},
         "wing_left": {"scale": keys((0, 0.8), ([1, 1, 1], [1.2, 1.2, 1])), "rotation": {"0.0": [0, 0, sway(2400, 4)]}},
         "wing_right": {"scale": keys((0, 0.8), ([1, 1, 1], [1.2, 1.2, 1])), "rotation": {"0.0": [0, 0, sway(2400, -4)]}},
     }},
@@ -422,11 +432,19 @@ anims = {"format_version": "1.8.0", "animations": {
         "jaw": {"rotation": {"0.0": [f"16 + {sway(480, 8)}", 0, 0]}},
         "hair": rot(-20),
         "arm_left": rot(-45), "forearm_left": rot(-20),
-        "arm_right": rot(-50), "forearm_right": rot(-10),
+        "arm_right": rot(-50), "forearm_right": rot(-73),
         "wing_left": {"rotation": {"0.0": [55, 0, sway(480, 3)]}, "scale": {"0.0": [0.85, 0.85, 1]}},
         "wing_right": {"rotation": {"0.0": [55, 0, sway(480, -3)]}, "scale": {"0.0": [0.85, 0.85, 1]}},
     }},
 }}
+
+# inclinação do cajado em cada animação da velha (0 = em pé, positivo = ponta para a frente)
+for name, lean in {
+    "idle": 0, "walk": 4, "hover": 15, "dive": 50, "grounded": 0,
+    "gust": {"0.0": 15, "0.15": -25, "0.3": 60, "0.6": 15},
+    "windup": {"0.0": 15, "0.8": -25},
+}.items():
+    hold(anims["animations"][name]["bones"], ("body", "arm_right", "forearm_right"), 0, lean)
 
 if __name__ == "__main__":
     for name, (k, geo) in (("matinta_bird", bird()), ("matinta_crone", crone())):
