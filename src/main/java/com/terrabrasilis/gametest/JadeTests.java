@@ -146,6 +146,17 @@ final class JadeTests {
             h.assertValueEqual(JadeText.matintaLines(com.terrabrasilis.matinta.MatintaState.PERCHED, true).size(), 1, "pousada: sem aviso");
             h.succeed();
         });
+        ModGameTests.test("jade_cuca_lines", h -> {
+            var fire = com.terrabrasilis.elemento.Element.FIRE;
+            List<Component> asleep = JadeText.cucaLines(com.terrabrasilis.cuca.CucaState.SLEEPING, fire, false);
+            h.assertValueEqual(asleep.size(), 1, "dormindo: uma linha");
+            assertKey(h, asleep.get(0), "jade.terrabrasilis.cuca.sleeping");
+            List<Component> singing = JadeText.cucaLines(com.terrabrasilis.cuca.CucaState.FIGHTING, com.terrabrasilis.elemento.Element.MATA, true);
+            assertKey(h, singing.get(0), "jade.terrabrasilis.cuca.phase.mata");
+            assertKey(h, singing.get(1), "jade.terrabrasilis.cuca.singing");
+            h.assertValueEqual(JadeText.cucaLines(com.terrabrasilis.cuca.CucaState.FIGHTING, fire, false).size(), 1, "lutando sem cantar: só a fase");
+            h.succeed();
+        });
         ModGameTests.test("jade_footprint_text", h -> {
             assertKey(h, JadeText.footprint(), "jade.terrabrasilis.footprint");
             h.succeed();

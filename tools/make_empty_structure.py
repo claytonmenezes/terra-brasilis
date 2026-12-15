@@ -36,13 +36,15 @@ def payload(tag: int, value) -> bytes:
 def main() -> None:
     out_path = sys.argv[1]
     data_version = int(sys.argv[2]) if len(sys.argv) > 2 else 4700
+    # tamanho opcional: X Y Z (padrão 8 8 8); o chão de pedra ocupa a camada Y 0
+    sx, sy, sz = (int(v) for v in sys.argv[3:6]) if len(sys.argv) > 5 else (8, 8, 8)
     blocks = [
         (TAG_COMPOUND, {"pos": (TAG_LIST, (TAG_INT, [x, 0, z])), "state": (TAG_INT, 0)})
-        for x in range(8) for z in range(8)
+        for x in range(sx) for z in range(sz)
     ]
     root = {
         "DataVersion": (TAG_INT, data_version),
-        "size": (TAG_LIST, (TAG_INT, [8, 8, 8])),
+        "size": (TAG_LIST, (TAG_INT, [sx, sy, sz])),
         "palette": (TAG_LIST, (TAG_COMPOUND, [{"Name": (TAG_STRING, "minecraft:stone")}])),
         "blocks": (TAG_LIST, (TAG_COMPOUND, [b[1] for b in blocks])),
         "entities": (TAG_LIST, (TAG_COMPOUND, [])),

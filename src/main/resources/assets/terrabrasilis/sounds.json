@@ -22,5 +22,16 @@
   "entity.matinta.wind": {
     "subtitle": "subtitles.terrabrasilis.matinta.wind",
     "sounds": [{ "name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.8 }]
+  },
+  "entity.cuca.lullaby": {
+    "subtitle": "subtitles.terrabrasilis.cuca.lullaby",
+    "sounds": [{ "name": "terrabrasilis:cuca/lullaby", "attenuation_distance": 48 }]
+  },
+  "entity.cuca.death": {
+    "subtitle": "subtitles.terrabrasilis.cuca.death",
+    "sounds": [{ "name": "terrabrasilis:cuca/death", "attenuation_distance": 48 }]
+  },
+  "ambient.cuca_swamp.loop": {
+    "sounds": [{ "name": "terrabrasilis:ambient/cuca_swamp_loop", "stream": true, "volume": 0.7 }]
   }
 }

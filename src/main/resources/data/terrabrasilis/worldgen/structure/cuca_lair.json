@@ -1,0 +1,6 @@
+{
+  "type": "terrabrasilis:cuca_lair",
+  "biomes": "#terrabrasilis:is_cuca_swamp",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

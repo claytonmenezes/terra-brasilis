@@ -23,7 +23,9 @@ public final class ModGameTests {
     public static final int DEFAULT_MAX_TICKS = 100;
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, TerraBrasilis.MOD_ID);
-    private record Entry(String name, int maxTicks, boolean required) {}
+    private record Entry(String name, int maxTicks, boolean required, String template) {}
+    /** Arena grande (48×20×48, chão de pedra) para os testes do covil e da luta da Cuca. */
+    public static final String BIG_TEMPLATE = "empty_48x20x48";
     private static final List<Entry> ENTRIES = new ArrayList<>();
 
     private ModGameTests() {}
@@ -34,13 +36,19 @@ public final class ModGameTests {
 
     public static void test(String name, int maxTicks, Consumer<GameTestHelper> fn) {
         FUNCTIONS.register(name, () -> fn);
-        ENTRIES.add(new Entry(name, maxTicks, true));
+        ENTRIES.add(new Entry(name, maxTicks, true, "empty_8x8"));
+    }
+
+    /** Teste na arena grande ({@link #BIG_TEMPLATE}). */
+    public static void bigTest(String name, int maxTicks, Consumer<GameTestHelper> fn) {
+        FUNCTIONS.register(name, () -> fn);
+        ENTRIES.add(new Entry(name, maxTicks, true, BIG_TEMPLATE));
     }
 
     /** Teste que roda e aparece no relatório, mas não reprova a suíte (comportamento aleatório que a arena 8x8 não mede bem). */
     public static void optionalTest(String name, int maxTicks, Consumer<GameTestHelper> fn) {
         FUNCTIONS.register(name, () -> fn);
-        ENTRIES.add(new Entry(name, maxTicks, false));
+        ENTRIES.add(new Entry(name, maxTicks, false, "empty_8x8"));
     }
 
     public static void register(IEventBus modBus) {
@@ -75,6 +83,12 @@ public final class ModGameTests {
         JadeTests.register();
         GuideTests.register();
         SupremeTests.register();
+        CucaBiomeTests.register();
+        CucaLairTests.register();
+        CucaCompassTests.register();
+        CucaTests.register();
+        CucaFightTests.register();
+        CucaRewardTests.register();
         FUNCTIONS.register(modBus);
         modBus.addListener(ModGameTests::onRegisterTests);
     }
@@ -83,7 +97,7 @@ public final class ModGameTests {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(TerraBrasilis.id("default"));
         for (Entry e : ENTRIES) {
             var key = ResourceKey.create(Registries.TEST_FUNCTION, TerraBrasilis.id(e.name()));
-            var data = new TestData<>(env, TerraBrasilis.id("empty_8x8"), e.maxTicks(), 0, e.required());
+            var data = new TestData<>(env, TerraBrasilis.id(e.template()), e.maxTicks(), 0, e.required());
             event.registerTest(TerraBrasilis.id(e.name()), new FunctionGameTestInstance(key, data));
         }
     }

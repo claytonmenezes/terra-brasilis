@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 77120914,
+    "spacing": 4,
+    "separation": 2
+  },
+  "structures": [
+    {
+      "structure": "terrabrasilis:cuca_lair",
+      "weight": 1
+    }
+  ]
+}

@@ -24,7 +24,8 @@ Brazilian folklore that guard the land, and the elemental powers they can give t
 4. **[Fire](fire.md)**, **[Water](water.md)**, **[Forest](mata.md)** and **[Air](air.md)** — one chapter per element: where the gem is,
    how to meet the guardian, how the fight goes and what the powers do.
 5. **[The Supreme Armor](supreme.md)** — the four sets fused into one armor, with flight and all four powers.
-6. **[What Comes Next](coming-next.md)** — the witch waiting at the end.
+6. **[The Cuca](cuca.md)** — the swamp, the compass, the lair and the final battle.
+7. **[What Comes Next](coming-next.md)** — what the Cuca's Scale will forge.
 
 ## Reading this almanac
 

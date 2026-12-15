@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 
 public final class ModTags {
@@ -84,5 +85,20 @@ public final class ModTags {
         public static final TagKey<EntityType<?>> AIR_CREATURES = TagKey.create(Registries.ENTITY_TYPE, TerraBrasilis.id("air_creatures"));
 
         private Entities() {}
+    }
+
+    public static final class Biomes {
+        /** O Pântano da Cuca (é onde o covil dela gera). */
+        public static final TagKey<Biome> IS_CUCA_SWAMP = TagKey.create(Registries.BIOME, TerraBrasilis.id("is_cuca_swamp"));
+
+        private Biomes() {}
+    }
+
+    public static final class Structures {
+        /** O covil da Cuca (é o que a Bússola da Cuca procura). */
+        public static final TagKey<net.minecraft.world.level.levelgen.structure.Structure> CUCA_LAIR =
+                TagKey.create(Registries.STRUCTURE, TerraBrasilis.id("cuca_lair"));
+
+        private Structures() {}
     }
 }

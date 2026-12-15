@@ -1,18 +1,23 @@
 ---
 navigation:
   title: What Comes Next
-  icon: minecraft:feather
+  icon: cuca_scale
   position: 90
 ---
 
 # What Comes Next
 
-The four elements and the [Supreme Armor](supreme.md) are in these pages now, but the almanac still has blank leaves.
+The four elements, the [Supreme Armor](supreme.md) and [the Cuca](cuca.md) are in these pages now, but the almanac
+still has blank leaves.
 
-## The Cuca
+## What the Cuca's Scale will forge
 
-Deep in a swamp where the light does not reach, an old witch sings a lullaby that puts the whole forest to sleep. She
-commands all four elements, and they say her magic cuts through even the Supreme Armor. Everything in this almanac is
-preparation for her.
+<ItemImage id="cuca_scale" scale="2" />
+
+Whoever defeated the Cuca left the lair with Scales. They are the ingredient for what is still missing:
+
+- **Supreme weapons and tools:** like the armor, the four elemental versions of the same tool fused into one.
+- **The Cuca's Staff:** the magic of the four elements in your hand.
+- **The Cuca's Cauldron:** a cauldron for your base.
 
 *These pages will be written as the mod grows.*

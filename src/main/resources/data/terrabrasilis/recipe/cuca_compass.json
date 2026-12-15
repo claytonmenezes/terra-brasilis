@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:compass",
+    "terrabrasilis:topaz",
+    "terrabrasilis:tourmaline",
+    "terrabrasilis:alexandrite",
+    "terrabrasilis:opal"
+  ],
+  "result": {
+    "count": 1,
+    "id": "terrabrasilis:cuca_compass"
+  }
+}

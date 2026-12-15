@@ -31,6 +31,7 @@ public class TerraBrasilisJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(LavaCrustJadeProvider.INSTANCE, LavaCrustBlock.class);
         registration.registerEntityComponent(CurupiraJadeProvider.INSTANCE, com.terrabrasilis.curupira.CurupiraEntity.class);
         registration.registerEntityComponent(MatintaJadeProvider.INSTANCE, com.terrabrasilis.matinta.MatintaEntity.class);
+        registration.registerEntityComponent(CucaJadeProvider.INSTANCE, com.terrabrasilis.cuca.CucaEntity.class);
         registration.registerBlockComponent(FootprintJadeProvider.INSTANCE, com.terrabrasilis.curupira.CurupiraFootprintBlock.class);
     }
 }

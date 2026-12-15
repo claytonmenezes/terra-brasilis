@@ -45,6 +45,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         add(ModBlocks.DEEPSLATE_OPAL_ORE.get(), b -> createOreDrop(b, ModItems.OPAL.get()));
         dropSelf(ModBlocks.OPAL_BLOCK.get());
         dropSelf(ModBlocks.FOUR_FORGE.get());
+        dropSelf(ModBlocks.CUCA_HEAD.get());
         // cristal: Toque Suave → o cristal; picareta → 2 a 4 (+ Fortuna); outra coisa → 1
         HolderGetter<Enchantment> enchantments = output.lookup(Registries.ENCHANTMENT);
         HolderGetter<Item> items = output.lookup(Registries.ITEM);

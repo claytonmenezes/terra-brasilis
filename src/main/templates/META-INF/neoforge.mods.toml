@@ -94,6 +94,13 @@ Folclore brasileiro e minerais brasileiros no Minecraft.
     side="BOTH"
 
 [[dependencies.${mod_id}]]
+    modId="terrablender"
+    type="required"
+    versionRange="[26.3.0.0.9,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
     modId="curios"
     type="required"
     versionRange="[17.0.1,)"

@@ -24,7 +24,8 @@ folclore brasileiro que guardam a terra e os poderes dos elementos que elas pode
 4. **[Fogo](fire.md)**, **[Água](water.md)**, **[Mata](mata.md)** e **[Ar](air.md)** — um capítulo por elemento: onde está a gema,
    como encontrar a guardiã, como é a luta e o que os poderes fazem.
 5. **[A Armadura Suprema](supreme.md)** — os quatro sets fundidos numa armadura só, com voo e os quatro poderes.
-6. **[O que vem aí](coming-next.md)** — a bruxa que espera no fim.
+6. **[A Cuca](cuca.md)** — o pântano, a bússola, o covil e a batalha final.
+7. **[O que vem aí](coming-next.md)** — o que a Escama da Cuca vai forjar.
 
 ## Como ler este almanaque
 
