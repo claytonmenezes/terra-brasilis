@@ -7,8 +7,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sons do mod. Os do Saci e da Matinta são provisórios (eventos vanilla com pitch alterado); os da Cuca são próprios,
- * sintetizados por art/gen_cuca_sounds.py. */
+/** Sons do mod. Os do Saci e da Matinta são provisórios (eventos vanilla com pitch alterado); os da Cuca são próprios:
+ * cantiga e rugido gerados (art/sons-cuca/), ambiente do pântano sintetizado por art/gen_cuca_sounds.py. */
 public final class ModSounds {
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, TerraBrasilis.MOD_ID);
 

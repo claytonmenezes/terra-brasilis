@@ -134,6 +134,6 @@ def swamp():
 
 
 if __name__ == "__main__":
-    save("cuca/lullaby.ogg", lullaby())
-    save("cuca/death.ogg", death())
+    # A cantiga e o grito de morte sintetizados aqui foram recusados pelo usuário (14/12): os do jogo agora são
+    # gerados (voz de ópera e rugido), com as fontes em art/sons-cuca/ e a conversão descrita no LEIAME de lá.
     save("ambient/cuca_swamp_loop.ogg", swamp())

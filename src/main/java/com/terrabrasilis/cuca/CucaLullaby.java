@@ -34,7 +34,7 @@ public final class CucaLullaby {
         fight.resetLullaby();
         fight.cuca().setSinging(true);
         fight.announce("message.terrabrasilis.cuca.lullaby");
-        fight.sound(com.terrabrasilis.registry.ModSounds.CUCA_LULLABY.get(), 3f, 1f);        // 4,4 s: o tempo do aviso
+        fight.sound(com.terrabrasilis.registry.ModSounds.CUCA_LULLABY.get(), 3f, 1f);        // 5 s: cobre o aviso e fecha junto com o efeito
         fight.schedule(WARN_TICKS, left -> {
             Vec3 head = fight.cuca().position().add(0, 3.2, 0);
             fight.fx(ParticleTypes.NOTE, head, 2, 0.8, 0.3, 1.0);
