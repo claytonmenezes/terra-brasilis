@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 /**
  * Almanaque de Terra Brasilis: o guia é feito só de recursos (assets/terrabrasilis/guideme_guides e guides/) e usa o
  * item genérico do GuideME. O mod não compila contra o GuideME; aqui só entregamos um exemplar a quem entra pela
- * primeira vez, se o GuideME estiver instalado.
+ * primeira vez (o GuideME é dependência obrigatória).
  */
 @EventBusSubscriber(modid = TerraBrasilis.MOD_ID)
 public final class GuideGift {
