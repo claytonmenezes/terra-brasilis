@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Cabeça da Cuca: o troféu da vitória. Fica virada para quem a colocou. */
 public class CucaHeadBlock extends HorizontalDirectionalBlock {
-    private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 10, 13);
+    private static final VoxelShape SHAPE = Block.box(2, 1, 2, 14, 15, 14);
 
     public CucaHeadBlock(Properties properties) {
         super(properties);
