@@ -183,5 +183,41 @@ def sway(speed_deg, amp, phase=0):
     return f"math.sin(query.anim_time*{speed_deg} + {phase})*{amp}"
 
 
+def hold(bones, chain, rest, target, item="staff"):
+    """Anima o osso `item` (seguro na mão) para ele ficar com a inclinação `target` no mundo, em graus de X.
+
+    0 = em pé, positivo = ponta para a frente. Desconta o X de cada osso da corrente (corpo, braço, antebraço);
+    `rest` é a soma das rotações de descanso da corrente e do próprio item. `target` é um número ou {tempo: número}.
+    """
+    tracks = [bones[b]["rotation"] for b in chain if "rotation" in bones.get(b, {})]
+
+    def vec(v):
+        return v["post"] if isinstance(v, dict) else v
+
+    times = sorted({t for tr in tracks for t in tr} | set(target if isinstance(target, dict) else ()), key=float)
+    if len(times) <= 1:
+        terms = "".join(f" - ({vec(tr['0.0'])[0]})" for tr in tracks)
+        bones[item] = {"rotation": {"0.0": [f"{target - rest}{terms}", 0, 0]}}
+        return
+
+    def at(track, t):
+        ks = sorted(track, key=float)
+        val = [(float(k), track[k] if isinstance(track[k], (int, float)) else vec(track[k])[0]) for k in ks]
+        if t <= val[0][0]:
+            return val[0][1]
+        for (t0, a), (t1, b) in zip(val, val[1:]):
+            if t <= t1:
+                return a + (b - a) * (t - t0) / (t1 - t0)
+        return val[-1][1]
+
+    smooth = any(isinstance(v, dict) for tr in tracks for v in tr.values())
+    goal = target if isinstance(target, dict) else {"0.0": target}
+    out = {}
+    for t in times:
+        v = [round(at(goal, float(t)) - rest - sum(at(tr, float(t)) for tr in tracks), 3), 0, 0]
+        out[t] = {"post": v, "lerp_mode": "catmullrom"} if smooth else v
+    bones[item] = {"rotation": out}
+
+
 def write_json(path, data):
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")

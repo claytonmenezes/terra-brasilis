@@ -10,7 +10,7 @@ de brilho; o que acende (olhos, goela, pulseiras e a brasa do cajado) muda de co
 """
 from pathlib import Path
 
-from modelkit import CLEAR, Kit, ramp, sway, write_json
+from modelkit import CLEAR, Kit, hold, ramp, sway, write_json
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/terrabrasilis"
@@ -259,20 +259,31 @@ def build(variant):
             c((x0, 18, -6), (4, 11, 4), p_shawl),
             c((x0 - 0.3, 16.6, -6.3), (4.6, 3, 4.6), p_rag),
         ], rotation=(-25, 0, 0))
+        hand = [
+            c((x0, 6.4, -6), (4, 3.2, 4), p_scale),                               # mão livre, de garras abertas
+            *[c((x0 + 0.2 + i * 1.4, 4, -6.3), (1, 2.8, 1), p_claw) for i in range(3)],
+            c((x0 + 1.5, 4.8, -2.4), (1, 2, 1), p_claw),
+        ] if s == 1 else [c((x0 + 0.2, 7, -5.8), (3.6, 2.8, 3.6), p_scale)]       # só o pulso: o punho vai no cajado
         k.bone(f"forearm_{side}", f"arm_{side}", (s * 10, 18, -4), [
             c((x0 + 0.5, 9, -5.5), (3, 9, 3), p_scale),
             c((x0 + 1.5, 16.5, -2.9), (1, 2, 1.6), p_scute),                      # espora do cotovelo
             c((x0 - 0.2, 9.6, -6.2), (4.4, 1.2, 4.4), p_glow),                    # pulseira
-            c((x0, 6.4, -6), (4, 3.2, 4), p_scale),                               # mão
-            *[c((x0 + 0.2 + i * 1.4, 4, -6.3), (1, 2.8, 1), p_claw) for i in range(3)],
-            c((x0 + 1.5, 4.8, -2.4), (1, 2, 1), p_claw),
+            *hand,
         ], rotation=(-35, 0, 0))
 
     # ---------- cajado torto, com a brasa presa em três garras de madeira ----------
-    k.bone("staff", "forearm_right", (-10, 10, -4), [
-        c((-11, -2, -5), (2, 20, 2), p_wood),
-        c((-11, 17, -5), (2, 14, 2), p_wood, rot=(0, 0, 7), pivot=(-10, 17, -4)),
-        c((-12.7, 30.4, -5), (2, 12, 2), p_wood, rot=(0, 0, -8), pivot=(-11.7, 30.4, -4)),
+    # O punho fechado é deste osso, e o pivô é o meio dele: os dedos abraçam a madeira em qualquer pose.
+    k.bone("staff", "forearm_right", (-10, 7, -4), [
+        c((-12.2, 4.9, -3), (4.4, 4.5, 2.2), p_scale),                            # palma, atrás da madeira
+        *[cube for i in range(3) for cube in (
+            c((-12.3, 5 + i * 1.45, -5), (1.3, 1.3, 2.4), p_scale),               # dedo: lado de fora,
+            c((-12.3, 5 + i * 1.45, -6.3), (3.6, 1.3, 1.3), p_scale),             # frente
+            c((-8.9, 5.15 + i * 1.45, -6.1), (1.1, 1, 2.4), p_claw))],            # e a garra fechando por dentro
+        c((-9, 9.3, -5), (1.3, 1.3, 3.2), p_scale),                               # polegar
+        c((-11, 9.45, -6), (3.2, 1, 1), p_claw),
+        c((-11, -6.2, -5), (2, 24.2, 2), p_wood),
+        c((-11, 17, -5), (2, 14, 2), p_wood, rot=(0, 0, -7), pivot=(-10, 17, -4)),
+        c((-12.7, 30.4, -5), (2, 12, 2), p_wood, rot=(0, 0, 8), pivot=(-11.7, 30.4, -4)),
         c((-12.5, 41.4, -6.5), (5, 2, 5), p_wood),
         c((-12, 43.4, -6), (4, 4, 4), p_glow),                                    # a brasa
         c((-13.2, 42.4, -5), (1, 5.2, 2), p_wood, rot=(0, 0, 12)),
@@ -283,7 +294,7 @@ def build(variant):
         c((-13.6, 36, -5.5), (1, 4, 1), p_bone, rot=(0, 0, 8)),                   # osso pendurado
         c((-8.6, 34, -4.5), (0.5, 6, 2), p_hair),                                 # pena
         c((-12.6, 24.6, -6.9), (3, 3, 2.5), p_skull),                             # caveirinha amarrada
-    ], rotation=(35, 0, 0))
+    ], rotation=(60, 0, 0))
 
     # ---------- rabo em três gomos, com duas fileiras de placas ----------
     k.bone("tail", "body", (0, 8, 7), [
@@ -311,7 +322,8 @@ anims = {"format_version": "1.8.0", "animations": {
         "body": dict(BREATH, rotation={"0.0": [28, 0, 0]}, position={"0.0": [0, -3, 0]}),
         "head": {"rotation": {"0.0": [f"30 + {sway(90, 2)}", 14, 0]}},
         "jaw": {"rotation": {"0.0": [f"3 + {sway(90, 3)}", 0, 0]}},
-        "arm_left": {"rotation": {"0.0": [20, 0, 0]}}, "arm_right": {"rotation": {"0.0": [20, 0, 0]}},
+        "arm_left": {"rotation": {"0.0": [20, 0, 0]}},
+        "arm_right": {"rotation": {"0.0": [17, 0, 0]}}, "forearm_right": {"rotation": {"0.0": [-80, 0, 0]}},
         "tail": {"rotation": {"0.0": [0, 40, 0]}}, "tail2": {"rotation": {"0.0": [0, 50, 0]}},
         "tail3": {"rotation": {"0.0": [0, f"45 + {sway(90, 6)}", 0]}},
     }},
@@ -321,7 +333,8 @@ anims = {"format_version": "1.8.0", "animations": {
         "head": {"rotation": {"0.0": [30, 14, 0], "0.6": [-35, 0, 0], "1.2": [-35, 0, 0], "1.5": [0, 0, 0]}},
         "jaw": {"rotation": {"0.0": [0, 0, 0], "0.6": [38, 0, 0], "1.2": [38, 0, 0], "1.5": [0, 0, 0]}},
         "arm_left": {"rotation": {"0.0": [20, 0, 0], "0.6": [-110, 0, 0], "1.5": [0, 0, 0]}},
-        "arm_right": {"rotation": {"0.0": [20, 0, 0], "0.6": [-110, 0, 0], "1.5": [0, 0, 0]}},
+        "arm_right": {"rotation": {"0.0": [17, 0, 0], "0.6": [-60, 0, 0], "1.5": [0, 0, 0]}},
+        "forearm_right": {"rotation": {"0.0": [-80, 0, 0], "0.6": [0, 0, 0], "1.5": [0, 0, 0]}},
         "tail": {"rotation": {"0.0": [0, 40, 0], "0.6": [-10, 0, 0], "1.5": [0, 0, 0]}},
         "tail2": {"rotation": {"0.0": [0, 50, 0], "0.6": [-14, 0, 0], "1.5": [0, 0, 0]}},
     }},
@@ -337,8 +350,8 @@ anims = {"format_version": "1.8.0", "animations": {
     }},
     # golpe de cajado: ergue e desce
     "staff": {"animation_length": 0.7, "bones": {
-        "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.25": [-110, 0, 0], "0.4": [30, 0, 0], "0.7": [0, 0, 0]}},
-        "forearm_right": {"rotation": {"0.0": [0, 0, 0], "0.25": [-20, 0, 0], "0.4": [25, 0, 0], "0.7": [0, 0, 0]}},
+        "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.25": [-75, 0, 0], "0.4": [-15, 0, 0], "0.7": [0, 0, 0]}},
+        "forearm_right": {"rotation": {"0.0": [0, 0, 0], "0.25": [0, 0, 0], "0.4": [20, 0, 0], "0.7": [0, 0, 0]}},
         "body": {"rotation": {"0.0": [0, 0, 0], "0.25": [-10, 0, 0], "0.4": [16, 0, 0], "0.7": [0, 0, 0]}},
         "jaw": {"rotation": {"0.0": [0, 0, 0], "0.3": [30, 0, 0], "0.7": [0, 0, 0]}},
         "tail": {"rotation": {"0.0": [0, 0, 0], "0.4": [0, -25, 0], "0.7": [0, 0, 0]}},
@@ -349,7 +362,7 @@ anims = {"format_version": "1.8.0", "animations": {
         "jaw": {"rotation": {"0.0": [f"34 + {sway(720, 6)}", 0, 0]}},
         "arm_left": {"rotation": {"0.0": [f"-80 + {sway(180, 12)}", 0, 0]}},
         "arm_right": {"rotation": {"0.0": [f"-80 - {sway(180, 12)}", 0, 0]}},
-        "forearm_left": {"rotation": {"0.0": [-25, 0, 0]}}, "forearm_right": {"rotation": {"0.0": [-25, 0, 0]}},
+        "forearm_left": {"rotation": {"0.0": [-25, 0, 0]}}, "forearm_right": {"rotation": {"0.0": [15, 0, 0]}},
         "body": {"rotation": {"0.0": [-8, sway(180, 6), 0]}},
         "tail": {"rotation": {"0.0": [0, sway(180, 20), 0]}},
         "tail2": {"rotation": {"0.0": [0, sway(180, 26, -60), 0]}},
@@ -364,7 +377,8 @@ anims = {"format_version": "1.8.0", "animations": {
     }},
     # gesto dos ataques de fase: cajado no alto, a outra mão estendida
     "cast": {"animation_length": 1.2, "bones": {
-        "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.3": [-150, 0, 0], "0.9": [-150, 0, 0], "1.2": [0, 0, 0]}},
+        "arm_right": {"rotation": {"0.0": [0, 0, 0], "0.3": [-100, 0, 0], "0.9": [-100, 0, 0], "1.2": [0, 0, 0]}},
+        "forearm_right": {"rotation": {"0.0": [0, 0, 0], "0.3": [20, 0, 0], "0.9": [20, 0, 0], "1.2": [0, 0, 0]}},
         "arm_left": {"rotation": {"0.0": [0, 0, 0], "0.3": [-60, 0, 0], "0.9": [-60, 0, 0], "1.2": [0, 0, 0]}},
         "forearm_left": {"rotation": {"0.0": [0, 0, 0], "0.3": [-30, 0, 0], "0.9": [-30, 0, 0], "1.2": [0, 0, 0]}},
         "head": {"rotation": {"0.0": [0, 0, 0], "0.3": [-20, 0, 0], "0.9": [-20, 0, 0], "1.2": [0, 0, 0]}},
@@ -382,6 +396,16 @@ anims = {"format_version": "1.8.0", "animations": {
         "tail": {"rotation": {"0.0": [0, 0, 0], "0.3": [0, 40, 0], "0.6": [0, -40, 0], "0.9": [0, 34, 0], "1.2": [0, -30, 0], "1.6": [0, 14, 0], "2.0": [0, 0, 0]}},
     }},
 }}
+
+# inclinação do cajado em cada animação (0 = em pé, positivo = ponta para a frente)
+for name, lean in {
+    "sleep": 0, "idle": 0, "sing": 0, "appear": 0,
+    "wake": {"0.0": 0, "0.6": -10, "1.5": 0},
+    "staff": {"0.0": 0, "0.25": -35, "0.4": 80, "0.7": 0},
+    "cast": {"0.0": 0, "0.3": -5, "0.9": -5, "1.2": 0},
+    "death": {"0.0": 0, "0.4": -20, "0.9": 10, "1.4": 30, "2.0": 75, "2.5": 80},
+}.items():
+    hold(anims["animations"][name]["bones"], ("body", "arm_right", "forearm_right"), 0, lean)
 
 if __name__ == "__main__":
     geo = None

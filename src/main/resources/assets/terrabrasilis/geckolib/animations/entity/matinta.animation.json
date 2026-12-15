@@ -338,16 +338,7 @@
     "forearm_right": {
      "rotation": {
       "0.0": [
-       -12,
-       0,
-       0
-      ]
-     }
-    },
-    "staff": {
-     "rotation": {
-      "0.0": [
-       40,
+       -37,
        0,
        0
       ]
@@ -366,6 +357,15 @@
      "scale": {
       "0.0": [
        0,
+       0,
+       0
+      ]
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": [
+       "0 - (math.sin(query.anim_time*120 + 0)*1.5) - (-28) - (-37)",
        0,
        0
       ]
@@ -468,16 +468,7 @@
     "forearm_right": {
      "rotation": {
       "0.0": [
-       -12,
-       0,
-       0
-      ]
-     }
-    },
-    "staff": {
-     "rotation": {
-      "0.0": [
-       "42 + math.sin(query.anim_time*360 + 0)*-10",
+       -37,
        0,
        0
       ]
@@ -496,6 +487,15 @@
      "scale": {
       "0.0": [
        0,
+       0,
+       0
+      ]
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": [
+       "4 - (4 + math.sin(query.anim_time*720 + 0)*2) - (-30 + math.sin(query.anim_time*360 + 0)*10) - (-37)",
        0,
        0
       ]
@@ -604,15 +604,6 @@
       ]
      }
     },
-    "staff": {
-     "rotation": {
-      "0.0": [
-       55,
-       0,
-       0
-      ]
-     }
-    },
     "wing_left": {
      "rotation": {
       "0.0": [
@@ -628,6 +619,15 @@
        0,
        0,
        "math.sin(query.anim_time*360 + 0)*-28"
+      ]
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": [
+       "15 - (8 + math.sin(query.anim_time*360 + 0)*3) - (-95 + math.sin(query.anim_time*360 + 60)*5) - (-20)",
+       0,
+       0
       ]
      }
     }
@@ -712,7 +712,7 @@
      "rotation": {
       "0.0": {
        "post": [
-        0,
+        -95,
         0,
         0
        ],
@@ -720,7 +720,7 @@
       },
       "0.15": {
        "post": [
-        40,
+        -60,
         0,
         0
        ],
@@ -728,7 +728,7 @@
       },
       "0.3": {
        "post": [
-        -40,
+        -115,
         0,
         0
        ],
@@ -736,12 +736,21 @@
       },
       "0.6": {
        "post": [
-        0,
+        -95,
         0,
         0
        ],
        "lerp_mode": "catmullrom"
       }
+     }
+    },
+    "forearm_right": {
+     "rotation": {
+      "0.0": [
+       -20,
+       0,
+       0
+      ]
      }
     },
     "jaw": {
@@ -837,6 +846,42 @@
       "0.6": {
        "post": [
         0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        130,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.15": {
+       "post": [
+        67.0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.3": {
+       "post": [
+        177.0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.6": {
+       "post": [
+        130.0,
         0,
         0
        ],
@@ -1014,6 +1059,26 @@
       }
      }
     },
+    "forearm_right": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        -20,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.8": {
+       "post": [
+        10,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
+     }
+    },
     "wing_left": {
      "scale": {
       "0.0": {
@@ -1066,6 +1131,26 @@
        0,
        "math.sin(query.anim_time*2400 + 0)*-4"
       ]
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": {
+       "post": [
+        122,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      },
+      "0.8": {
+       "post": [
+        119.0,
+        0,
+        0
+       ],
+       "lerp_mode": "catmullrom"
+      }
      }
     }
    }
@@ -1181,6 +1266,15 @@
        "math.sin(query.anim_time*1440 + 0)*-5"
       ]
      }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": [
+       "50 - (62) - (-150) - (-10)",
+       0,
+       0
+      ]
+     }
     }
    }
   },
@@ -1254,7 +1348,7 @@
     "forearm_right": {
      "rotation": {
       "0.0": [
-       -10,
+       -73,
        0,
        0
       ]
@@ -1289,6 +1383,15 @@
        0.85,
        0.85,
        1
+      ]
+     }
+    },
+    "staff": {
+     "rotation": {
+      "0.0": [
+       "0 - (30 + math.sin(query.anim_time*480 + 0)*3) - (-50) - (-73)",
+       0,
+       0
       ]
      }
     }
